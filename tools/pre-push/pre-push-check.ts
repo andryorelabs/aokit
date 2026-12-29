@@ -7,6 +7,7 @@ const conventionalBranch =
 const ticketBranch = /^ao-\d+(?:-[a-z0-9]+)+$/;
 const renovateBranch = /^renovate\/.+$/;
 const worktreeBranch = /^worktree-[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const specBranch = /^spec\/[A-Za-z]+-\d+(?:-w\d+)?$/;
 const branchPrefix = "refs/heads/";
 const protectedBranches: ReadonlySet<string> = new Set(["main", "develop"]);
 
@@ -33,13 +34,14 @@ export function checkPushLine(line: string): PushVerdict {
     conventionalBranch.test(branch) ||
     ticketBranch.test(branch) ||
     renovateBranch.test(branch) ||
+    specBranch.test(branch) ||
     worktreeBranch.test(branch)
   ) {
     return { ok: true };
   }
   return {
     ok: false,
-    reason: `branch "${branch}" must match <type>/<kebab-slug>, ao-<n>-<slug>, worktree-<slug> or renovate/*`,
+    reason: `branch "${branch}" must match <type>/<kebab-slug>, ao-<n>-<slug>, worktree-<slug>, spec/<id>[-w<n>] or renovate/*`,
   };
 }
 
