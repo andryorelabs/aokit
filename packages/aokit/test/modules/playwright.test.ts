@@ -34,3 +34,17 @@ test("playwright without a web base fails resolution", async () => {
   expect(built.ok).toBe(false);
   if (!built.ok) expect(built.error.message).toContain("web");
 });
+
+test.each([
+  ["single", "next", "3000"],
+  ["monorepo", "next", "3000"],
+  ["single", "vite-react", "5173"],
+  ["monorepo", "vite-react", "5173"],
+  ["single", "astro", "4321"],
+  ["monorepo", "astro", "4321"],
+] as const)("the %s config for %s waits on port %s", async (layout, base, port) => {
+  const built = await buildSelection([base, "playwright"], layout);
+  if (!built.ok) throw new Error(built.error.message);
+  const config = String(built.plan.vfs.read("playwright.config.ts"));
+  expect(config.match(/localhost:\d+/gu)).toEqual([`localhost:${port}`]);
+});

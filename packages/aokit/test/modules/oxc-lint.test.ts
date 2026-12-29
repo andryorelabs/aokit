@@ -50,6 +50,7 @@ async function lintProject(): Promise<{ exitCode: number; diagnostics: ReportedD
       process.execPath,
       oxlintBinaryPath,
       "--type-aware",
+      "--deny-warnings",
       "--ignore-pattern",
       "**/node_modules/**",
       "-c",

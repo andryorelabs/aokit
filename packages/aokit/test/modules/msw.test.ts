@@ -23,7 +23,15 @@ test.each(["single", "monorepo"] as const)(
 );
 
 test("msw appends its agents Region", async () => {
-  const built = await buildSelection(["msw"], "single");
+  const built = await buildSelection(["vitest", "msw"], "single");
   if (!built.ok) throw new Error(built.error.message);
   expect(String(built.plan.vfs.read("AGENTS.md"))).toContain("## msw");
+});
+
+test("msw rejects bun-test, naming test-runner:vitest and suggesting a fix", async () => {
+  const built = await buildSelection(["bun-test", "msw"], "single");
+  expect(built.ok).toBe(false);
+  if (built.ok) return;
+  expect(built.error.message).toContain("test-runner:vitest");
+  expect(built.error.fix).toContain("vitest");
 });

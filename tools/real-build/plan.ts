@@ -171,7 +171,8 @@ function isTypeScriptSource(path: string): boolean {
  * script, and a TypeScript typecheck. Each directory with a
  * `tsconfig.json` is checked with it; TypeScript files no `tsconfig.json` above them governs are
  * checked per nearest package with strict fallback flags (adding `bun` types when that package
- * or the root declares `@types/bun`). Last, every package that declares one of
+ * or the root declares `@types/bun`). Then every package that declares a `typecheck` script runs
+ * it. Last, every package that declares one of
  * `lint`, `lint:shadcn`, `test:coverage` or `size` runs it, `size` after `build:lib` when both exist, since it measures
  * the built library.
  *
@@ -246,6 +247,18 @@ export function planSteps(
       args: [...fallbackCompilerFlags, ...(usesBunTypes ? ["--types", "bun"] : []), ...sources],
     });
   }
+  for (const directory of [...packageDirectories].toSorted(byCodepoint)) {
+    const typecheck = scriptsOf(packageManifests[posix.join(directory, "package.json")]).typecheck;
+    if (typeof typecheck === "string") {
+      steps.push({
+        name: `typecheck script ${directory === "" ? "." : directory}`,
+        cwd: directory,
+        kind: "script",
+        args: ["run", "typecheck"],
+      });
+    }
+  }
+
   for (const directory of [...packageDirectories].toSorted(byCodepoint)) {
     const scripts = scriptsOf(packageManifests[posix.join(directory, "package.json")]);
     const label = directory === "" ? "." : directory;

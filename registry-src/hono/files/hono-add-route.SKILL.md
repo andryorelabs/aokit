@@ -10,7 +10,7 @@ The server lives in the server Target, in `src/app.ts`. Routes are registered th
 ## Steps
 
 1. Create a file for the route group, for example `src/routes/users.ts`, exporting a `Hono` instance.
-2. Define handlers on it, for example `users.get("/", (context) => context.json([]))`.
+2. Chain the handlers onto the constructor, for example `export const users = new Hono().get("/", (context) => context.json([]));`. A handler added in a separate statement, such as `users.get(...)`, is missing from `AppType` and from the typed client.
 3. Register it in the `routes` object of `src/app.ts`, for example `"/users": users`.
 4. Run the server with `bun run start` and request the path to check it.
 

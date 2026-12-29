@@ -65,4 +65,19 @@ describe("posthog", () => {
     const built = await buildSelection(["vite-react", "posthog"], "single");
     expect(built.ok).toBe(false);
   });
+
+  test.each([
+    ["single", "src/env.ts"],
+    ["monorepo", "packages/config/src/env.ts"],
+  ] as const)(
+    "validates both public keys as client keys with t3-env (%s)",
+    async (layout, path) => {
+      const env = String((await build(layout, ["next", "posthog", "t3-env"])).read(path));
+      const client = env.slice(env.indexOf("const client"), env.indexOf("const runtimeEnv"));
+      expect(client).toContain("NEXT_PUBLIC_POSTHOG_KEY: z.string().min(1).optional()");
+      expect(client).toContain("NEXT_PUBLIC_POSTHOG_HOST: z.url().optional()");
+      expect(env).toContain("NEXT_PUBLIC_POSTHOG_KEY: process.env.NEXT_PUBLIC_POSTHOG_KEY");
+      expect(env).toContain("NEXT_PUBLIC_POSTHOG_HOST: process.env.NEXT_PUBLIC_POSTHOG_HOST");
+    },
+  );
 });

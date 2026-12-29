@@ -45,7 +45,6 @@ describe("vite-react", () => {
       build: "bun run --cwd . vite build",
       dev: "bun run --cwd . vite",
       preview: "bun run --cwd . vite preview",
-      typecheck: "bun run --cwd . tsc --noEmit",
     });
     expect(manifest.dependencies).toEqual({ react: "^19.3.1", "react-dom": "^19.3.1" });
     expect(manifest.devDependencies).toMatchObject({
@@ -97,6 +96,61 @@ describe("vite-react", () => {
     },
   );
 
+  test.each(["single", "monorepo"] as const)(
+    "declares both compilers and typechecks with the typescript7 path (%s)",
+    async (layout) => {
+      const { plan } = await build(layout);
+      const directory = layout === "single" ? "." : "apps/web";
+      const web = manifestAt(
+        plan.vfs,
+        layout === "single" ? "package.json" : "apps/web/package.json",
+      );
+      expect(web.devDependencies?.typescript).toBe("npm:@typescript/typescript6@6.0.2");
+      expect(web.devDependencies?.typescript7).toBeDefined();
+      expect(manifestAt(plan.vfs, "package.json").scripts?.typecheck).toBe(
+        `bun run --cwd ${directory} node_modules/typescript7/bin/tsc --noEmit`,
+      );
+    },
+  );
+
+  test.each(["single", "monorepo"] as const)(
+    "writes the version test for the selected runner only (%s)",
+    async (layout) => {
+      const path = "tests/vite-react-typescript.test.ts";
+      const without = await build(layout);
+      expect(without.plan.vfs.has(path)).toBe(false);
+      for (const [runner, module] of [
+        ["bun-test", "bun:test"],
+        ["vitest", "vitest"],
+      ] as const) {
+        // oxlint-disable-next-line eslint/no-await-in-loop -- one render per runner
+        const { plan } = await build(layout, ["vite-react", runner]);
+        const source = String(plan.vfs.read(path));
+        expect(source).toContain(`from "${module}"`);
+        expect(source).not.toContain("{{");
+      }
+    },
+  );
+
+  test.each(["single", "monorepo"] as const)(
+    "tells knip about the dependencies only scripts and configs use (%s)",
+    async (layout) => {
+      const ignored = async (names: readonly string[]) => {
+        const { plan } = await build(layout, names);
+        return z
+          .object({ ignoreDependencies: z.array(z.string()).optional() })
+          .parse(JSON.parse(String(plan.vfs.read("knip.json")))).ignoreDependencies;
+      };
+      const base = ["vite-react", "oxc", "knip"];
+      expect(await ignored(base)).toEqual(["typescript7"]);
+    },
+  );
+
+  test.each(["single", "monorepo"] as const)("pins typescript7 (%s)", async (layout) => {
+    const { lockfile } = await build(layout);
+    expect(lockfile.deps.typescript7).toMatchObject({ pinned: true });
+  });
+
   test("appends the agents Region and a .gitignore Region", async () => {
     const { plan } = await build("single");
     expect(String(plan.vfs.read("AGENTS.md"))).toContain("aokit:begin vite-react:agents");
@@ -107,7 +161,7 @@ describe("vite-react", () => {
   });
 
   test("provides web, web:spa, web:react and web:static and declares the Extension points", () => {
-    expect(viteReact.version).toBe("1.4.0");
+    expect(viteReact.version).toBe("1.5.0");
     expect(viteReact.provides.map((entry) => entry.capability)).toEqual([
       "web",
       "web:spa",

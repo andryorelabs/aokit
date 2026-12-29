@@ -51,9 +51,22 @@ declare module "hono" {
     json(body: unknown): Response;
   }
   export type MiddlewareHandler = (context: Context, next: () => Promise<void>) => Promise<void>;
-  export class Hono {
-    use(handler: MiddlewareHandler): this;
-    route(path: string, app: Hono): this;
+  export class Hono<Env = unknown, Schema = unknown, BasePath extends string = string> {
+    use(handler: MiddlewareHandler): Hono<Env, Schema, BasePath>;
+    route(path: string, app: Hono): Hono<Env, Schema, BasePath>;
     get(path: string, handler: (context: Context) => Response): this;
   }
+}
+
+declare module "hono/types" {
+  export type BlankEnv = Record<string, never>;
+  export type MergeSchemaPath<Schema, Path extends string> = Record<Path, Schema>;
+}
+
+declare module "hono/utils/types" {
+  export type UnionToIntersection<Union> = (
+    Union extends unknown ? (member: Union) => void : never
+  ) extends (member: infer Intersection) => void
+    ? Intersection
+    : never;
 }

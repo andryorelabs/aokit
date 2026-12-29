@@ -2,8 +2,9 @@ import { defineModule } from "@aokit/module";
 
 export default defineModule({
   name: "msw",
-  version: "1.0.1",
+  version: "1.0.2",
   description: "API mocking for tests and development with Mock Service Worker.",
+  requires: ["test-runner:vitest"],
   files: [
     { from: "files/handlers.ts", to: "src/mocks/handlers.ts", target: "root", ownership: "seed" },
     { from: "files/server.ts", to: "src/mocks/server.ts", target: "root", ownership: "seed" },

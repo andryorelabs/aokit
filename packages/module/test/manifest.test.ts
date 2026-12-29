@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import {
+  ManifestError,
   catalogSchema,
   compileModule,
   manifestJsonSchemaText,
@@ -140,6 +141,62 @@ test("Ops must name a known target", () => {
   expect(opSchema.safeParse({ op: "addEnv", target: "nowhere", entries: { A: "1" } }).success).toBe(
     false,
   );
+});
+
+/** A manifest holding `guard` on a file, an Op and a dependency entry. */
+function guardedManifest(guard: Record<string, unknown>): Record<string, unknown> {
+  return {
+    name: "guarded",
+    version: "1.0.0",
+    description: "Guarded fixture.",
+    files: [{ from: "a", to: "a", target: "root", ...guard }],
+    ops: [{ op: "addEnv", target: "root", entries: { A: "1" }, ...guard }],
+    deps: { dependencies: { zod: { range: "catalog", ...guard } } },
+  };
+}
+
+test("guards normalize one Capability or an array to an array on every guarded entry", () => {
+  const manifest = parseManifest(guardedManifest({ when: "web:next", unless: ["orm", "jobs"] }));
+  const normalized = { when: ["web:next"], unless: ["orm", "jobs"] };
+  expect(manifest.files[0]).toMatchObject(normalized);
+  expect(manifest.ops[0]).toMatchObject(normalized);
+  expect(manifest.deps?.dependencies?.zod).toMatchObject(normalized);
+});
+
+test("an entry without guards gains no field", () => {
+  const manifest = parseManifest(guardedManifest({}));
+  expect(Object.keys(manifest.files[0] ?? {})).toEqual(["from", "to", "target"]);
+  expect(Object.keys(manifest.ops[0] ?? {})).toEqual(["op", "target", "entries"]);
+  expect(Object.keys(manifest.deps?.dependencies?.zod ?? {})).toEqual(["range"]);
+});
+
+test.each([{ when: [] }, { unless: [] }, { when: "Web" }, { unless: ["orm", "not valid"] }])(
+  "an empty or invalid guard is rejected on every guarded entry: %j",
+  (guard) => {
+    const { files, ops, deps, ...identity } = guardedManifest(guard);
+    for (const entries of [{ files }, { ops }, { deps }]) {
+      expect(() => parseManifest({ ...identity, ...entries })).toThrow(ManifestError);
+    }
+  },
+);
+
+test("every Op accepts guards", () => {
+  const members: readonly z.ZodObject[] = opSchema.options.flatMap(
+    (option): readonly z.ZodObject[] => ("options" in option ? option.options : [option]),
+  );
+  for (const member of members) {
+    expect(Object.keys(member.shape)).toContain("when");
+    expect(Object.keys(member.shape)).toContain("unless");
+  }
+});
+
+test("`override` entries cannot be guarded", () => {
+  expect(() =>
+    parseManifest({
+      ...guardedManifest({}),
+      override: [{ file: "root:a", reason: "replace", when: "web" }],
+    }),
+  ).toThrow(ManifestError);
 });
 
 test("compileModule sorts keys and is byte-stable", async () => {

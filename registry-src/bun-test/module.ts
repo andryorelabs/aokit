@@ -2,9 +2,12 @@ import { defineModule } from "@aokit/module";
 
 export default defineModule({
   name: "bun-test",
-  version: "1.0.1",
+  version: "1.1.0",
   description: "Unit tests with Bun's built-in test runner.",
-  provides: [{ capability: "test-runner", cardinality: { max: 1 } }],
+  provides: [
+    { capability: "test-runner", cardinality: { max: 1 } },
+    { capability: "test-runner:bun", cardinality: { max: 1 } },
+  ],
   files: [
     { from: "files/smoke.test.ts", to: "tests/smoke.test.ts", target: "root", ownership: "seed" },
   ],
