@@ -8,8 +8,10 @@ import { envSchemaOps } from "../ops/data/env.ts";
 import { applyDeps, applyEnv, dataOpHandlers, wireWorkspaces } from "../ops/data/index.ts";
 import { coreOwner, writeAgentFiles } from "./agent-files.ts";
 import { EngineError } from "./errors.ts";
+import { withActiveEntries } from "./guards.ts";
 import {
   type AnswerValue,
+  interpolateAnswersDeep,
   interpolateContent,
   interpolatePath,
   interpolateImports,
@@ -287,12 +289,14 @@ function* modulePasses<Module>(
 }
 
 /**
- * Builds the Plan: runs Modules serially in the given order against a VFS, emitting `files` into
- * Layout-resolved Targets and running Ops, applies each manifest's `deps` and `env` and the
- * workspace wiring, then formats what this build wrote and diffs against `base`.
+ * Builds the Plan: drops the entries their guards make inactive, runs Modules serially in the
+ * given order against a VFS, emitting `files` into Layout-resolved Targets and running Ops, applies
+ * each manifest's `deps` and `env` and the workspace wiring, then formats what this build wrote and
+ * diffs against `base`.
  */
 export async function buildPlan(options: BuildPlanOptions): Promise<BuiltPlan> {
-  const { modules, layout, context } = options;
+  const { layout, context } = options;
+  const modules = withActiveEntries(options.modules);
   const handlers = options.opHandlers ?? defaultOpHandlers;
   const base = options.base ?? Vfs.empty();
 
@@ -402,7 +406,7 @@ export async function buildPlan(options: BuildPlanOptions): Promise<BuiltPlan> {
     for (const declaredOp of pass === "declared"
       ? manifest.ops
       : envSchemaOps(manifest.env, extensionPoints)) {
-      const op = interpolateTargetsDeep(declaredOp, directoryOf);
+      const op = interpolateAnswersDeep(interpolateTargetsDeep(declaredOp, directoryOf), answers);
       const keys = opKeysOf(declaredOp);
       const overridden = keys.some((key) => {
         const overrider = overriders.get(key);

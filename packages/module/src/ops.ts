@@ -17,6 +17,36 @@ export const targetSchema = z.enum([
   "jobs",
 ]);
 
+/**
+ * A Capability name: lowercase kebab-case, optionally namespaced with `:`.
+ */
+export const capabilityName = z
+  .string()
+  .regex(/^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$/, {
+    message: "must be a lowercase kebab-case capability, optionally namespaced with ':'",
+  });
+
+const guardCondition = z
+  .union([capabilityName, z.array(capabilityName).min(1)])
+  .transform((condition) => (typeof condition === "string" ? [condition] : condition));
+
+/**
+ * The guard fields of a file, Op or dependency entry; one Capability normalizes to an array.
+ */
+export const guardFields = {
+  when: guardCondition.optional(),
+  unless: guardCondition.optional(),
+};
+
+/**
+ * Conditions on the Capabilities the selected Modules provide. An entry is active when all of
+ * `when` and none of `unless` are provided.
+ */
+export interface CapabilityGuard {
+  readonly when?: readonly string[] | undefined;
+  readonly unless?: readonly string[] | undefined;
+}
+
 const extensionPointName = z.string().regex(/^[a-z][a-z0-9-]*(\.[a-z][a-z0-9-]*)+$/, {
   message: "Extension point names are dot-separated lowercase kebab-case, e.g. web.providers",
 });
@@ -55,6 +85,7 @@ const jsonObject = z.record(z.string(), z.json());
 const addImportOpSchema = z
   .strictObject({
     op: z.literal("addImport"),
+    ...guardFields,
     ...codeOpFields,
     from: z.string().min(1),
     named: z.array(z.string().min(1)).optional(),
@@ -76,6 +107,7 @@ const addImportOpSchema = z
  */
 const addToArrayOpSchema = z.strictObject({
   op: z.literal("addToArray"),
+  ...guardFields,
   ...codeOpFields,
   element: z.string().min(1),
 });
@@ -85,6 +117,7 @@ const addToArrayOpSchema = z.strictObject({
  */
 const registerAtOpSchema = z.strictObject({
   op: z.literal("registerAt"),
+  ...guardFields,
   ...codeOpFields,
   key: z.string().min(1).optional(),
   expression: z.string().min(1),
@@ -94,16 +127,26 @@ const registerAtOpSchema = z.strictObject({
  * Deep-merges a value into a JSON/JSONC file, or into the node a `json` Extension point anchors; arrays union by value, keys sorted.
  */
 const mergeJsonOpSchema = z.union([
-  z.strictObject({ op: z.literal("mergeJson"), ...pathAddress, value: jsonObject }),
-  z.strictObject({ op: z.literal("mergeJson"), ...extensionPointAddress, value: z.json() }),
+  z.strictObject({ op: z.literal("mergeJson"), ...guardFields, ...pathAddress, value: jsonObject }),
+  z.strictObject({
+    op: z.literal("mergeJson"),
+    ...guardFields,
+    ...extensionPointAddress,
+    value: z.json(),
+  }),
 ]);
 
 /**
  * Deep-merges a value into a YAML file through the Document API.
  */
 const mergeYamlOpSchema = z.union([
-  z.strictObject({ op: z.literal("mergeYaml"), ...pathAddress, value: jsonObject }),
-  z.strictObject({ op: z.literal("mergeYaml"), ...extensionPointAddress, value: jsonObject }),
+  z.strictObject({ op: z.literal("mergeYaml"), ...guardFields, ...pathAddress, value: jsonObject }),
+  z.strictObject({
+    op: z.literal("mergeYaml"),
+    ...guardFields,
+    ...extensionPointAddress,
+    value: jsonObject,
+  }),
 ]);
 
 /**
@@ -112,12 +155,14 @@ const mergeYamlOpSchema = z.union([
 const addEnvOpSchema = z.union([
   z.strictObject({
     op: z.literal("addEnv"),
+    ...guardFields,
     target: targetSchema,
     file: z.string().min(1).optional(),
     entries: z.record(z.string(), z.string()),
   }),
   z.strictObject({
     op: z.literal("addEnv"),
+    ...guardFields,
     ...extensionPointAddress,
     entries: z.record(z.string(), z.string()),
   }),
@@ -127,8 +172,18 @@ const addEnvOpSchema = z.union([
  * Adds a Tailwind v4 at-rule through postcss. For `layer`, `utility`, `keyframes` and `custom-variant` the `body` is raw CSS placed inside the rule; nested content already present is left untouched.
  */
 const addCssAtRuleOpSchema = z.union([
-  z.strictObject({ op: z.literal("addCssAtRule"), ...pathAddress, ...cssAtRuleFields }),
-  z.strictObject({ op: z.literal("addCssAtRule"), ...extensionPointAddress, ...cssAtRuleFields }),
+  z.strictObject({
+    op: z.literal("addCssAtRule"),
+    ...guardFields,
+    ...pathAddress,
+    ...cssAtRuleFields,
+  }),
+  z.strictObject({
+    op: z.literal("addCssAtRule"),
+    ...guardFields,
+    ...extensionPointAddress,
+    ...cssAtRuleFields,
+  }),
 ]);
 
 /**
@@ -136,6 +191,7 @@ const addCssAtRuleOpSchema = z.union([
  */
 const addCssVariablesOpSchema = z.strictObject({
   op: z.literal("addCssVariables"),
+  ...guardFields,
   ...pathAddress,
   group: z.enum(["theme", "light", "dark"]),
   variables: z.record(z.string().min(1), z.string()),
@@ -145,8 +201,18 @@ const addCssVariablesOpSchema = z.strictObject({
  * Writes a marker region in a Markdown file that only the declaring Module owns.
  */
 const appendRegionOpSchema = z.union([
-  z.strictObject({ op: z.literal("appendRegion"), ...pathAddress, ...regionFields }),
-  z.strictObject({ op: z.literal("appendRegion"), ...extensionPointAddress, ...regionFields }),
+  z.strictObject({
+    op: z.literal("appendRegion"),
+    ...guardFields,
+    ...pathAddress,
+    ...regionFields,
+  }),
+  z.strictObject({
+    op: z.literal("appendRegion"),
+    ...guardFields,
+    ...extensionPointAddress,
+    ...regionFields,
+  }),
 ]);
 
 /**
