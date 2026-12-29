@@ -33,7 +33,7 @@ export default defineModule({
       region: "agents",
       when: "web:ssr",
       content:
-        "\n## docker\n\nDocker containerizes the Project for deployment.\n\nKey files:\n\n- `Dockerfile`: installs every dependency, builds the app with `SKIP_ENV_VALIDATION=1`, then runs it as the `bun` user.\n- `.dockerignore`: files kept out of the build context, env files included.\n\nPass environment variables when the container starts; never copy them into the image.\n",
+        "\n## docker\n\nDocker containerizes the Project for deployment.\n\nKey files:\n\n- `Dockerfile`: installs every dependency, builds the app with `SKIP_ENV_VALIDATION=1`, then runs it as the `bun` user.\n- `.dockerignore`: files kept out of the build context, env files included.\n\nPass server environment variables when the container starts; never copy secrets into the image. Public variables (`NEXT_PUBLIC_*`, `PUBLIC_*`) are inlined at build time: declare each one as an `ARG` in the build stage of `Dockerfile` and pass it with `--build-arg`.\n",
     },
     {
       op: "appendRegion",
