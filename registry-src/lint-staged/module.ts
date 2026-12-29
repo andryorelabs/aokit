@@ -2,7 +2,7 @@ import { defineModule } from "@aokit/module";
 
 export default defineModule({
   name: "lint-staged",
-  version: "1.0.1",
+  version: "1.0.2",
   description: "Runs linters and formatters on staged files only.",
   provides: [{ capability: "staged-checks", cardinality: { max: 1 } }],
   requires: ["git-hooks", "lint", "format"],

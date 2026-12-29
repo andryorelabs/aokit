@@ -30,8 +30,7 @@ describe("oxc", () => {
     ]);
     expect(parsed(built.plan.vfs.read("package.json"))).toMatchObject({
       scripts: {
-        format: "oxfmt",
-        lint: 'oxlint --type-aware --ignore-pattern "**/node_modules/**" --ignore-pattern "**/generated/**" -c ./.oxlintrc.json',
+        lint: 'oxlint --type-aware --deny-warnings --ignore-pattern "**/node_modules/**" --ignore-pattern "**/generated/**" -c ./.oxlintrc.json',
       },
       devDependencies: { oxfmt: "0.75.0", oxlint: "1.92.0", "oxlint-tsgolint": "^7.0.2006" },
     });
@@ -52,10 +51,35 @@ describe("oxc", () => {
     ]);
     expect(parsed(built.plan.vfs.read("package.json"))).toMatchObject({
       scripts: {
-        lint: 'oxlint --type-aware --ignore-pattern "**/node_modules/**" --ignore-pattern "**/generated/**" -c packages/config/.oxlintrc.json',
+        lint: 'oxlint --type-aware --deny-warnings --ignore-pattern "**/node_modules/**" --ignore-pattern "**/generated/**" -c packages/config/.oxlintrc.json',
       },
     });
   });
+
+  test.each([
+    ["single", "./.oxlintrc.json"],
+    ["monorepo", "packages/config/.oxlintrc.json"],
+  ] as const)("writes the four lint and format scripts (%s)", async (layout, config) => {
+    const built = await build(layout);
+    const flags = `--ignore-pattern "**/node_modules/**" --ignore-pattern "**/generated/**" -c ${config}`;
+    expect(parsed(built.plan.vfs.read("package.json"))).toHaveProperty("scripts", {
+      lint: `oxlint --type-aware --deny-warnings ${flags}`,
+      "lint:fix": `oxlint --type-aware --fix ${flags}`,
+      "format:check": "oxfmt --check",
+      "format:write": "oxfmt",
+    });
+  });
+
+  test.each(["single", "monorepo"] as const)(
+    "the Region names the four scripts and not the old format script (%s)",
+    async (layout) => {
+      const region = String((await build(layout)).plan.vfs.read("AGENTS.md"));
+      for (const script of ["lint", "lint:fix", "format:check", "format:write"]) {
+        expect(region).toContain(`\`bun run ${script}\``);
+      }
+      expect(region).not.toContain("`bun run format`");
+    },
+  );
 
   test("the Oxfmt config sorts imports in the standard group order", async () => {
     const built = await build("single");
@@ -75,7 +99,7 @@ describe("oxc", () => {
   });
 
   test("declares lint.ignores as a json point and declares no conflicts", () => {
-    expect(manifest.version).toBe("1.3.0");
+    expect(manifest.version).toBe("1.4.0");
     expect(manifest.conflicts).toEqual([]);
     expect(manifest.extensionPoints).toEqual([
       {
