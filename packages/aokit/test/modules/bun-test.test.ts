@@ -1,7 +1,9 @@
 import { expect, test } from "bun:test";
 
+import { parseManifest } from "@aokit/module";
 import { z } from "zod";
 
+import bunTestModule from "../../../../registry-src/bun-test/module.ts";
 import { buildSelection } from "./support/index.ts";
 
 const packageSchema = z.object({
@@ -26,6 +28,11 @@ test("bun-test appends its agents Region", async () => {
   const built = await buildSelection(["bun-test"], "single");
   if (!built.ok) throw new Error(built.error.message);
   expect(String(built.plan.vfs.read("AGENTS.md"))).toContain("## bun-test");
+});
+
+test("bun-test provides the test-runner:bun flavor", () => {
+  const manifest = parseManifest(bunTestModule);
+  expect(manifest.provides.map((entry) => entry.capability)).toContain("test-runner:bun");
 });
 
 test("bun-test and vitest together fail resolution naming both", async () => {

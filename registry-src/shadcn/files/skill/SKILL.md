@@ -11,7 +11,7 @@ This Project uses the shadcn component set on Base UI primitives, styled with Ta
 
 - `components.json` (web Target): shadcn configuration. Its aliases point at the shared-ui Target (`ui`, `lib`, `hooks`, `components`), the same places `aokit add` writes to.
 - `ui/`, `lib/`, `hooks/`, `components/` under the shared-ui Target: copied-in component code, yours to edit. `lib/utils.ts` exports `cn` (`clsx` plus `tailwind-merge`).
-- `src/styles.css` (web Target): the theme tokens (`:root`, `.dark`, `@theme`) and `tw-animate-css`.
+- `src/styles.css` (web Target): the theme tokens (`:root`, `.dark`, `@theme inline`), the `dark:` variant that follows the `.dark` class, and the `tw-animate-css` and `shadcn/tailwind.css` imports.
 - `ui/sonner.tsx`: the toast host; render `<Toaster />` once near the app root.
 
 ## Steps
