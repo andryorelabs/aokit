@@ -29,33 +29,49 @@ export function applyEnv(options: ApplyEnvOptions): void {
 /** The `registerAt` Op the engine derives from one `env[].schema`. */
 export type EnvSchemaOp = Extract<Op, { op: "registerAt" }>;
 
+const importMetaCapabilities = ["web:spa", "web:static", "web:extension"];
+
+/** The object that environment variables are read from at runtime, given the web base. */
+export function envAccessor(capabilities: ReadonlySet<string>): "process.env" | "import.meta.env" {
+  return importMetaCapabilities.some((capability) => capabilities.has(capability))
+    ? "import.meta.env"
+    : "process.env";
+}
+
 /**
  * Derives the `registerAt` Ops for the `env[].schema` entries of a Module. An entry registers
- * `KEY: <schema>` at `env.server` (the default) or `env.client` when a selected Module declares
- * that Extension point on the `config` Target; without it the schema is skipped.
+ * `KEY: <schema>` at `env.server` (the default) or `env.client`, and `KEY: <accessor>.KEY` at
+ * `env.runtime`. Each one is skipped unless a selected Module declares that Extension point on
+ * the `config` Target.
  */
 export function envSchemaOps(
   env: ModuleManifest["env"],
   extensionPoints: ReadonlyMap<string, DeclaredExtensionPoint>,
+  accessor: ReturnType<typeof envAccessor>,
 ): EnvSchemaOp[] {
   const ops: EnvSchemaOp[] = [];
-  for (const entry of env) {
-    if (entry.schema === undefined) {
+  for (const { key, schema, visibility } of env) {
+    if (schema === undefined) {
       continue;
     }
-    const name = `env.${entry.visibility ?? "server"}`;
-    const point = extensionPoints.get(name);
-    if (point?.target !== "config") {
-      continue;
+    const registrations = [
+      [`env.${visibility ?? "server"}`, schema],
+      ["env.runtime", `${accessor}.${key}`],
+    ] as const;
+    for (const [name, expression] of registrations) {
+      const point = extensionPoints.get(name);
+      if (point?.target !== "config") {
+        continue;
+      }
+      ops.push({
+        op: "registerAt",
+        target: point.target,
+        extensionPoint: name,
+        range: "*",
+        key,
+        expression,
+      });
     }
-    ops.push({
-      op: "registerAt",
-      target: point.target,
-      extensionPoint: name,
-      range: "*",
-      key: entry.key,
-      expression: entry.schema,
-    });
   }
   return ops;
 }
