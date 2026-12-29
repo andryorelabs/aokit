@@ -28,6 +28,19 @@ const selections: readonly (readonly string[])[] = [
   ["docker", "hono", "oxc", "vite-react"],
 ];
 
+const releasedIndexSchema = z.object({ modules: z.record(z.string(), z.unknown()) });
+
+const releasedModules = releasedIndexSchema.parse(
+  JSON.parse(
+    await readFile(join(import.meta.dir, "..", "..", "..", "..", "registry", "index.json"), "utf8"),
+  ),
+).modules;
+
+/** `create` reads the released Registry, so a set with an unreleased Module waits for its Release. */
+const releasedSets = loadMigratableSets().filter((set) =>
+  set.modules.every((name) => Object.hasOwn(releasedModules, name)),
+);
+
 const migrateDataSchema = z.object({
   applied: z.boolean(),
   changed: z.boolean(),
@@ -190,7 +203,7 @@ describe("aokit layout migrate", () => {
     }
   }
 
-  for (const set of loadMigratableSets()) {
+  for (const set of releasedSets) {
     for (const from of ["single", "monorepo"] as const) {
       test(
         `${from} migration of curated set ${set.slug} equals create --layout other`,

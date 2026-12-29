@@ -22,18 +22,21 @@ Only current best practice is listed:
 
 ## Application bases
 
-| Module               | Provides (Cardinality)                                          | Requires               | Declares / contributes to                                                                        |
-| -------------------- | --------------------------------------------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------ |
-| `next`               | `web` (1), `web:ssr` (1), `web:react` (1), `web:app-router` (1) | none                   | declares `web.providers`, `web.styles`, `next.config`, `next.plugins` on target `web`            |
-| `vite-react`         | `web` (1), `web:spa` (1), `web:react` (1), `web:static` (1)     | none                   | declares `vite.plugins`, `web.styles`, `web.providers`, `web.routes` on target `web`             |
-| `astro`              | `web` (1), `web:react` (1), `web:static` (1)                    | none                   | declares `astro.integrations`, `vite.plugins`, `web.styles` on target `web`                      |
-| `hono`               | `server` (1), `api:http` (1)                                    | none                   | declares `server.middleware`, `server.routes` on target `server`                                 |
-| `hono-rpc`           | `api:rpc` (1)                                                   | `ext:server.routes@^1` | seeds a typed client on target `api-client`                                                      |
-| `hono-zod-validator` | none                                                            | `ext:server.routes@^1` | contributes to `server.routes`: a sample `/echo` route validated with `zValidator`               |
-| `tsdown`             | `library` (1)                                                   | none                   | standalone library bundler on target `lib`, with a `size-limit` check; does not require `server` |
-| `wxt`                | `extension` (1)                                                 | none                   | browser extension base (background, popup)                                                       |
+| Module               | Provides (Cardinality)                                          | Requires               | Declares / contributes to                                                                                                                                                 |
+| -------------------- | --------------------------------------------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `next`               | `web` (1), `web:ssr` (1), `web:react` (1), `web:app-router` (1) | none                   | declares `web.providers`, `web.styles`, `next.config`, `next.plugins` on target `web`                                                                                     |
+| `vite-react`         | `web` (1), `web:spa` (1), `web:react` (1), `web:static` (1)     | none                   | declares `vite.plugins`, `web.styles`, `web.providers`, `web.routes` on target `web`                                                                                      |
+| `astro`              | `web` (1), `web:react` (1), `web:static` (1)                    | none                   | declares `astro.integrations`, `vite.plugins`, `web.styles` on target `web`                                                                                               |
+| `hono`               | `server` (1), `api:http` (1)                                    | none                   | declares `server.middleware`, `server.routes` on target `server`                                                                                                          |
+| `hono-rpc`           | `api:rpc` (1)                                                   | `ext:server.routes@^1` | seeds a typed client on target `api-client`                                                                                                                               |
+| `hono-zod-validator` | none                                                            | `ext:server.routes@^1` | contributes to `server.routes`: a sample `/echo` route validated with `zValidator`                                                                                        |
+| `tsdown`             | `library` (1)                                                   | none                   | standalone library bundler on target `lib`, with a `size-limit` check; does not require `server`                                                                          |
+| `wxt`                | `extension` (1)                                                 | none                   | browser extension base (background, popup) on target `extension`, or on target `web` with `wxt-web`; script `ext:typecheck`, plus `typecheck` without a separate web base |
+| `wxt-web`            | `web` (1), `web:react` (1), `web:extension` (1)                 | `extension`            | declares `web.styles`, `web.providers` on target `web`; conflicts with `e2e`                                                                                              |
 
-`next`, `vite-react` and `astro` all provide `web` with Cardinality one, so a Project has one front-end framework. Their `web:*` flavors let a Module narrow what it needs: `web:app-router` is `next` only, `web:spa` is `vite-react` only, `web:static` is `vite-react` or `astro`. `tsdown` is independent of `hono` and of every `web` base; it builds publishable libraries and CLIs.
+`next`, `vite-react`, `astro` and `wxt-web` all provide `web` with Cardinality one, so a Project has one web base. Their `web:*` flavors let a Module narrow what it needs: `web:app-router` is `next` only, `web:spa` is `vite-react` only, `web:static` is `vite-react` or `astro`. `tsdown` is independent of `hono` and of every `web` base; it builds publishable libraries and CLIs.
+
+`wxt-web` bridges `wxt` into the web base, so `tailwind4`, `base-ui` and `shadcn` work in the popup. `wxt` alone keeps a `web` base such as `next` usable beside it. `wxt-web` conflicts with `e2e`, because the `e2e` Modules drive a web server and not an extension.
 
 ## Web features
 
@@ -116,7 +119,7 @@ Notes:
 | `renovate`       | `dep-updates` (1)                           | none                                   | root files only                                                                                                                                                              |
 | `adr-docs`       | `docs:adr` (1)                              | none                                   | writes `docs/adr/`, `GLOSSARY.md` and its own skills, and contributes a Region to `AGENTS.md`                                                                                |
 | `repo-docs`      | `repo-docs` (1)                             | none                                   | community and repository hygiene files                                                                                                                                       |
-| `release-skills` | `docs:release` (1)                          | none                                   | writes the `cut-release` Claude skill in `.claude/skills/cut-release/` and contributes a Region to `AGENTS.md`                                                               |
+| `release-skills` | `docs:release` (1)                          | none                                   | writes the `cut-release` Claude skill in `.claude/skills/cut-release/` and contributes a Region to `AGENTS.md`, and seeds `CHANGELOG.md`                                     |
 
 Notes:
 

@@ -11,6 +11,6 @@
     "verbatimModuleSyntax": true,
     "skipLibCheck": true
   },
-  "include": ["entrypoints", "wxt.config.ts"],
+  "include": ["entrypoints", "src", "wxt.config.ts"],
   "exclude": [".output"]
 }
