@@ -45,7 +45,7 @@ export default defineModule({
       "@vitejs/plugin-react": { range: "catalog" },
       "babel-plugin-react-compiler": { range: "catalog" },
       typescript: { range: "npm:@typescript/typescript6@6.0.2" },
-      typescript7: { range: "catalog" },
+      typescript7: { range: "catalog", pinGroup: "typescript7" },
       vite: { range: "catalog" },
     },
   },

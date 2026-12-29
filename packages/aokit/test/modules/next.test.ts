@@ -156,6 +156,16 @@ describe("next", () => {
     },
   );
 
+  test.each(["single", "monorepo"] as const)(
+    "tells knip to keep typescript7 (%s)",
+    async (layout) => {
+      const { plan } = await build(layout, ["next", "oxc", "knip"]);
+      expect(JSON.parse(String(plan.vfs.read("knip.json")))).toMatchObject({
+        ignoreDependencies: ["typescript7"],
+      });
+    },
+  );
+
   test("appends the agents Region and a .gitignore Region", async () => {
     const { plan } = await build("single");
     expect(String(plan.vfs.read("AGENTS.md"))).toContain("aokit:begin next:agents");

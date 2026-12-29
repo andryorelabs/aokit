@@ -70,7 +70,7 @@ export default defineModule({
       "@types/react": { range: "catalog" },
       "@types/react-dom": { range: "catalog" },
       typescript: { range: "npm:@typescript/typescript6@6.0.2" },
-      typescript7: { range: "catalog" },
+      typescript7: { range: "catalog", pinGroup: "typescript7" },
       vite: { range: "catalog" },
     },
   },

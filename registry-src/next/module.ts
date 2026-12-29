@@ -84,6 +84,13 @@ export default defineModule({
         },
       },
     },
+    {
+      op: "mergeJson",
+      target: "root",
+      file: "knip.json",
+      value: { ignoreDependencies: ["typescript7"] },
+      when: "unused-code",
+    },
   ],
   extensionPoints: [
     {

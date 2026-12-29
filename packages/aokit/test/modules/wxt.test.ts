@@ -152,6 +152,16 @@ describe("wxt", () => {
     expect(plan.vfs.has("tests/wxt-typescript.test.ts")).toBe(false);
   });
 
+  test.each(["single", "monorepo"] as const)(
+    "tells knip to keep typescript7 (%s)",
+    async (layout) => {
+      const { plan } = await build(layout, ["wxt", "oxc", "knip"]);
+      expect(JSON.parse(String(plan.vfs.read("knip.json")))).toMatchObject({
+        ignoreDependencies: ["typescript7"],
+      });
+    },
+  );
+
   test("appends the agents Region", async () => {
     const { plan, lockfile } = await build("single");
     expect(String(plan.vfs.read("AGENTS.md"))).toContain("aokit:begin wxt:agents");

@@ -146,6 +146,11 @@ describe("vite-react", () => {
     },
   );
 
+  test.each(["single", "monorepo"] as const)("pins typescript7 (%s)", async (layout) => {
+    const { lockfile } = await build(layout);
+    expect(lockfile.deps.typescript7).toMatchObject({ pinned: true });
+  });
+
   test("appends the agents Region and a .gitignore Region", async () => {
     const { plan } = await build("single");
     expect(String(plan.vfs.read("AGENTS.md"))).toContain("aokit:begin vite-react:agents");
