@@ -50,8 +50,10 @@ async function renderLayout(
     "node_modules/react/jsx-runtime.js": jsxRuntime,
     "node_modules/react/jsx-dev-runtime.js": jsxRuntime,
     "node_modules/next-intl/index.js": `export const NextIntlClientProvider = "NextIntlClientProvider";`,
-    "node_modules/next-intl/server.js": `export const getLocale = async () => ${JSON.stringify(request.locale)};
-export const getMessages = async () => (${JSON.stringify(request.messages)});`,
+    "node_modules/next-intl/request.json": JSON.stringify(request),
+    "node_modules/next-intl/server.js": `import request from "./request.json";
+export const getLocale = async () => request.locale;
+export const getMessages = async () => request.messages;`,
   };
   try {
     await Promise.all(
