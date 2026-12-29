@@ -119,7 +119,7 @@ Notes:
 | `renovate`       | `dep-updates` (1)                           | none                                   | root files only                                                                                                                                                              |
 | `adr-docs`       | `docs:adr` (1)                              | none                                   | writes `docs/adr/`, `GLOSSARY.md` and its own skills, and contributes a Region to `AGENTS.md`                                                                                |
 | `repo-docs`      | `repo-docs` (1)                             | none                                   | community and repository hygiene files                                                                                                                                       |
-| `release-skills` | `docs:release` (1)                          | none                                   | writes the `cut-release` Claude skill in `.claude/skills/cut-release/` and contributes a Region to `AGENTS.md`                                                               |
+| `release-skills` | `docs:release` (1)                          | none                                   | writes the `cut-release` Claude skill in `.claude/skills/cut-release/` and contributes a Region to `AGENTS.md`, and seeds `CHANGELOG.md`                                     |
 
 Notes:
 
