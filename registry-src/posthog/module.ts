@@ -2,7 +2,7 @@ import { defineModule } from "@aokit/module";
 
 export default defineModule({
   name: "posthog",
-  version: "1.0.1",
+  version: "1.0.2",
   description: "Product analytics with PostHog.",
   provides: [{ capability: "analytics", cardinality: { max: 1 } }],
   requires: ["web:app-router", "ext:web.providers@^1"],
@@ -26,11 +26,18 @@ export default defineModule({
     },
   },
   env: [
-    { key: "NEXT_PUBLIC_POSTHOG_KEY", scope: "web", visibility: "client", example: "" },
+    {
+      key: "NEXT_PUBLIC_POSTHOG_KEY",
+      scope: "web",
+      visibility: "client",
+      schema: "z.string().min(1).optional()",
+      example: "",
+    },
     {
       key: "NEXT_PUBLIC_POSTHOG_HOST",
       scope: "web",
       visibility: "client",
+      schema: "z.url().optional()",
       example: "https://us.i.posthog.com",
     },
   ],

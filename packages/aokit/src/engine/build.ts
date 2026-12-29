@@ -4,11 +4,11 @@ import type { Catalog, ModuleManifest } from "@aokit/module";
 
 import { createEditSession } from "../edit/session.ts";
 import { codeOpHandlers } from "../ops/code/index.ts";
-import { envSchemaOps } from "../ops/data/env.ts";
+import { envAccessor, envSchemaOps } from "../ops/data/env.ts";
 import { applyDeps, applyEnv, dataOpHandlers, wireWorkspaces } from "../ops/data/index.ts";
 import { coreOwner, writeAgentFiles } from "./agent-files.ts";
 import { EngineError } from "./errors.ts";
-import { withActiveEntries } from "./guards.ts";
+import { selectedCapabilities, withActiveEntries } from "./guards.ts";
 import {
   type AnswerValue,
   interpolateAnswersDeep,
@@ -297,6 +297,7 @@ function* modulePasses<Module>(
 export async function buildPlan(options: BuildPlanOptions): Promise<BuiltPlan> {
   const { layout, context } = options;
   const modules = withActiveEntries(options.modules);
+  const accessor = envAccessor(selectedCapabilities(modules));
   const handlers = options.opHandlers ?? defaultOpHandlers;
   const base = options.base ?? Vfs.empty();
 
@@ -405,7 +406,7 @@ export async function buildPlan(options: BuildPlanOptions): Promise<BuiltPlan> {
     const ownOverrides = opOverrideKeys(manifest);
     for (const declaredOp of pass === "declared"
       ? manifest.ops
-      : envSchemaOps(manifest.env, extensionPoints)) {
+      : envSchemaOps(manifest.env, extensionPoints, accessor)) {
       const op = interpolateAnswersDeep(interpolateTargetsDeep(declaredOp, directoryOf), answers);
       const keys = opKeysOf(declaredOp);
       const overridden = keys.some((key) => {
