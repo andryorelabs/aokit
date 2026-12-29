@@ -1,6 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
 
 import { defineModule, parseManifest } from "@aokit/module";
 import { z } from "zod";
@@ -15,12 +17,55 @@ const packageSchema = z.object({
   dependencies: z.record(z.string(), z.string()).optional(),
 });
 
+const layoutSchema = z.object({
+  default: z.custom<(props: { children: string }) => Promise<unknown>>(
+    (value) => typeof value === "function",
+  ),
+});
+
 const base = ["next", "next-intl"] as const;
 
 async function build(layout: "single" | "monorepo", names: readonly string[] = base) {
   const built = await buildSelection(names, layout);
   if (!built.ok) throw new Error(`${built.error.code}: ${built.error.message}`);
   return built.plan.vfs;
+}
+
+const jsxRuntime = `export const jsx = (type, props) => ({ type, props });
+export const jsxs = jsx;
+export const jsxDEV = jsx;`;
+
+/**
+ * Runs a rendered root layout against stubbed libraries and returns its element tree.
+ */
+async function renderLayout(
+  source: string,
+  request: { locale: string; messages: Record<string, string> },
+): Promise<unknown> {
+  const root = await mkdtemp(join(tmpdir(), "aokit-layout-"));
+  const stubs: Record<string, string> = {
+    "src/app/layout.tsx": source,
+    "src/providers.js": `export const Providers = "Providers";`,
+    "src/styles.js": "",
+    "node_modules/react/jsx-runtime.js": jsxRuntime,
+    "node_modules/react/jsx-dev-runtime.js": jsxRuntime,
+    "node_modules/next-intl/index.js": `export const NextIntlClientProvider = "NextIntlClientProvider";`,
+    "node_modules/next-intl/server.js": `export const getLocale = async () => ${JSON.stringify(request.locale)};
+export const getMessages = async () => (${JSON.stringify(request.messages)});`,
+  };
+  try {
+    await Promise.all(
+      Object.entries(stubs).map(async ([path, content]) => {
+        await mkdir(dirname(join(root, path)), { recursive: true });
+        await writeFile(join(root, path), content);
+      }),
+    );
+    const loaded: unknown = await import(join(root, "src/app/layout.tsx"));
+    const { default: RootLayout } = layoutSchema.parse(loaded);
+    return await RootLayout({ children: "page" });
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 }
 
 async function loadModule(name: string): Promise<EngineModule> {
@@ -66,23 +111,73 @@ async function buildWithFixture(proxyContent: string) {
 }
 
 describe("next-intl", () => {
-  test("the client provider graph never reaches a server-only import", async () => {
-    const vfs = await build("single");
-    const serverOnly = /from "(next\/headers|next-intl\/server)"/;
-    const visited = new Set<string>();
-    const queue = ["src/i18n/provider.tsx"];
-    while (queue.length > 0) {
-      const path = queue.pop() ?? "";
-      if (visited.has(path)) continue;
-      visited.add(path);
-      const source = String(vfs.read(path));
-      expect(source).not.toMatch(serverOnly);
-      for (const match of source.matchAll(/from "\.\/([\w-]+)"/g)) {
-        queue.push(`src/i18n/${match[1]}.ts`);
+  test.each(["single", "monorepo"] as const)(
+    "gives client components the request locale's messages and lang (%s)",
+    async (layout) => {
+      const vfs = await build(layout);
+      const directory = layout === "single" ? "" : "apps/web/";
+      const tree = await renderLayout(String(vfs.read(`${directory}src/app/layout.tsx`)), {
+        locale: "es",
+        messages: { greeting: "Hola" },
+      });
+      expect(tree).toMatchObject({
+        type: "html",
+        props: {
+          lang: "es",
+          suppressHydrationWarning: true,
+          children: {
+            type: "body",
+            props: {
+              children: {
+                type: "NextIntlClientProvider",
+                props: {
+                  locale: "es",
+                  messages: { greeting: "Hola" },
+                  children: { type: "Providers", props: { children: "page" } },
+                },
+              },
+            },
+          },
+        },
+      });
+    },
+  );
+
+  test.each(["single", "monorepo"] as const)(
+    "keeps next's html attributes, styles, metadata and Providers (%s)",
+    async (layout) => {
+      const directory = layout === "single" ? "" : "apps/web/";
+      const path = `${directory}src/app/layout.tsx`;
+      const original = String((await build(layout, ["next"])).read(path));
+      const override = String((await build(layout)).read(path));
+      const kept = [
+        /<html lang=\S+ (.*?)>/,
+        /^(.*\n)import "\.\.\/styles";$/m,
+        /^export const metadata[\s\S]*?^\};$/m,
+        /^import \{ Providers \} from .*$/m,
+        /<Providers>\{children\}<\/Providers>/,
+      ];
+      for (const pattern of kept) {
+        const match = pattern.exec(original);
+        expect(match).not.toBeNull();
+        expect(override).toContain(match?.[1] ?? match?.[0] ?? "");
       }
-    }
-    expect([...visited]).toContain("src/i18n/messages.ts");
-  });
+    },
+  );
+
+  test.each(["single", "monorepo"] as const)(
+    "renders together with next-themes (%s)",
+    async (layout) => {
+      const vfs = await build(layout, [...base, "next-themes"]);
+      const directory = layout === "single" ? "" : "apps/web/";
+      expect(String(vfs.read(`${directory}src/app/layout.tsx`))).toContain(
+        "NextIntlClientProvider",
+      );
+      const providers = String(vfs.read(`${directory}src/providers.tsx`));
+      expect(providers).toContain("ThemeProvider");
+      expect(providers).not.toContain("Intl");
+    },
+  );
 
   test.each(["single", "monorepo"] as const)(
     "writes its i18n files and replaces the proxy (%s)",
@@ -93,7 +188,6 @@ describe("next-intl", () => {
         "src/i18n/routing.ts",
         "src/i18n/messages.ts",
         "src/i18n/request.ts",
-        "src/i18n/provider.tsx",
         "src/messages/en.json",
       ]) {
         expect(vfs.has(`${directory}${path}`)).toBe(true);
@@ -103,7 +197,7 @@ describe("next-intl", () => {
   );
 
   test.each(["single", "monorepo"] as const)(
-    "contributes the plugin and the provider (%s)",
+    "contributes the plugin and no provider (%s)",
     async (layout) => {
       const vfs = await build(layout);
       const directory = layout === "single" ? "" : "apps/web/";
@@ -111,8 +205,9 @@ describe("next-intl", () => {
       expect(config).toContain('import createNextIntlPlugin from "next-intl/plugin"');
       expect(config).toContain('createNextIntlPlugin("./src/i18n/request.ts")');
       const providers = String(vfs.read(`${directory}src/providers.tsx`));
-      expect(providers).toContain("IntlProvider");
-      expect(providers).toContain("./i18n/provider");
+      expect(providers).not.toContain("intl");
+      expect(providers).not.toContain("Intl");
+      expect(vfs.has(`${directory}src/i18n/provider.tsx`)).toBe(false);
     },
   );
 
