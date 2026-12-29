@@ -142,6 +142,26 @@ describe("planSteps", () => {
     });
   });
 
+  test("runs each package's own typecheck script after the compiler typechecks", () => {
+    const steps = planSteps(["package.json", "tsconfig.json", "lib/package.json"], {
+      "package.json": { scripts: { typecheck: "astro sync && tsc", lint: "oxlint" } },
+      "lib/package.json": { scripts: { typecheck: "tsc --noEmit" } },
+    });
+    expect(steps.map((step) => step.name)).toEqual([
+      "install",
+      "typecheck .",
+      "typecheck script .",
+      "typecheck script lib",
+      "lint .",
+    ]);
+    expect(steps[2]).toEqual({
+      name: "typecheck script .",
+      cwd: "",
+      kind: "script",
+      args: ["run", "typecheck"],
+    });
+  });
+
   test("typechecks TypeScript no tsconfig governs with strict flags and bun types", () => {
     const steps = planSteps(
       ["package.json", "apps/server/package.json", "apps/server/src/app.ts"],

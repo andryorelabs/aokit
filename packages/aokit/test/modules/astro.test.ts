@@ -39,6 +39,7 @@ describe("astro", () => {
       "src/layouts/Layout.astro",
       "src/pages/index.astro",
       "src/styles.ts",
+      "tsconfig.check.json",
       "tsconfig.json",
     ]);
     const manifest = manifestAt(plan.vfs, "package.json");
@@ -69,6 +70,7 @@ describe("astro", () => {
       "apps/web/src/layouts/Layout.astro",
       "apps/web/src/pages/index.astro",
       "apps/web/src/styles.ts",
+      "apps/web/tsconfig.check.json",
       "apps/web/tsconfig.json",
       "package.json",
     ]);
@@ -95,6 +97,56 @@ describe("astro", () => {
     },
   );
 
+  test.each(["single", "monorepo"] as const)(
+    "declares both compilers and typechecks with the typescript7 path (%s)",
+    async (layout) => {
+      const { plan } = await build(layout);
+      const directory = layout === "single" ? "." : "apps/web";
+      const web = manifestAt(
+        plan.vfs,
+        layout === "single" ? "package.json" : "apps/web/package.json",
+      );
+      expect(web.devDependencies?.typescript).toBe("npm:@typescript/typescript6@6.0.2");
+      expect(web.devDependencies?.typescript7).toBeDefined();
+      expect(manifestAt(plan.vfs, "package.json").scripts?.typecheck).toBe(
+        `bun run --cwd ${directory} astro sync && bun run --cwd ${directory} node_modules/typescript7/bin/tsc -p tsconfig.check.json --runExternalCode`,
+      );
+    },
+  );
+
+  test.each(["single", "monorepo"] as const)(
+    "writes the version test for the selected runner only (%s)",
+    async (layout) => {
+      const path = "tests/astro-typescript.test.ts";
+      const without = await build(layout);
+      expect(without.plan.vfs.has(path)).toBe(false);
+      for (const [runner, module] of [
+        ["bun-test", "bun:test"],
+        ["vitest", "vitest"],
+      ] as const) {
+        // oxlint-disable-next-line eslint/no-await-in-loop -- one render per runner
+        const { plan } = await build(layout, ["astro", runner]);
+        const source = String(plan.vfs.read(path));
+        expect(source).toContain(`from "${module}"`);
+        expect(source).not.toContain("{{");
+      }
+    },
+  );
+
+  test.each(["single", "monorepo"] as const)(
+    "tells knip about the dependencies only scripts and configs use (%s)",
+    async (layout) => {
+      const ignored = async (names: readonly string[]) => {
+        const { plan } = await build(layout, names);
+        return z
+          .object({ ignoreDependencies: z.array(z.string()) })
+          .parse(JSON.parse(String(plan.vfs.read("knip.json")))).ignoreDependencies;
+      };
+      const base = ["astro", "oxc", "knip"];
+      expect(await ignored(base)).toEqual(["@astrojs/ts-content-mapper", "typescript7"]);
+    },
+  );
+
   test("appends the agents Region and a .gitignore Region", async () => {
     const { plan } = await build("single");
     expect(String(plan.vfs.read("AGENTS.md"))).toContain("aokit:begin astro:agents");
@@ -103,13 +155,25 @@ describe("astro", () => {
     expect(ignore).toContain(".astro");
   });
 
+  test("tsconfig.check.json adds the content mapper and leaves tsconfig.json plain", async () => {
+    const { plan } = await build("single");
+    expect(JSON.parse(String(plan.vfs.read("tsconfig.check.json")))).toEqual({
+      extends: "./tsconfig.json",
+      contentMappers: [{ package: "@astrojs/ts-content-mapper", extensions: [".astro"] }],
+    });
+    expect(String(plan.vfs.read("tsconfig.json"))).not.toContain("contentMappers");
+    expect(manifestAt(plan.vfs, "package.json").devDependencies).toMatchObject({
+      "@astrojs/ts-content-mapper": "^0.2.1",
+    });
+  });
+
   test("conflicts with vite-react over the web capability", async () => {
     const built = await buildSelection(["astro", "vite-react"], "single");
     expect(built.ok).toBe(false);
   });
 
   test("provides web, web:react and web:static and declares the Extension points", () => {
-    expect(astro.version).toBe("1.1.0");
+    expect(astro.version).toBe("1.2.0");
     expect(astro.provides.map((entry) => entry.capability)).toEqual([
       "web",
       "web:react",
