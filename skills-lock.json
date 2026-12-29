@@ -12,7 +12,7 @@
       "source": "registry-src",
       "sourceType": "local",
       "skillPath": ".claude/skills/cut-release/SKILL.md",
-      "computedHash": "7c3be9d0b08fc08e20d38a7855f0392d92776fc6199fb7540cd42ba7bbcb016e",
+      "computedHash": "725a4abb9a7f214dd5fc5165ebbd05574d6e1e1fbd3d99124f76921a87b4b86a",
       "installMode": "copy"
     }
   }

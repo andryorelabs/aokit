@@ -1,5 +1,8 @@
 import { describe, expect, test } from "bun:test";
 
+import { mergeProject } from "../../src/merge/index.ts";
+import { createMerger } from "../../src/merger/index.ts";
+import { driftOf, lockfileOf, vfsOf } from "../merge/harness.ts";
 import { buildSelection } from "./support/index.ts";
 
 describe("release-skills", () => {
@@ -17,4 +20,38 @@ describe("release-skills", () => {
       expect(String(built.plan.vfs.read("AGENTS.md"))).toContain("## release-skills");
     },
   );
+
+  test.each(["single", "monorepo"] as const)(
+    "seeds a changelog with an Unreleased section at the root (%s)",
+    async (layout) => {
+      const built = await buildSelection(["release-skills"], layout);
+      if (!built.ok) throw new Error(built.error.message);
+      expect(String(built.plan.vfs.read("CHANGELOG.md"))).toContain("\n## [Unreleased]\n");
+      expect(built.plan.vfs.get("CHANGELOG.md")?.ownership).toBe("seed");
+    },
+  );
+
+  test("adding the Module keeps a changelog the user already has", async () => {
+    const built = await buildSelection(["release-skills"], "single");
+    if (!built.ok) throw new Error(built.error.message);
+    const result = await mergeProject({
+      base: vfsOf({}),
+      next: built,
+      readUser: (path) => Promise.resolve(path === "CHANGELOG.md" ? "# Mine\n" : undefined),
+      lockfile: lockfileOf({}),
+      merger: createMerger(),
+      driftOf,
+    });
+    expect(result.plan.changes.map((change) => change.path)).not.toContain("CHANGELOG.md");
+    expect(result.conflicts).toEqual([]);
+  });
+
+  test("uses the release script only when the Project has one", async () => {
+    const built = await buildSelection(["release-skills"], "single");
+    if (!built.ok) throw new Error(built.error.message);
+    const skill = String(built.plan.vfs.read(".claude/skills/cut-release/SKILL.md"));
+    expect(skill).toContain("If `package.json` has a `release` script");
+    expect(skill).toContain("otherwise edit the `version` field");
+    expect(skill).toContain("whichever of the `check`, `typecheck`, `lint` and `test` scripts");
+  });
 });
