@@ -42,6 +42,10 @@ describe("wxt", () => {
       "package.json",
     ]);
     const manifest = manifestAt(plan.vfs, "package.json");
+    expect(manifest.devDependencies).toMatchObject({
+      typescript: "npm:@typescript/typescript6@6.0.2",
+      typescript7: "npm:typescript@7.1.0-beta",
+    });
     expect(manifest.scripts).toMatchObject({
       "ext:build": "bun run --cwd extension wxt build",
       "ext:dev": "bun run --cwd extension wxt",
@@ -73,6 +77,10 @@ describe("wxt", () => {
     expect(manifestAt(plan.vfs, "package.json")).toMatchObject({
       scripts: { "ext:build": "bun run --cwd apps/extension wxt build" },
       workspaces: ["apps/extension"],
+      devDependencies: { typescript7: "npm:typescript@7.1.0-beta" },
+    });
+    expect(manifestAt(plan.vfs, "apps/extension/package.json").devDependencies).toMatchObject({
+      typescript: "npm:@typescript/typescript6@6.0.2",
     });
     expect(manifestAt(plan.vfs, "apps/extension/package.json").dependencies).toMatchObject({
       "@wxt-dev/module-react": "catalog:",
@@ -98,10 +106,56 @@ describe("wxt", () => {
     },
   );
 
+  test.each([
+    ["single", "extension"],
+    ["monorepo", "apps/extension"],
+  ] as const)(
+    "alone, both typecheck scripts check the extension (%s)",
+    async (layout, directory) => {
+      const { plan } = await build(layout);
+      const command = `bun node_modules/typescript7/bin/tsc --noEmit -p ${directory}/tsconfig.json`;
+      expect(manifestAt(plan.vfs, "package.json").scripts).toMatchObject({
+        typecheck: command,
+        "ext:typecheck": command,
+      });
+    },
+  );
+
+  test.each([
+    ["single", ".", "extension"],
+    ["monorepo", "apps/web", "apps/extension"],
+  ] as const)(
+    "with next, typecheck checks web and ext:typecheck the extension (%s)",
+    async (layout, web, extension) => {
+      const { plan } = await build(layout, ["wxt", "next"]);
+      const scripts = manifestAt(plan.vfs, "package.json").scripts ?? {};
+      expect(scripts.typecheck).toContain(web);
+      expect(scripts.typecheck).not.toContain("extension");
+      expect(scripts["ext:typecheck"]).toBe(
+        `bun node_modules/typescript7/bin/tsc --noEmit -p ${extension}/tsconfig.json`,
+      );
+      expect(plan.vfs.has(`${extension}/entrypoints/popup/providers.tsx`)).toBe(false);
+    },
+  );
+
+  test.each([
+    ["bun-test", "bun:test"],
+    ["vitest", "vitest"],
+  ] as const)("ships the compiler version test for %s only", async (runner, runnerImport) => {
+    const { plan } = await build("single", ["wxt", runner]);
+    const source = String(plan.vfs.read("tests/wxt-typescript.test.ts"));
+    expect(source).toContain(`from "${runnerImport}"`);
+  });
+
+  test("ships no compiler version test without a test runner", async () => {
+    const { plan } = await build("single");
+    expect(plan.vfs.has("tests/wxt-typescript.test.ts")).toBe(false);
+  });
+
   test("appends the agents Region", async () => {
     const { plan, lockfile } = await build("single");
     expect(String(plan.vfs.read("AGENTS.md"))).toContain("aokit:begin wxt:agents");
-    expect(lockfile.modules.wxt?.version).toBe("1.1.0");
+    expect(lockfile.modules.wxt?.version).toBe("1.2.0");
   });
 
   test("coexists with a vite-react web base", async () => {
