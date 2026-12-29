@@ -6,6 +6,7 @@ declare module "next-themes" {
       attribute?: "class" | "data-theme";
       defaultTheme?: string;
       enableSystem?: boolean;
+      disableTransitionOnChange?: boolean;
     }>
   >;
 }
