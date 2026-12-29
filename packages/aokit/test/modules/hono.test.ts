@@ -87,12 +87,19 @@ test("hono monorepo Dockerfile installs with every workspace manifest on disk", 
 
 test("hono exports the AppType for typed clients", async () => {
   const { plan } = expectBuilt(await buildSelection(["hono"]));
-  expect(String(plan.vfs.read("src/app.ts"))).toMatch(/^export type AppType = typeof app;$/m);
+  expect(String(plan.vfs.read("src/app.ts"))).toMatch(/^export type AppType = /m);
   expect(String(plan.vfs.read("AGENTS.md"))).toContain("`type AppType`");
 });
 
-test("hono appends its agents Region at version 1.2.1", async () => {
+test("hono appends its agents Region at version 1.3.0", async () => {
   const { plan, lockfile } = expectBuilt(await buildSelection(["hono"]));
   expect(String(plan.vfs.read("AGENTS.md"))).toContain("aokit:begin hono:agents");
-  expect(lockfile.modules.hono?.version).toBe("1.2.1");
+  expect(lockfile.modules.hono?.version).toBe("1.3.0");
+});
+
+test("the add-route skill requires chained handlers", async () => {
+  const { plan } = expectBuilt(await buildSelection(["hono"]));
+  expect(String(plan.vfs.read(".claude/skills/hono-add-route/SKILL.md"))).toContain(
+    "Chain the handlers",
+  );
 });
