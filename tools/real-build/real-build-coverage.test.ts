@@ -101,3 +101,29 @@ describe("runCombination against a stubbed CLI", () => {
     expect(generate?.slice(2)).toEqual(["bun", "run", "db:generate"]);
   });
 });
+
+describe("runCombination compiler", () => {
+  test.each([
+    ["in the step's package", "apps/web/node_modules/typescript7/bin/tsc"],
+    ["at the Project root", "node_modules/typescript7/bin/tsc"],
+  ])("prefers the Project's typescript7 %s over its tsc", async (_where, compiler) => {
+    const commands: (readonly string[])[] = [];
+    const exec: Exec = (command) => {
+      commands.push(command);
+      return Promise.resolve({ exitCode: 0, output: createdOk });
+    };
+    const projectDirectory = await projectWith({
+      "apps/web/tsconfig.json": "{}",
+      "apps/web/node_modules/.bin/tsc": "",
+      [compiler]: "",
+    });
+    const result = await runCombination(combination, {
+      exec,
+      workspaceRoot,
+      projectDirectory,
+      log: () => undefined,
+    });
+    expect(result.ok).toBe(true);
+    expect(commands.at(-1)?.[0]).toBe(join(projectDirectory, compiler));
+  });
+});

@@ -91,6 +91,37 @@ describe("knip", () => {
   });
 
   test.each([
+    ["before", "a-fills"],
+    ["after", "z-fills"],
+  ])("keeps what a Module ordered %s it merged into knip.json", async (_when, name) => {
+    const filler: EngineModule = {
+      manifest: parseManifest({
+        name,
+        version: "1.0.0",
+        description: "Fixture Module.",
+        ops: [
+          {
+            op: "mergeJson",
+            target: "root",
+            file: "knip.json",
+            value: { ignoreDependencies: ["only-in-scripts"] },
+          },
+        ],
+      }),
+      readFile: () => "",
+    };
+    const built = await buildProject(
+      input("single", ["knip", "ignores-base", name], [curated("knip", knip), ignoresBase, filler]),
+    );
+    if (!built.ok) throw new Error(built.error.message);
+    expect(parsed(built.plan.vfs, "knip.json")).toEqual({
+      $schema: "https://unpkg.com/knip@6/schema.json",
+      ignore: ["knip-report/**"],
+      ignoreDependencies: ["only-in-scripts"],
+    });
+  });
+
+  test.each([
     ["single", ".oxlintrc.json"],
     ["monorepo", "packages/config/.oxlintrc.json"],
   ] as const)("oxc + knip lists the knip patterns once (%s)", async (layout, oxlintrc) => {

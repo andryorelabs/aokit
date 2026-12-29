@@ -2,7 +2,7 @@ import { defineModule } from "@aokit/module";
 
 export default defineModule({
   name: "vite-react",
-  version: "1.4.0",
+  version: "1.5.0",
   description: "Vite and React single-page web app with the React Compiler.",
   provides: [
     { capability: "web", cardinality: { max: 1 } },
@@ -17,6 +17,20 @@ export default defineModule({
     { from: "files/main.tsx", to: "src/main.tsx", target: "web", ownership: "managed" },
     { from: "files/providers.tsx", to: "src/providers.tsx", target: "web", ownership: "managed" },
     { from: "files/router.tsx", to: "src/router.tsx", target: "web", ownership: "managed" },
+    {
+      from: "files/version-test/bun.test.ts",
+      to: "tests/vite-react-typescript.test.ts",
+      target: "root",
+      ownership: "managed",
+      when: "test-runner:bun",
+    },
+    {
+      from: "files/version-test/vitest.test.ts",
+      to: "tests/vite-react-typescript.test.ts",
+      target: "root",
+      ownership: "managed",
+      when: "test-runner:vitest",
+    },
   ],
   deps: {
     dependencies: {
@@ -30,7 +44,8 @@ export default defineModule({
       "@types/react-dom": { range: "catalog" },
       "@vitejs/plugin-react": { range: "catalog" },
       "babel-plugin-react-compiler": { range: "catalog" },
-      typescript: { range: "catalog" },
+      typescript: { range: "npm:@typescript/typescript6@6.0.2" },
+      typescript7: { range: "catalog" },
       vite: { range: "catalog" },
     },
   },
@@ -67,9 +82,23 @@ export default defineModule({
           dev: "bun run --cwd {{target:web}} vite",
           build: "bun run --cwd {{target:web}} vite build",
           preview: "bun run --cwd {{target:web}} vite preview",
-          typecheck: "bun run --cwd {{target:web}} tsc --noEmit",
+          typecheck: "bun run --cwd {{target:web}} node_modules/typescript7/bin/tsc --noEmit",
         },
       },
+    },
+    {
+      op: "mergeJson",
+      target: "root",
+      file: "knip.json",
+      value: { ignoreDependencies: ["typescript7"] },
+      when: "unused-code",
+    },
+    {
+      op: "mergeJson",
+      target: "root",
+      file: "knip.json",
+      value: { ignoreDependencies: ["@typescript/typescript6"] },
+      when: ["unused-code", "test-runner"],
     },
   ],
   extensionPoints: [
