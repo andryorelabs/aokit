@@ -9,6 +9,7 @@ const renovateConfigSchema = z.object({
   rangeStrategy: z.string(),
   minimumReleaseAge: z.string(),
   pinDigests: z.boolean(),
+  baseBranchPatterns: z.array(z.string()),
 });
 
 describe("renovate", () => {
@@ -27,4 +28,16 @@ describe("renovate", () => {
       expect(String(built.plan.vfs.read("AGENTS.md"))).toContain("## renovate");
     },
   );
+
+  test.each([
+    ["the default", {}, "main"],
+    ["trunk develop", { renovate: { trunk: "develop" } }, "develop"],
+  ])("targets the trunk with %s", async (_label, answers, branch) => {
+    const built = await buildSelection(["renovate"], "single", answers);
+    if (!built.ok) throw new Error(built.error.message);
+    const config = renovateConfigSchema.parse(
+      JSON.parse(String(built.plan.vfs.read("renovate.json"))),
+    );
+    expect(config.baseBranchPatterns).toEqual([branch]);
+  });
 });
