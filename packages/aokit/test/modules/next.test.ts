@@ -1,4 +1,7 @@
-import { describe, expect, test } from "bun:test";
+import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
 
 import { parseManifest } from "@aokit/module";
 import { z } from "zod";
@@ -7,6 +10,8 @@ import nextSource from "../../../../registry-src/next/module.ts";
 import { buildSelection } from "./support/index.ts";
 
 const next = parseManifest(nextSource);
+
+const repositoryRoot = join(import.meta.dir, "..", "..", "..", "..");
 
 const packageSchema = z.object({
   scripts: z.record(z.string(), z.string()).optional(),
@@ -48,7 +53,7 @@ describe("next", () => {
       build: "bun run --cwd . next build",
       dev: "bun run --cwd . next dev",
       start: "bun run --cwd . next start",
-      typecheck: "bun run --cwd . tsc --noEmit",
+      typecheck: "bun run --cwd . node_modules/typescript7/bin/tsc --noEmit",
     });
     expect(manifest.dependencies).toMatchObject({
       next: "^16.4.5",
@@ -101,6 +106,56 @@ describe("next", () => {
     },
   );
 
+  test.each(["single", "monorepo"] as const)(
+    "the layout suppresses the hydration warning on <html> (%s)",
+    async (layout) => {
+      const { plan } = await build(layout);
+      const directory = layout === "single" ? "" : "apps/web/";
+      expect(String(plan.vfs.read(`${directory}src/app/layout.tsx`))).toContain(
+        '<html lang="en" suppressHydrationWarning>',
+      );
+    },
+  );
+
+  test("declares both TypeScript packages and pins typescript7", async () => {
+    const single = await build("single");
+    expect(manifestAt(single.plan.vfs, "package.json").devDependencies).toMatchObject({
+      typescript: "npm:@typescript/typescript6@6.0.2",
+      typescript7: "npm:typescript@7.1.0-beta",
+    });
+    expect(single.lockfile.deps.typescript7).toMatchObject({ pinned: true });
+
+    const monorepo = await build("monorepo");
+    expect(manifestAt(monorepo.plan.vfs, "apps/web/package.json").devDependencies).toMatchObject({
+      typescript: "npm:@typescript/typescript6@6.0.2",
+      typescript7: "catalog:",
+    });
+    expect(JSON.parse(String(monorepo.plan.vfs.read("package.json")))).toMatchObject({
+      catalog: { typescript7: "npm:typescript@7.1.0-beta" },
+    });
+    expect(manifestAt(monorepo.plan.vfs, "package.json").scripts).toMatchObject({
+      typecheck: "bun run --cwd apps/web node_modules/typescript7/bin/tsc --noEmit",
+    });
+  });
+
+  test.each([
+    ["single", "bun-test", 'from "bun:test"'],
+    ["monorepo", "bun-test", 'from "bun:test"'],
+    ["single", "vitest", 'from "vitest"'],
+    ["monorepo", "vitest", 'from "vitest"'],
+  ] as const)("writes one version test on %s with %s", async (layout, runner, source) => {
+    const { plan } = await build(layout, ["next", runner]);
+    expect(String(plan.vfs.read("tests/next-typescript.test.ts"))).toContain(source);
+  });
+
+  test.each(["single", "monorepo"] as const)(
+    "writes no version test without a test runner (%s)",
+    async (layout) => {
+      const { plan } = await build(layout);
+      expect(plan.vfs.paths().filter((path) => path.includes(".test."))).toEqual([]);
+    },
+  );
+
   test("appends the agents Region and a .gitignore Region", async () => {
     const { plan } = await build("single");
     expect(String(plan.vfs.read("AGENTS.md"))).toContain("aokit:begin next:agents");
@@ -140,4 +195,43 @@ describe("next", () => {
       expect(built.error.message).toContain("vite-react");
     }
   });
+});
+
+describe("next version test in a scratch render", () => {
+  let projectDirectory: string;
+
+  beforeAll(async () => {
+    const { plan } = await build("single", ["next", "bun-test"]);
+    projectDirectory = await mkdtemp(join(tmpdir(), "aokit-next-typescript-"));
+    await Promise.all(
+      plan.vfs.paths().map(async (path) => {
+        const target = join(projectDirectory, path);
+        await mkdir(dirname(target), { recursive: true });
+        await writeFile(target, plan.vfs.read(path) ?? "");
+      }),
+    );
+    await symlink(
+      join(repositoryRoot, "node_modules"),
+      join(projectDirectory, "node_modules"),
+      "dir",
+    );
+  });
+
+  afterAll(async () => {
+    await rm(projectDirectory, { recursive: true, force: true });
+  });
+
+  test("the bun version test passes", async () => {
+    const run = Bun.spawn([process.execPath, "test", "./tests/next-typescript.test.ts"], {
+      cwd: projectDirectory,
+      stdout: "pipe",
+      stderr: "pipe",
+    });
+    const [standardError, exitCode] = await Promise.all([
+      new Response(run.stderr).text(),
+      run.exited,
+    ]);
+    expect(standardError).toContain("1 pass");
+    expect(exitCode).toBe(0);
+  }, 60_000);
 });

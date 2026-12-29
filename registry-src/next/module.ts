@@ -2,7 +2,7 @@ import { defineModule } from "@aokit/module";
 
 export default defineModule({
   name: "next",
-  version: "1.1.0",
+  version: "1.2.0",
   description: "Next.js web app using the App Router and the React Compiler.",
   provides: [
     { capability: "web", cardinality: { max: 1 } },
@@ -25,6 +25,20 @@ export default defineModule({
       target: "root",
       ownership: "managed",
     },
+    {
+      from: "files/version-check.bun.ts",
+      to: "tests/next-typescript.test.ts",
+      target: "root",
+      ownership: "seed",
+      when: "test-runner:bun",
+    },
+    {
+      from: "files/version-check.vitest.ts",
+      to: "tests/next-typescript.test.ts",
+      target: "root",
+      ownership: "seed",
+      when: "test-runner:vitest",
+    },
   ],
   deps: {
     dependencies: {
@@ -37,7 +51,8 @@ export default defineModule({
       "@types/react": { range: "catalog" },
       "@types/react-dom": { range: "catalog" },
       "babel-plugin-react-compiler": { range: "catalog" },
-      typescript: { range: "catalog" },
+      typescript: { range: "npm:@typescript/typescript6@6.0.2" },
+      typescript7: { range: "catalog", pinGroup: "typescript7" },
     },
   },
   ops: [
@@ -65,7 +80,7 @@ export default defineModule({
           dev: "bun run --cwd {{target:web}} next dev",
           build: "bun run --cwd {{target:web}} next build",
           start: "bun run --cwd {{target:web}} next start",
-          typecheck: "bun run --cwd {{target:web}} tsc --noEmit",
+          typecheck: "bun run --cwd {{target:web}} node_modules/typescript7/bin/tsc --noEmit",
         },
       },
     },
