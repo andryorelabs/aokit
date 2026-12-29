@@ -40,28 +40,28 @@ Only current best practice is listed:
 
 ## Web features
 
-| Module             | Provides (Cardinality) | Requires                                                        | Declares / contributes to                                                                   |
-| ------------------ | ---------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `tailwind4`        | `styling` (1)          | `web`, `ext:web.styles@^1`                                      | declares `styles.theme` on target `web`; contributes to `web.styles`                        |
-| `base-ui`          | `ui:primitives` (1)    | `web:react`                                                     | none                                                                                        |
-| `shadcn`           | `ui:components` (1)    | `ui:primitives`, `styling`, `web:react`, `ext:styles.theme@^1`  | contributes to `styles.theme`; `rsc` in `components.json` follows `web:app-router`          |
-| `tanstack-router`  | `routing` (1)          | `web:spa`, `ext:vite.plugins@^1`                                | contributes to `vite.plugins`                                                               |
-| `tanstack-form`    | `forms` (1)            | `web:react`                                                     | none                                                                                        |
-| `tanstack-table`   | `data-table` (1)       | `web:react`                                                     | none                                                                                        |
-| `tanstack-virtual` | `virtualization` (1)   | `web:react`                                                     | none                                                                                        |
-| `nuqs-next`        | `url-state` (1)        | `web:app-router`, `ext:web.providers@^1`                        | contributes to `web.providers`                                                              |
-| `nuqs-vite`        | `url-state` (1)        | `web:spa`, `ext:web.providers@^1`                               | contributes to `web.providers`                                                              |
-| `next-intl`        | `i18n` (1)             | `web:app-router`, `ext:next.plugins@^1`, `ext:web.providers@^1` | contributes to `next.plugins`, `web.providers`                                              |
-| `posthog`          | `analytics` (1)        | `web:app-router`, `ext:web.providers@^1`                        | contributes to `web.providers`; env `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_POSTHOG_HOST`   |
-| `starlight`        | `docs-site` (1)        | `ext:astro.integrations@^1`                                     | contributes to `astro.integrations`                                                         |
-| `next-themes`      | none                   | `web:app-router`, `ext:web.providers@^1`                        | contributes to `web.providers` (a `ThemeProvider`)                                          |
-| `fontsource`       | none                   | `ext:web.styles@^1`                                             | contributes to `web.styles`: side-effect imports of the Geist and Geist Mono variable fonts |
+| Module             | Provides (Cardinality) | Requires                                                       | Declares / contributes to                                                                   |
+| ------------------ | ---------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `tailwind4`        | `styling` (1)          | `web`, `ext:web.styles@^1`                                     | declares `styles.theme` on target `web`; contributes to `web.styles`                        |
+| `base-ui`          | `ui:primitives` (1)    | `web:react`                                                    | none                                                                                        |
+| `shadcn`           | `ui:components` (1)    | `ui:primitives`, `styling`, `web:react`, `ext:styles.theme@^1` | contributes to `styles.theme`; `rsc` in `components.json` follows `web:app-router`          |
+| `tanstack-router`  | `routing` (1)          | `web:spa`, `ext:vite.plugins@^1`                               | contributes to `vite.plugins`                                                               |
+| `tanstack-form`    | `forms` (1)            | `web:react`                                                    | none                                                                                        |
+| `tanstack-table`   | `data-table` (1)       | `web:react`                                                    | none                                                                                        |
+| `tanstack-virtual` | `virtualization` (1)   | `web:react`                                                    | none                                                                                        |
+| `nuqs-next`        | `url-state` (1)        | `web:app-router`, `ext:web.providers@^1`                       | contributes to `web.providers`                                                              |
+| `nuqs-vite`        | `url-state` (1)        | `web:spa`, `ext:web.providers@^1`                              | contributes to `web.providers`                                                              |
+| `next-intl`        | `i18n` (1)             | `web:app-router`, `ext:next.plugins@^1`                        | contributes to `next.plugins`; overrides the `next` layout                                  |
+| `posthog`          | `analytics` (1)        | `web:app-router`, `ext:web.providers@^1`                       | contributes to `web.providers`; env `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_POSTHOG_HOST`   |
+| `starlight`        | `docs-site` (1)        | `ext:astro.integrations@^1`                                    | contributes to `astro.integrations`                                                         |
+| `next-themes`      | none                   | `web:app-router`, `ext:web.providers@^1`                       | contributes to `web.providers` (a `ThemeProvider`)                                          |
+| `fontsource`       | none                   | `ext:web.styles@^1`                                            | contributes to `web.styles`: side-effect imports of the Geist and Geist Mono variable fonts |
 
 Notes:
 
 - `shadcn` is always on Base UI. `base-ui` and `shadcn` are separate Modules so the primitives can be used without the component set. The shadcn lint rules ship as the separate `shadcn-lint` Module (see [Quality and tooling](#quality-and-tooling)), so `shadcn` itself needs no lint dependency.
 - `nuqs-next` and `nuqs-vite` both provide `url-state` with Cardinality one and differ by the `web:*` flavor they require, so each is selectable with exactly one kind of base.
-- `next-intl` translates without locale-prefixed routes. It requires `web:app-router` and the `next.plugins` and `web.providers` Extension points that `next` declares, so it is selectable with `next` and not with a base that lacks them.
+- `next-intl` translates without locale-prefixed routes. It overrides the root layout to use the request locale. It requires `web:app-router` and the `next.plugins` Extension point that `next` declares, so it is selectable with `next` and not with a base that lacks them.
 - `posthog` is Next only in v1.
 - `next-themes` is Next only: it requires `web:app-router` and registers a client `ThemeProvider` through `web.providers`.
 - `fontsource` self-hosts Geist and Geist Mono and imports both for their side effects through `web.styles`, so it works with any base that declares that point. Other families are added by hand.
