@@ -35,7 +35,7 @@ Husky installs three hooks on `bun install`.
 
 - `pre-commit` runs lint-staged on the staged files.
 - `commit-msg` runs commitlint on the message.
-- `pre-push` refuses `main`, `develop` and any branch that does not match `<type>/<kebab-slug>`, `ao-<n>-<slug>`, `worktree-<slug>` or `renovate/*`, then runs `bun run typecheck` and `bun run format:check`.
+- `pre-push` refuses `main`, `develop` and any branch that does not match `<type>/<kebab-slug>`, `ao-<n>-<slug>`, `worktree-<slug>`, `spec/<id>[-w<n>]` or `renovate/*`, then runs `bun run typecheck` and `bun run format:check`.
 
 ## Standards
 
