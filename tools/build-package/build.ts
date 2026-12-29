@@ -1,7 +1,6 @@
 import { chmod, cp, mkdir, rm } from "node:fs/promises";
 import { join } from "node:path";
 
-import { oxfmtStubPlugin } from "../build-shared/oxfmt-stubs.ts";
 import { buildModuleSdk } from "./module-sdk.ts";
 
 const shebang = "#!/usr/bin/env bun\n";
@@ -15,9 +14,8 @@ async function bundleEntry(packageDir: string, entry: string, outputName: string
     naming: outputName,
     target: "bun",
     format: "esm",
-    external: ["@oxc-parser/binding-*", "@oxfmt/binding-*"],
+    external: ["oxc-parser", "oxfmt"],
     define: { AOKIT_BUNDLED_REGISTRY_RELATIVE: JSON.stringify("../registry") },
-    plugins: [oxfmtStubPlugin()],
   });
 }
 
