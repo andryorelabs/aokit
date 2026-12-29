@@ -26,4 +26,4 @@ export {
   type MigrationInput,
   type MigrationVfs,
 } from "./migration.ts";
-export { opSchema, targetSchema, type Op } from "./ops.ts";
+export { type CapabilityGuard, opSchema, targetSchema, type Op } from "./ops.ts";
