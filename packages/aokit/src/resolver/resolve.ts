@@ -114,6 +114,20 @@ function manyProvidersFix(
   return `add exactly one of ${quotedList(providers)} to --modules, for example --modules ${modules}`;
 }
 
+function replaceBlockersFix(
+  intent: ResolveIntent,
+  provider: string,
+  blockers: readonly string[],
+  selected: readonly string[],
+): string {
+  if (intent === "add") {
+    return `remove ${quotedList(blockers)} from the Project first, then run aokit add ${provider}`;
+  }
+  const kept = selected.filter((name) => !blockers.includes(name));
+  const modules = [...kept, provider].toSorted(compareCodepoints).join(",");
+  return `replace ${quotedList(blockers)} with "${provider}" in --modules, for example --modules ${modules}`;
+}
+
 function unknownModuleFix(name: string, known: readonly string[]): string {
   const suggestion = suggestModuleName(name, known);
   const listing = "run `aokit list` to see the available modules.";
@@ -124,6 +138,7 @@ function describeUnmet(
   unmet: UnmetRequirement,
   intent: ResolveIntent,
   selected: readonly string[],
+  pool: readonly ModuleManifest[],
 ): ResolveError {
   const { module, requirement, candidates } = unmet;
   const what = describeRequirement(requirement);
@@ -155,11 +170,15 @@ function describeUnmet(
     .map((candidate) => describeProvider(candidate, requirement))
     .join("; ");
   if (candidates.length === 1) {
-    const [only] = providerNames;
+    const [only = ""] = providerNames;
+    const { blockers } = assessUnmet(unmet, pool);
     return {
       code,
       message: `module "${module.name}" requires ${what} but no selected module provides it.\n  providers: ${listing}`,
-      fix: oneProviderFix(intent, only ?? "", selected),
+      fix:
+        blockers.length === 0
+          ? oneProviderFix(intent, only, selected)
+          : replaceBlockersFix(intent, only, blockers, selected),
       module: module.name,
       capability: requirement.raw,
       providers: providerNames,
@@ -509,7 +528,7 @@ class Resolution {
       const error =
         group.length > 1
           ? describeAllUnmet(group, intent, chosen, this.selectedManifests())
-          : describeUnmet(first, intent, chosen);
+          : describeUnmet(first, intent, chosen, this.selectedManifests());
       throw new ResolveAbort(error);
     }
   }

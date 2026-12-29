@@ -485,3 +485,26 @@ test("when every unmet requirement is ambiguous the fix gives no example that ca
   const created = expectFailure(resolve({ modules: ["both"] }, registry, { intent: "create" }));
   expect(created.error.fix).not.toContain("for example");
 });
+
+test("a single provider blocked by a selected module is suggested as a replacement", () => {
+  const limited = { max: 1 };
+  const jest = mod({ name: "jest", provides: [{ capability: "runner", cardinality: limited }] });
+  const vitest = mod({
+    name: "vitest",
+    provides: [{ capability: "runner", cardinality: limited }, "runner:vitest"],
+  });
+  const mocks = mod({ name: "mocks", requires: ["runner:vitest"] });
+  const registry = [jest, mocks, vitest];
+  const selection = { modules: ["jest", "mocks"] };
+
+  const created = expectFailure(resolve(selection, registry, { intent: "create" }));
+  expect(created.error.code).toBe("requirement_unmet");
+  expect(created.error.message).toContain('capability "runner:vitest"');
+  expect(created.error.fix).toBe(
+    'replace "jest" with "vitest" in --modules, for example --modules mocks,vitest',
+  );
+  expectOk(resolve({ modules: ["mocks", "vitest"] }, registry));
+
+  const added = expectFailure(resolve(selection, registry));
+  expect(added.error.fix).toBe('remove "jest" from the Project first, then run aokit add vitest');
+});

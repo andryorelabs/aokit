@@ -38,6 +38,7 @@ Decisions that are hard to reverse, surprising without context, and the result o
 | 0029 | [aokit adopts the cross-repo standard v1](0029-adopt-cross-repo-standard-v1.md)                                                                        | Accepted | S1 to S8 (Standard v1 spec)         |
 | 0030 | [develop is the trunk](0030-develop-is-the-trunk.md)                                                                                                   | Accepted | S1 to S6 (Develop trunk spec)       |
 | 0031 | [Capability guards and Answers in Op values](0031-capability-guards-and-answers-in-op-values.md)                                                       | Accepted | S1, S2, S27 (Correctness spec)      |
+| 0032 | [Trunk is a shared Module Answer](0032-trunk-is-a-shared-module-answer.md)                                                                             | Accepted | S14, S15, S27 (Correctness spec)    |
 
 ## Format
 
