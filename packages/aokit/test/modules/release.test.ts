@@ -240,6 +240,20 @@ function moduleSourceVersions(): Record<string, string> {
   );
 }
 
+/**
+ * Whether the Module is Pending (ADR-0024): it has a `registry-src/<name>/catalog.json` fragment.
+ */
+function isPendingModule(name: string): boolean {
+  return existsSync(join(sourceRoot, name, "catalog.json"));
+}
+
+/**
+ * The entries of a Module version map whose Module is not Pending.
+ */
+function withoutPending(versions: Record<string, string>): Record<string, string> {
+  return Object.fromEntries(Object.entries(versions).filter(([name]) => !isPendingModule(name)));
+}
+
 describe("Release 2026.12.2", () => {
   /**
    * The one released dependency 2026.12.2 changes, the exception to the superset check: oxlint
@@ -274,30 +288,26 @@ describe("Release 2026.12.2", () => {
     expect(Object.keys(nextDependencies)).toEqual(Object.keys(nextDependencies).toSorted());
   });
 
-  test("the Catalog maps every Module to its source version", () => {
+  test("the Catalog maps every Module to its source version", async () => {
+    const registry = await openRegistry();
     const next = readJson(join(sourceRoot, "catalog", "2026.12.2.json"));
-    expect(z.record(z.string(), z.string()).parse(next.modules)).toEqual(moduleSourceVersions());
+    const nextModules = z.record(z.string(), z.string()).parse(next.modules);
+    expect(withoutPending(nextModules)).toEqual(withoutPending(moduleSourceVersions()));
+    for (const [name, version] of Object.entries(nextModules)) {
+      expect(registry.version(name, version)).toBeDefined();
+    }
   });
 
   test("every Module source version ships and every earlier mapped version stays published", async () => {
     const registry = await openRegistry();
     const previous = readJson(join(sourceRoot, "catalog", "2026.12.1.json"));
     const previousModules = z.record(z.string(), z.string()).parse(previous.modules);
-    for (const [name, version] of Object.entries(moduleSourceVersions())) {
+    for (const [name, version] of Object.entries(withoutPending(moduleSourceVersions()))) {
       expect(registry.version(name, version)).toBeDefined();
     }
     for (const [name, version] of Object.entries(previousModules)) {
       expect(registry.version(name, version)).toBeDefined();
     }
     expect(registry.version("release-skills", "1.0.0")).toBeDefined();
-  });
-
-  test("no Catalog fragment remains", () => {
-    const fragments = readdirSync(sourceRoot, { withFileTypes: true })
-      .filter(
-        (entry) => entry.isDirectory() && existsSync(join(sourceRoot, entry.name, "catalog.json")),
-      )
-      .map((entry) => entry.name);
-    expect(fragments).toEqual([]);
   });
 });
