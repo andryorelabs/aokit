@@ -144,7 +144,6 @@ describe("astro", () => {
       };
       const base = ["astro", "oxc", "knip"];
       expect(await ignored(base)).toEqual(["@astrojs/ts-content-mapper", "typescript7"]);
-      expect(await ignored([...base, "vitest"])).toContain("@typescript/typescript6");
     },
   );
 

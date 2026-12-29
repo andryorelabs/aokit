@@ -44,14 +44,14 @@ export default defineModule({
       ownership: "managed",
     },
     {
-      from: "files/version-test/bun.test.ts",
+      from: "files/version-test/bun.ts",
       to: "tests/astro-typescript.test.ts",
       target: "root",
       ownership: "managed",
       when: "test-runner:bun",
     },
     {
-      from: "files/version-test/vitest.test.ts",
+      from: "files/version-test/vitest.ts",
       to: "tests/astro-typescript.test.ts",
       target: "root",
       ownership: "managed",
@@ -110,13 +110,6 @@ export default defineModule({
       file: "knip.json",
       value: { ignoreDependencies: ["@astrojs/ts-content-mapper", "typescript7"] },
       when: "unused-code",
-    },
-    {
-      op: "mergeJson",
-      target: "root",
-      file: "knip.json",
-      value: { ignoreDependencies: ["@typescript/typescript6"] },
-      when: ["unused-code", "test-runner"],
     },
   ],
   extensionPoints: [

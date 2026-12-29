@@ -143,7 +143,6 @@ describe("vite-react", () => {
       };
       const base = ["vite-react", "oxc", "knip"];
       expect(await ignored(base)).toEqual(["typescript7"]);
-      expect(await ignored([...base, "vitest"])).toContain("@typescript/typescript6");
     },
   );
 

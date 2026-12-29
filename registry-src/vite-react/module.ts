@@ -18,14 +18,14 @@ export default defineModule({
     { from: "files/providers.tsx", to: "src/providers.tsx", target: "web", ownership: "managed" },
     { from: "files/router.tsx", to: "src/router.tsx", target: "web", ownership: "managed" },
     {
-      from: "files/version-test/bun.test.ts",
+      from: "files/version-test/bun.ts",
       to: "tests/vite-react-typescript.test.ts",
       target: "root",
       ownership: "managed",
       when: "test-runner:bun",
     },
     {
-      from: "files/version-test/vitest.test.ts",
+      from: "files/version-test/vitest.ts",
       to: "tests/vite-react-typescript.test.ts",
       target: "root",
       ownership: "managed",
@@ -92,13 +92,6 @@ export default defineModule({
       file: "knip.json",
       value: { ignoreDependencies: ["typescript7"] },
       when: "unused-code",
-    },
-    {
-      op: "mergeJson",
-      target: "root",
-      file: "knip.json",
-      value: { ignoreDependencies: ["@typescript/typescript6"] },
-      when: ["unused-code", "test-runner"],
     },
   ],
   extensionPoints: [
