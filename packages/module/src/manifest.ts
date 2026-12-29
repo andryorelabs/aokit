@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { opSchema, targetSchema } from "./ops.ts";
+import { capabilityName, guardFields, opSchema, targetSchema } from "./ops.ts";
 
 /**
  * The newest manifest `schemaVersion` this release of `@aokit/module` reads.
@@ -24,10 +24,6 @@ const scopedKebabName = z
 function isAdaptedModuleVersion(version: string): boolean {
   return /^0\.0\.0-shadcn\.[0-9a-f]{12}$/.test(version);
 }
-
-const capabilityName = z.string().regex(/^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$/, {
-  message: "must be a lowercase kebab-case capability, optionally namespaced with ':'",
-});
 
 const requirement = z.union([
   capabilityName,
@@ -65,6 +61,7 @@ const fileEntry = z.strictObject({
     .regex(/^[0-7]{3,4}$/)
     .optional(),
   ownership: z.enum(["managed", "seed", "ejected"]).optional(),
+  ...guardFields,
 });
 
 const dependencyMap = z.record(
@@ -73,6 +70,7 @@ const dependencyMap = z.record(
     range: z.string().min(1),
     pinGroup: z.string().min(1).optional(),
     target: targetSchema.optional(),
+    ...guardFields,
   }),
 );
 

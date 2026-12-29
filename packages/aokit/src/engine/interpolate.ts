@@ -58,6 +58,35 @@ export function interpolateTargetsDeep(
   return interpolated;
 }
 
+/**
+ * Applies {@link interpolateContent} to every string value inside a JSON value; object keys stay as
+ * they are. It walks the value because an Answer may hold characters JSON escapes.
+ */
+export function interpolateAnswersDeep<T>(
+  value: T,
+  answers: Readonly<Record<string, AnswerValue>>,
+): T;
+export function interpolateAnswersDeep(
+  value: unknown,
+  answers: Readonly<Record<string, AnswerValue>>,
+): unknown {
+  if (typeof value === "string") {
+    return interpolateContent(value, answers);
+  }
+  if (Array.isArray(value)) {
+    return value.map((item: unknown) => interpolateAnswersDeep(item, answers));
+  }
+  if (typeof value === "object" && value !== null) {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, item]: [string, unknown]) => [
+        key,
+        interpolateAnswersDeep(item, answers),
+      ]),
+    );
+  }
+  return value;
+}
+
 const importVariable = /\{\{import:([a-z][a-z-]*):([^}\s]+)\}\}/g;
 
 /**

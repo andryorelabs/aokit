@@ -30,6 +30,44 @@ test("buildPackage emits an executable bundle with the shebang and a Registry co
   );
 }, 120_000);
 
+async function runBunWithoutNodePath(
+  arguments_: string[],
+): Promise<{ exitCode: number; stdout: string; stderr: string }> {
+  const { NODE_PATH: _nodePath, ...environment } = Bun.env;
+  const child = Bun.spawn([process.execPath, ...arguments_], {
+    cwd: repoRoot,
+    env: environment,
+    stdout: "pipe",
+    stderr: "pipe",
+  });
+  const [stdout, stderr, exitCode] = await Promise.all([
+    new Response(child.stdout).text(),
+    new Response(child.stderr).text(),
+    child.exited,
+  ]);
+  return { exitCode, stdout: stdout.trim(), stderr };
+}
+
+test("the built dist/cli.js starts and prints the package version", async () => {
+  await buildPackage(packageDirectory, join(repoRoot, "registry"));
+  const { version } = await readManifest(join(packageDirectory, "package.json"));
+  const result = await runBunWithoutNodePath([
+    join(packageDirectory, "dist", "cli.js"),
+    "--version",
+  ]);
+  expect(result).toMatchObject({ exitCode: 0, stdout: version });
+}, 120_000);
+
+test("the built dist/run.js can be imported and exports run", async () => {
+  await buildPackage(packageDirectory, join(repoRoot, "registry"));
+  const runUrl = Bun.pathToFileURL(join(packageDirectory, "dist", "run.js")).href;
+  const result = await runBunWithoutNodePath([
+    "--eval",
+    `const entry = await import(${JSON.stringify(runUrl)}); console.log(typeof entry.run);`,
+  ]);
+  expect(result).toMatchObject({ exitCode: 0, stdout: "function" });
+}, 120_000);
+
 async function readManifest(path: string): Promise<Record<string, unknown>> {
   const manifest: unknown = await Bun.file(path).json();
   if (typeof manifest !== "object" || manifest === null) {
