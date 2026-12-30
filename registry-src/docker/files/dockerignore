@@ -1,8 +1,9 @@
-node_modules
+**/node_modules
 .git
-.env
-.env.*
+**/.env
+**/.env.*
 Dockerfile
 .dockerignore
-dist
-coverage
+**/.next
+**/dist
+**/coverage

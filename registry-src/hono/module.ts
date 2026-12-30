@@ -2,7 +2,7 @@ import { defineModule } from "@aokit/module";
 
 export default defineModule({
   name: "hono",
-  version: "1.2.1",
+  version: "1.3.0",
   description: "Hono server with typed routes and middleware.",
   provides: [
     { capability: "server", cardinality: { max: 1 } },

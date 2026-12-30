@@ -23,6 +23,8 @@ describe("checkPushLine", () => {
     "renovate/foo",
     "fix/some-long-slug-2",
     "renovate/a/b",
+    "spec/AO-4154",
+    "spec/AO-4154-w2",
     "worktree-x",
     "worktree-agent-ad05954707ed122ab",
   ])("passes %s", (branch) => {
@@ -47,7 +49,7 @@ describe("checkPushLine", () => {
     }
   });
 
-  test.each(["Bad_Name", "feat/Bad", "feature/x", "ao-x", "ao-12", "feat/"])(
+  test.each(["Bad_Name", "feat/Bad", "feature/x", "ao-x", "ao-12", "feat/", "spec/", "spec/foo"])(
     "refuses %s",
     (branch) => {
       const verdict = checkPushLine(push(branch));

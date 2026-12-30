@@ -8,7 +8,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, relative, resolve } from "node:path";
+import { dirname, join, relative, resolve, sep } from "node:path";
 
 import { githubSlug, headingSlugs } from "./slug";
 
@@ -125,9 +125,10 @@ export function checkDocsIndex(root: string): string[] {
     if (/^[a-z][a-z0-9+.-]*:/i.test(target)) continue;
     listed.add(resolve(docsDirectory, target));
   }
+  const livingSpecs = join(docsDirectory, "specs") + sep;
   const problems: string[] = [];
   for (const file of listMarkdown(docsDirectory)) {
-    if (file === indexPath) continue;
+    if (file === indexPath || file.startsWith(livingSpecs)) continue;
     if (!listed.has(file)) {
       problems.push(
         `${relative(root, file).replaceAll("\\", "/")} is not listed in docs/README.md`,
@@ -412,5 +413,13 @@ describe("docs invariants reject violations", () => {
       "docs/sub/b.md": "# B\n",
     });
     expect(checkDocsIndex(root)).toEqual(["docs/sub/b.md is not listed in docs/README.md"]);
+  });
+
+  test("living specs need no index row", () => {
+    const root = writeTree({
+      "docs/README.md": "# Index\n",
+      "docs/specs/cli.md": "# CLI\n",
+    });
+    expect(checkDocsIndex(root)).toEqual([]);
   });
 });

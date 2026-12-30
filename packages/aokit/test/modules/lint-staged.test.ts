@@ -1,7 +1,9 @@
 import { expect, test } from "bun:test";
 
+import { parseManifest } from "@aokit/module";
 import { z } from "zod";
 
+import lintStaged from "../../../../registry-src/lint-staged/module.ts";
 import { buildSelection } from "./support/index.ts";
 
 const packageSchema = z.object({
@@ -15,11 +17,18 @@ test.each(["single", "monorepo"] as const)(
     if (!built.ok) throw new Error(built.error.message);
     const { vfs } = built.plan;
     expect(String(vfs.read(".husky/pre-commit"))).toContain("lint-staged");
-    expect(JSON.parse(String(vfs.read(".lintstagedrc.json")))).toHaveProperty("*");
+    expect(JSON.parse(String(vfs.read(".lintstagedrc.json")))).toHaveProperty(
+      "*",
+      "bun run format:write --no-error-on-unmatched-pattern",
+    );
     const manifest = packageSchema.parse(JSON.parse(String(vfs.read("package.json"))));
     expect(manifest.devDependencies["lint-staged"]).toBe("^17.6.0");
   },
 );
+
+test("lint-staged is at its bumped version", () => {
+  expect(parseManifest(lintStaged).version).toBe("1.0.2");
+});
 
 test("lint-staged appends its agents Region", async () => {
   const built = await buildSelection(["oxc", "husky", "lint-staged"], "single");

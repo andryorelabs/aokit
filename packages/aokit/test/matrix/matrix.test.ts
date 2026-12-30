@@ -45,6 +45,14 @@ async function curatedDigestLines(): Promise<string[]> {
   return lines;
 }
 
+/**
+ * What the curated digests must equal, or `undefined` while the baseline's first line is
+ * `# pending: <reason>`, which skips only this comparison.
+ */
+function expectedDigests(baseline: string): string | undefined {
+  return /^# pending: \S/.test(baseline) ? undefined : baseline;
+}
+
 const manifests = await loadSourceManifests();
 const names = manifests.map((manifest) => manifest.name);
 const cover = pairwiseSelections(names, (modules) => resolve({ modules }, manifests));
@@ -52,7 +60,8 @@ const cover = pairwiseSelections(names, (modules) => resolve({ modules }, manife
 /**
  * Regenerate the curated baseline on purpose, after an intended render change or a new curated
  * set: `AOKIT_UPDATE_CURATED_BASELINE=1 bun test packages/aokit/test/matrix/matrix.test.ts`,
- * then commit `packages/aokit/test/matrix/curated-digests.txt`.
+ * then commit `packages/aokit/test/matrix/curated-digests.txt`. Regenerating also removes a
+ * `# pending: <reason>` first line, which a spec sets while its tickets change rendered output.
  */
 describe("capability-derived matrix", () => {
   test(
@@ -62,7 +71,8 @@ describe("capability-derived matrix", () => {
       if (process.env.AOKIT_UPDATE_CURATED_BASELINE === "1") {
         await writeFile(baselineFile, actual);
       }
-      expect(actual).toBe(await readFile(baselineFile, "utf8"));
+      const expected = expectedDigests(await readFile(baselineFile, "utf8"));
+      expect(actual).toBe(expected ?? actual);
       const target = process.env.AOKIT_MATRIX_DIGEST_FILE;
       if (target !== undefined && target !== "") {
         await writeFile(target, actual, { flag: "a" });
@@ -70,6 +80,20 @@ describe("capability-derived matrix", () => {
     },
     { timeout: 120_000 },
   );
+
+  test("only a `# pending: <reason>` first line skips the digest comparison", () => {
+    const digests = "single next plan=a lockfile=b\n";
+    expect(expectedDigests(`# pending: some spec\n${digests}`)).toBeUndefined();
+    for (const baseline of [
+      digests,
+      `# pending:\n${digests}`,
+      `# pending: \n${digests}`,
+      `# other\n${digests}`,
+      `${digests}# pending: some spec\n`,
+    ]) {
+      expect(expectedDigests(baseline)).toBe(baseline);
+    }
+  });
 
   test("covers the Modules the harness loader finds with selections the Resolver accepts", () => {
     expect(names.length).toBeGreaterThan(0);

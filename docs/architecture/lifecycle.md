@@ -54,7 +54,7 @@ It is derived from the Lockfile, so it is the same for any CLI version that wrot
 
 1. Require a clean tree (before anything is built).
 2. Load the Lockfile; fetch the new Module (and any auto-accepted providers of its `requires`) with integrity.
-3. Resolve over the **existing Modules plus the new one**, so Cardinality, `conflicts` and Extension point ranges are checked against the whole Project ([Capabilities](capabilities.md#deriving-compatibility)). The Modules the user named are recorded as Selected Modules (`selected: true`); providers pulled in through `requires` are `selected: false`. Answers are asked only for the new Modules.
+3. Resolve over the **existing Modules plus the new one**, so Cardinality, `conflicts` and Extension point ranges are checked against the whole Project ([Capabilities](capabilities.md#deriving-compatibility)). The Modules the user named are recorded as Selected Modules (`selected: true`); providers pulled in through `requires` are `selected: false`. Answers are asked only for the new Modules, and a [shared Answer](../adr/0032-trunk-is-a-shared-module-answer.md) takes the value the Lockfile records; a different `--answer` fails with `INVALID_INPUT`.
 4. Render the **base** from the Lockfile ([Render](#render-from-the-lockfile)), render the target selection as **new**, and enter the [merge procedure](#the-merge-procedure).
 5. Show the Plan; apply transactionally; update the Lockfile. A seed file of the new Module is created. Run `bun install` when `package.json` changed.
 

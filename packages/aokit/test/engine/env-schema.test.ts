@@ -9,7 +9,8 @@ const context: EngineContext = { now: new Date(0), random: () => 0.5, env: {} };
 
 const envSource = `const server = {};
 const client = {};
-export const env = createEnv({ server, client });
+const runtimeEnv = {};
+export const env = createEnv({ server, client, runtimeEnv });
 `;
 
 function moduleOf(
@@ -26,12 +27,16 @@ const t3Env = moduleOf(
   {
     name: "t3-env",
     files: [{ from: "env.ts", to: "src/env.ts", target: "config" }],
-    extensionPoints: ["server", "client"].map((side) => ({
+    extensionPoints: [
+      ["server", "server"],
+      ["client", "client"],
+      ["runtime", "runtimeEnv"],
+    ].map(([side = "", anchor = ""]) => ({
       name: `env.${side}`,
       version: "1.0.0",
       target: "config" as const,
       kind: "object" as const,
-      anchor: side,
+      anchor,
       file: "src/env.ts",
     })),
   },
@@ -87,4 +92,52 @@ test("the monorepo registers in packages/config/src/env.ts", async () => {
     context,
   });
   expect(String(plan.vfs.read("packages/config/src/env.ts"))).toContain("DATABASE_URL: z.url()");
+});
+
+test.each([
+  [[], "process.env"],
+  [["web", "web:spa"], "import.meta.env"],
+  [["web", "web:static"], "import.meta.env"],
+  [["web", "web:extension"], "import.meta.env"],
+  [["web", "web:app-router"], "process.env"],
+] as const)("env.runtime maps schema entries for %j from %s", async (capabilities, accessor) => {
+  const base = moduleOf({
+    name: "base",
+    provides: capabilities.map((capability) => ({ capability, cardinality: { max: 1 } })),
+  });
+  const plan = await buildPlan({
+    modules: [base, t3Env, prisma],
+    layout: "single",
+    answers: {},
+    context,
+  });
+  const text = String(plan.vfs.read("src/env.ts"));
+  expect(text).toContain(`DATABASE_URL: ${accessor}.DATABASE_URL`);
+  expect(text).toContain(`PUBLIC_API: ${accessor}.PUBLIC_API`);
+  expect(text).not.toContain("NO_SCHEMA");
+});
+
+test("no runtime entry is attempted when env.runtime is not declared", async () => {
+  const withoutRuntime = moduleOf(
+    {
+      name: "validator",
+      files: [{ from: "env.ts", to: "src/env.ts", target: "config" }],
+      extensionPoints: ["server", "client"].map((side) => ({
+        name: `env.${side}`,
+        version: "1.0.0",
+        target: "config" as const,
+        kind: "object" as const,
+        anchor: side,
+        file: "src/env.ts",
+      })),
+    },
+    { "env.ts": envSource },
+  );
+  const plan = await buildPlan({
+    modules: [withoutRuntime, prisma],
+    layout: "single",
+    answers: {},
+    context,
+  });
+  expect(String(plan.vfs.read("src/env.ts"))).toContain("const runtimeEnv = {};");
 });

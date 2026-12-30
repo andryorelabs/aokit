@@ -13,6 +13,32 @@ async function build(layout: "single" | "monorepo", names: readonly string[]) {
   return built;
 }
 
+const securityHeaders = [
+  "X-Content-Type-Options",
+  "X-Frame-Options",
+  "Referrer-Policy",
+  "Permissions-Policy",
+  "Content-Security-Policy",
+];
+
+async function nginxConfig(layout: "single" | "monorepo", base: string): Promise<string> {
+  const { plan } = await build(layout, [base, "docker-static"]);
+  return String(plan.vfs.read("nginx.conf"));
+}
+
+function locations(config: string): { path: string; body: string }[] {
+  return [...config.matchAll(/location (\S+) \{([^}]*)\}/g)].map(([, path = "", body = ""]) => ({
+    path,
+    body,
+  }));
+}
+
+function locationBody(config: string, path: string): string {
+  const location = locations(config).find((entry) => entry.path === path);
+  if (location === undefined) throw new Error(`nginx.conf has no location ${path}`);
+  return location.body;
+}
+
 describe("docker-static", () => {
   test.each([
     ["single", "."],
@@ -31,19 +57,49 @@ describe("docker-static", () => {
     },
   );
 
-  test("nginx sets security headers and the SPA fallback", async () => {
-    const { plan } = await build("single", ["vite-react", "docker-static"]);
-    const config = String(plan.vfs.read("nginx.conf"));
-    expect(config).toContain("X-Content-Type-Options");
-    expect(config).toContain("Content-Security-Policy");
-    expect(config).toContain("try_files $uri $uri/ /index.html;");
+  describe.each(["single", "monorepo"] as const)("nginx.conf (%s)", (layout) => {
+    test("an spa base keeps the SPA fallback", async () => {
+      const config = await nginxConfig(layout, "vite-react");
+      expect(locationBody(config, "/")).toContain("try_files $uri $uri/ /index.html;");
+      expect(locationBody(config, "/assets/")).toContain("max-age=31536000, immutable");
+      expect(config).not.toContain("/_astro/");
+    });
+
+    test("astro returns 404 for unknown URLs and caches /_astro/ as immutable", async () => {
+      const config = await nginxConfig(layout, "astro");
+      expect(locationBody(config, "/")).toContain("try_files $uri $uri/index.html =404;");
+      expect(config).toContain("error_page 404 /404.html;");
+      expect(config).not.toContain(" /index.html;");
+      expect(locationBody(config, "/_astro/")).toContain("max-age=31536000, immutable");
+      expect(config).not.toContain("/assets/");
+    });
+
+    test.each(["vite-react", "astro"])(
+      "every location that sets a header repeats the security headers (%s)",
+      async (base) => {
+        const config = await nginxConfig(layout, base);
+        const settingHeaders = locations(config).filter(({ body }) => body.includes("add_header"));
+        expect(settingHeaders).not.toEqual([]);
+        for (const body of [config.split("location ")[0], ...settingHeaders.map((l) => l.body)]) {
+          for (const header of securityHeaders) {
+            expect(body).toMatch(new RegExp(`add_header ${header} "[^"]+" always;`));
+          }
+        }
+      },
+    );
   });
 
   test("the CSP lets Astro's inline island script run", async () => {
-    const { plan } = await build("single", ["astro", "docker-static"]);
-    expect(String(plan.vfs.read("nginx.conf"))).toMatch(
+    expect(await nginxConfig("single", "astro")).toMatch(
       /Content-Security-Policy "[^"]*script-src 'self' 'unsafe-inline'/,
     );
+  });
+
+  test("keeps env files of every directory out of the build context", async () => {
+    const { plan } = await build("monorepo", ["astro", "docker-static"]);
+    const ignored = String(plan.vfs.read(".dockerignore")).split("\n");
+    expect(ignored).toContain("**/.env");
+    expect(ignored).toContain("**/.env.*");
   });
 
   test("works over astro as the web:static provider", async () => {

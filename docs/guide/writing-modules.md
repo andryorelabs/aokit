@@ -63,7 +63,7 @@ export default defineModule({
 - `deps` names npm dependencies per type. A literal range such as `^16.0.0` works anywhere. `range: "catalog"` takes the version from the Catalog of the Registry Release, so use it only if your Registry ships one.
 - `ops` are declarative edits (`mergeJson`, `appendRegion` and more) at files or Extension points. See the [ops catalog](../architecture/engine.md#ops-catalog).
 - `extensionPoints` lets a base Module offer anchors that other Modules contribute to.
-- `answers` declares questions the Module asks, and `env` the environment variables it needs.
+- `answers` declares questions the Module asks, and `env` the environment variables it needs. An answer key that several selected Modules declare is one shared Answer: declare it with the same type and choices, or the selection fails ([ADR-0032](../adr/0032-trunk-is-a-shared-module-answer.md)).
 
 ## Compile it
 
