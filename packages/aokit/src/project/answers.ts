@@ -82,7 +82,84 @@ export function effectiveAnswers(
   return merged;
 }
 
-/** Validates every `--answer` against the resolved Modules and coerces it to its declared type. */
+/** One Module's declaration of a shared Answer. */
+interface Declarer {
+  readonly module: string;
+  readonly declared: DeclaredAnswer;
+}
+
+/** Every Answer key with the Modules that declare it, in Module order. */
+function declarersByKey(modules: readonly ModuleManifest[]): Map<string, Declarer[]> {
+  const byKey = new Map<string, Declarer[]>();
+  for (const manifest of modules) {
+    for (const [key, declared] of Object.entries(manifest.answers ?? {})) {
+      const declarers = byKey.get(key) ?? [];
+      declarers.push({ module: manifest.name, declared });
+      byKey.set(key, declarers);
+    }
+  }
+  return byKey;
+}
+
+function declarationOf(declared: DeclaredAnswer): string {
+  return JSON.stringify([declared.type, (declared.choices ?? []).toSorted()]);
+}
+
+function assertSameDeclaration(key: string, declarers: readonly Declarer[]): void {
+  const [first, ...others] = declarers;
+  const other = others.find(
+    ({ declared }) =>
+      first !== undefined && declarationOf(declared) !== declarationOf(first.declared),
+  );
+  if (first !== undefined && other !== undefined) {
+    throw new AokitError(
+      "INVALID_INPUT",
+      `Modules \`${first.module}\` and \`${other.module}\` declare the shared Answer \`${key}\` with a different type or choices`,
+      `select only one of \`${first.module}\` and \`${other.module}\``,
+    );
+  }
+}
+
+/** The one value the declarers of a shared Answer were given; fails when two of them differ. */
+function sharedValue(
+  key: string,
+  declarers: readonly Declarer[],
+  given: AnswerMap,
+): AnswerValue | undefined {
+  const explicit = declarers.flatMap(({ module }) => {
+    const value = given[module]?.[key];
+    return value === undefined ? [] : [{ module, value }];
+  });
+  const [first, ...others] = explicit;
+  const other = others.find(({ value }) => value !== first?.value);
+  if (first !== undefined && other !== undefined) {
+    throw new AokitError(
+      "INVALID_INPUT",
+      `the shared Answer \`${key}\` has different values: \`${first.module}.${key}=${String(first.value)}\` and \`${other.module}.${key}=${String(other.value)}\``,
+      `use one value of \`${key}\` for every Module; a Module already in the Project keeps its locked value`,
+    );
+  }
+  return first?.value;
+}
+
+/** The default of a shared Answer; fails when its declarers disagree and no value was given. */
+function sharedDefault(key: string, declarers: readonly Declarer[]): AnswerValue | undefined {
+  const defaults = new Set(declarers.flatMap(({ declared }) => declared.default ?? []));
+  if (defaults.size > 1) {
+    const names = declarers.map(({ module }) => `\`${module}\``).join(", ");
+    throw new AokitError(
+      "INVALID_INPUT",
+      `Modules ${names} declare different defaults for the shared Answer \`${key}\``,
+      `pass \`--answer ${declarers[0]?.module}.${key}=<value>\`, which applies to all of them`,
+    );
+  }
+  return [...defaults][0];
+}
+
+/**
+ * Validates every `--answer` against the resolved Modules, coerces it to its declared type and
+ * gives it to every Module that declares the same key.
+ */
 export function parseAnswers(
   flags: readonly string[],
   modules: readonly ModuleManifest[],
@@ -110,15 +187,45 @@ export function parseAnswers(
     }
     (answers[entry.module] ??= {})[entry.key] = coerce(entry, declared);
   }
+  for (const [key, declarers] of declarersByKey(modules)) {
+    const value = sharedValue(key, declarers, answers);
+    if (value === undefined) continue;
+    assertSameDeclaration(key, declarers);
+    for (const { module } of declarers) {
+      (answers[module] ??= {})[key] = value;
+    }
+  }
   return answers;
 }
 
-/** Fills schema defaults and fails, naming the flag, for each answer with neither value nor default. */
-export function completeAnswers(given: AnswerMap, modules: readonly ModuleManifest[]): AnswerMap {
+/** The Modules a Project already has, with the answers its Lockfile records. */
+export interface LockedAnswers {
+  readonly modules: readonly ModuleManifest[];
+  readonly answers: AnswerMap;
+}
+
+/**
+ * The answers of `modules`: the given value, else the one another Module or `locked` holds for the
+ * same key, else the default. Fails with `INVALID_INPUT` when Modules disagree on a shared Answer,
+ * and with `MISSING_VALUE`, naming the flag, for an answer with neither value nor default.
+ */
+export function completeAnswers(
+  given: AnswerMap,
+  modules: readonly ModuleManifest[],
+  locked: LockedAnswers = { modules: [], answers: {} },
+): AnswerMap {
+  const lockedByKey = declarersByKey(locked.modules);
+  const known: AnswerMap = { ...locked.answers, ...given };
+  const shared = new Map<string, AnswerValue | undefined>();
+  for (const [key, declarers] of declarersByKey(modules)) {
+    const all = [...(lockedByKey.get(key) ?? []), ...declarers];
+    assertSameDeclaration(key, all);
+    shared.set(key, sharedValue(key, all, known) ?? sharedDefault(key, all));
+  }
   const complete: AnswerMap = {};
   for (const manifest of modules) {
     for (const [key, declared] of Object.entries(manifest.answers ?? {})) {
-      const value = given[manifest.name]?.[key] ?? declared.default;
+      const value = shared.get(key);
       if (value === undefined) {
         throw new AokitError(
           "MISSING_VALUE",

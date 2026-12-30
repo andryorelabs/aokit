@@ -149,6 +149,38 @@
                   "jobs"
                 ],
                 "type": "string"
+              },
+              "unless": {
+                "anyOf": [
+                  {
+                    "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                    "type": "string"
+                  },
+                  {
+                    "items": {
+                      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                ]
+              },
+              "when": {
+                "anyOf": [
+                  {
+                    "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                    "type": "string"
+                  },
+                  {
+                    "items": {
+                      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                ]
               }
             },
             "required": [
@@ -189,6 +221,38 @@
                   "jobs"
                 ],
                 "type": "string"
+              },
+              "unless": {
+                "anyOf": [
+                  {
+                    "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                    "type": "string"
+                  },
+                  {
+                    "items": {
+                      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                ]
+              },
+              "when": {
+                "anyOf": [
+                  {
+                    "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                    "type": "string"
+                  },
+                  {
+                    "items": {
+                      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                ]
               }
             },
             "required": [
@@ -229,6 +293,38 @@
                   "jobs"
                 ],
                 "type": "string"
+              },
+              "unless": {
+                "anyOf": [
+                  {
+                    "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                    "type": "string"
+                  },
+                  {
+                    "items": {
+                      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                ]
+              },
+              "when": {
+                "anyOf": [
+                  {
+                    "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                    "type": "string"
+                  },
+                  {
+                    "items": {
+                      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                ]
               }
             },
             "required": [
@@ -269,6 +365,38 @@
                   "jobs"
                 ],
                 "type": "string"
+              },
+              "unless": {
+                "anyOf": [
+                  {
+                    "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                    "type": "string"
+                  },
+                  {
+                    "items": {
+                      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                ]
+              },
+              "when": {
+                "anyOf": [
+                  {
+                    "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                    "type": "string"
+                  },
+                  {
+                    "items": {
+                      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                ]
               }
             },
             "required": [
@@ -385,7 +513,6 @@
       "type": "array"
     },
     "files": {
-      "default": [],
       "items": {
         "additionalProperties": false,
         "properties": {
@@ -424,6 +551,38 @@
           "to": {
             "minLength": 1,
             "type": "string"
+          },
+          "unless": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                "type": "string"
+              },
+              {
+                "items": {
+                  "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            ]
+          },
+          "when": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                "type": "string"
+              },
+              {
+                "items": {
+                  "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            ]
           }
         },
         "required": [
@@ -474,7 +633,6 @@
       "type": "string"
     },
     "ops": {
-      "default": [],
       "items": {
         "anyOf": [
           {
@@ -529,6 +687,38 @@
                   "jobs"
                 ],
                 "type": "string"
+              },
+              "unless": {
+                "anyOf": [
+                  {
+                    "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                    "type": "string"
+                  },
+                  {
+                    "items": {
+                      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                ]
+              },
+              "when": {
+                "anyOf": [
+                  {
+                    "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                    "type": "string"
+                  },
+                  {
+                    "items": {
+                      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                ]
               }
             },
             "required": [
@@ -574,6 +764,38 @@
                   "jobs"
                 ],
                 "type": "string"
+              },
+              "unless": {
+                "anyOf": [
+                  {
+                    "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                    "type": "string"
+                  },
+                  {
+                    "items": {
+                      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                ]
+              },
+              "when": {
+                "anyOf": [
+                  {
+                    "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                    "type": "string"
+                  },
+                  {
+                    "items": {
+                      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                ]
               }
             },
             "required": [
@@ -623,6 +845,38 @@
                   "jobs"
                 ],
                 "type": "string"
+              },
+              "unless": {
+                "anyOf": [
+                  {
+                    "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                    "type": "string"
+                  },
+                  {
+                    "items": {
+                      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                ]
+              },
+              "when": {
+                "anyOf": [
+                  {
+                    "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                    "type": "string"
+                  },
+                  {
+                    "items": {
+                      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                ]
               }
             },
             "required": [
@@ -663,6 +917,22 @@
                     ],
                     "type": "string"
                   },
+                  "unless": {
+                    "anyOf": [
+                      {
+                        "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                        "type": "string"
+                      },
+                      {
+                        "items": {
+                          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                          "type": "string"
+                        },
+                        "minItems": 1,
+                        "type": "array"
+                      }
+                    ]
+                  },
                   "value": {
                     "additionalProperties": {
                       "$ref": "#/$defs/__schema0"
@@ -671,6 +941,22 @@
                       "type": "string"
                     },
                     "type": "object"
+                  },
+                  "when": {
+                    "anyOf": [
+                      {
+                        "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                        "type": "string"
+                      },
+                      {
+                        "items": {
+                          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                          "type": "string"
+                        },
+                        "minItems": 1,
+                        "type": "array"
+                      }
+                    ]
                   }
                 },
                 "required": [
@@ -696,8 +982,40 @@
                     "minLength": 1,
                     "type": "string"
                   },
+                  "unless": {
+                    "anyOf": [
+                      {
+                        "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                        "type": "string"
+                      },
+                      {
+                        "items": {
+                          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                          "type": "string"
+                        },
+                        "minItems": 1,
+                        "type": "array"
+                      }
+                    ]
+                  },
                   "value": {
                     "$ref": "#/$defs/__schema1"
+                  },
+                  "when": {
+                    "anyOf": [
+                      {
+                        "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                        "type": "string"
+                      },
+                      {
+                        "items": {
+                          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                          "type": "string"
+                        },
+                        "minItems": 1,
+                        "type": "array"
+                      }
+                    ]
                   }
                 },
                 "required": [
@@ -739,6 +1057,22 @@
                     ],
                     "type": "string"
                   },
+                  "unless": {
+                    "anyOf": [
+                      {
+                        "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                        "type": "string"
+                      },
+                      {
+                        "items": {
+                          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                          "type": "string"
+                        },
+                        "minItems": 1,
+                        "type": "array"
+                      }
+                    ]
+                  },
                   "value": {
                     "additionalProperties": {
                       "$ref": "#/$defs/__schema0"
@@ -747,6 +1081,22 @@
                       "type": "string"
                     },
                     "type": "object"
+                  },
+                  "when": {
+                    "anyOf": [
+                      {
+                        "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                        "type": "string"
+                      },
+                      {
+                        "items": {
+                          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                          "type": "string"
+                        },
+                        "minItems": 1,
+                        "type": "array"
+                      }
+                    ]
                   }
                 },
                 "required": [
@@ -772,6 +1122,22 @@
                     "minLength": 1,
                     "type": "string"
                   },
+                  "unless": {
+                    "anyOf": [
+                      {
+                        "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                        "type": "string"
+                      },
+                      {
+                        "items": {
+                          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                          "type": "string"
+                        },
+                        "minItems": 1,
+                        "type": "array"
+                      }
+                    ]
+                  },
                   "value": {
                     "additionalProperties": {
                       "$ref": "#/$defs/__schema0"
@@ -780,6 +1146,22 @@
                       "type": "string"
                     },
                     "type": "object"
+                  },
+                  "when": {
+                    "anyOf": [
+                      {
+                        "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                        "type": "string"
+                      },
+                      {
+                        "items": {
+                          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                          "type": "string"
+                        },
+                        "minItems": 1,
+                        "type": "array"
+                      }
+                    ]
                   }
                 },
                 "required": [
@@ -829,6 +1211,38 @@
                       "jobs"
                     ],
                     "type": "string"
+                  },
+                  "unless": {
+                    "anyOf": [
+                      {
+                        "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                        "type": "string"
+                      },
+                      {
+                        "items": {
+                          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                          "type": "string"
+                        },
+                        "minItems": 1,
+                        "type": "array"
+                      }
+                    ]
+                  },
+                  "when": {
+                    "anyOf": [
+                      {
+                        "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                        "type": "string"
+                      },
+                      {
+                        "items": {
+                          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                          "type": "string"
+                        },
+                        "minItems": 1,
+                        "type": "array"
+                      }
+                    ]
                   }
                 },
                 "required": [
@@ -861,6 +1275,38 @@
                   "range": {
                     "minLength": 1,
                     "type": "string"
+                  },
+                  "unless": {
+                    "anyOf": [
+                      {
+                        "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                        "type": "string"
+                      },
+                      {
+                        "items": {
+                          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                          "type": "string"
+                        },
+                        "minItems": 1,
+                        "type": "array"
+                      }
+                    ]
+                  },
+                  "when": {
+                    "anyOf": [
+                      {
+                        "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                        "type": "string"
+                      },
+                      {
+                        "items": {
+                          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                          "type": "string"
+                        },
+                        "minItems": 1,
+                        "type": "array"
+                      }
+                    ]
                   }
                 },
                 "required": [
@@ -919,6 +1365,38 @@
                       "jobs"
                     ],
                     "type": "string"
+                  },
+                  "unless": {
+                    "anyOf": [
+                      {
+                        "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                        "type": "string"
+                      },
+                      {
+                        "items": {
+                          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                          "type": "string"
+                        },
+                        "minItems": 1,
+                        "type": "array"
+                      }
+                    ]
+                  },
+                  "when": {
+                    "anyOf": [
+                      {
+                        "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                        "type": "string"
+                      },
+                      {
+                        "items": {
+                          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                          "type": "string"
+                        },
+                        "minItems": 1,
+                        "type": "array"
+                      }
+                    ]
                   }
                 },
                 "required": [
@@ -962,6 +1440,38 @@
                       "custom-variant"
                     ],
                     "type": "string"
+                  },
+                  "unless": {
+                    "anyOf": [
+                      {
+                        "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                        "type": "string"
+                      },
+                      {
+                        "items": {
+                          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                          "type": "string"
+                        },
+                        "minItems": 1,
+                        "type": "array"
+                      }
+                    ]
+                  },
+                  "when": {
+                    "anyOf": [
+                      {
+                        "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                        "type": "string"
+                      },
+                      {
+                        "items": {
+                          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                          "type": "string"
+                        },
+                        "minItems": 1,
+                        "type": "array"
+                      }
+                    ]
                   }
                 },
                 "required": [
@@ -1010,6 +1520,22 @@
                 ],
                 "type": "string"
               },
+              "unless": {
+                "anyOf": [
+                  {
+                    "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                    "type": "string"
+                  },
+                  {
+                    "items": {
+                      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                ]
+              },
               "variables": {
                 "additionalProperties": {
                   "type": "string"
@@ -1019,6 +1545,22 @@
                   "type": "string"
                 },
                 "type": "object"
+              },
+              "when": {
+                "anyOf": [
+                  {
+                    "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                    "type": "string"
+                  },
+                  {
+                    "items": {
+                      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                ]
               }
             },
             "required": [
@@ -1065,6 +1607,38 @@
                       "jobs"
                     ],
                     "type": "string"
+                  },
+                  "unless": {
+                    "anyOf": [
+                      {
+                        "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                        "type": "string"
+                      },
+                      {
+                        "items": {
+                          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                          "type": "string"
+                        },
+                        "minItems": 1,
+                        "type": "array"
+                      }
+                    ]
+                  },
+                  "when": {
+                    "anyOf": [
+                      {
+                        "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                        "type": "string"
+                      },
+                      {
+                        "items": {
+                          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                          "type": "string"
+                        },
+                        "minItems": 1,
+                        "type": "array"
+                      }
+                    ]
                   }
                 },
                 "required": [
@@ -1097,6 +1671,38 @@
                   "region": {
                     "minLength": 1,
                     "type": "string"
+                  },
+                  "unless": {
+                    "anyOf": [
+                      {
+                        "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                        "type": "string"
+                      },
+                      {
+                        "items": {
+                          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                          "type": "string"
+                        },
+                        "minItems": 1,
+                        "type": "array"
+                      }
+                    ]
+                  },
+                  "when": {
+                    "anyOf": [
+                      {
+                        "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                        "type": "string"
+                      },
+                      {
+                        "items": {
+                          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$",
+                          "type": "string"
+                        },
+                        "minItems": 1,
+                        "type": "array"
+                      }
+                    ]
                   }
                 },
                 "required": [

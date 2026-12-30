@@ -9,9 +9,18 @@ const seed = (name: string, to: string) => ({
 
 export default defineModule({
   name: "repo-docs",
-  version: "1.0.1",
-  description: "Repository docs: README, CONTRIBUTING, license and agent guidance files.",
+  version: "1.1.0",
+  description:
+    "Repository docs: contributing guide, code of conduct, governance, code owners, editor and git blame settings.",
   provides: [{ capability: "repo-docs", cardinality: { max: 1 } }],
+  answers: {
+    trunk: {
+      type: "select",
+      message: "Trunk branch that pull requests target",
+      choices: ["main", "develop"],
+      default: "main",
+    },
+  },
   files: [
     seed("CODE_OF_CONDUCT.md", "CODE_OF_CONDUCT.md"),
     seed("CONTRIBUTING.md", "CONTRIBUTING.md"),

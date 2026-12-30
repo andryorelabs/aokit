@@ -31,6 +31,21 @@ describe("next-themes", () => {
     },
   );
 
+  test.each(["single", "monorepo"] as const)(
+    "disables transitions and asks for no hand edit (%s)",
+    async (layout) => {
+      const vfs = await build(layout);
+      const directory = layout === "single" ? "" : "apps/web/";
+      expect(String(vfs.read(`${directory}src/theme/provider.tsx`))).toContain(
+        "disableTransitionOnChange",
+      );
+      expect(String(vfs.read(`${directory}src/app/layout.tsx`))).toContain(
+        "suppressHydrationWarning",
+      );
+      expect(String(vfs.read("AGENTS.md"))).not.toContain("suppressHydrationWarning");
+    },
+  );
+
   test("places its dependency per Target", async () => {
     const single = packageSchema.parse(
       JSON.parse(String((await build("single")).read("package.json"))),

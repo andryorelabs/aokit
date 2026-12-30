@@ -435,13 +435,14 @@ async function renderNext(
   const fresh: ModuleManifest[] = resolved.modules
     .map((module) => module.manifest)
     .filter((manifest) => lockfile.modules[manifest.name] === undefined);
-  const freshAnswers = completeAnswers(parseAnswers(input.answer, fresh), fresh);
-  const answers: AnswerMap = Object.fromEntries(
-    resolved.modules.map(({ manifest }) => [
-      manifest.name,
-      freshAnswers[manifest.name] ?? lockedAnswers(lockfile, manifest.name),
-    ]),
+  const keptAnswers: AnswerMap = Object.fromEntries(
+    lockedNames.map((name) => [name, lockedAnswers(lockfile, name)]),
   );
+  const freshAnswers = completeAnswers(parseAnswers(input.answer, fresh), fresh, {
+    modules: locked.map((module) => module.manifest),
+    answers: keptAnswers,
+  });
+  const answers: AnswerMap = { ...keptAnswers, ...freshAnswers };
   const formatter = formatterForSelection({
     catalog,
     modules: resolved.modules.map((module) => module.manifest),

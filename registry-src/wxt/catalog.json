@@ -1,0 +1,8 @@
+{
+  "dependencies": {
+    "typescript7": "npm:typescript@7.1.0-beta"
+  },
+  "pinGroups": {
+    "typescript7": ["typescript7"]
+  }
+}

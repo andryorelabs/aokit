@@ -67,3 +67,30 @@ test("mergeYaml lets a scalar patch replace an aliased value", () => {
   expect(result).toContain("x: &x foo");
   expect(result).toContain("y: bar");
 });
+
+const workflow = `name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    # A line longer than 80 columns must not be folded.
+    runs-on: \${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || vars.RUNNER || 'ubuntu-latest' }}
+    steps:
+      - run: |
+          echo "one"
+          echo "two"
+`;
+
+test("mergeYaml returns the text byte-identical when the patch changes nothing", () => {
+  expect(mergeYaml(workflow, { on: { push: { branches: ["main"] } } })).toBe(workflow);
+});
+
+test("mergeYaml changes only the line the patch touches", () => {
+  expect(mergeYaml(workflow, { on: { push: { branches: ["develop"] } } })).toBe(
+    workflow.replace("[main]", "[main, develop]"),
+  );
+});

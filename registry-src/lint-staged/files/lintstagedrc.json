@@ -1,4 +1,4 @@
 {
-  "*": "bun run format --no-error-on-unmatched-pattern",
+  "*": "bun run format:write --no-error-on-unmatched-pattern",
   "*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}": "bun run lint"
 }

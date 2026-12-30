@@ -31,6 +31,7 @@ describe("curatedCombinations", () => {
       "monorepo oxc,knip,tsdown",
       "monorepo oxc,knip,vite-react,tailwind4",
       "monorepo oxc,knip,vite-react,tailwind4,base-ui,shadcn",
+      "monorepo oxc,knip,wxt,wxt-web,tailwind4,base-ui,shadcn",
       "monorepo vite-react,tsdown,hono,hono-zod-validator,oxc,vitest,msw",
       "single astro,tailwind4,oxc,eslint,fontsource,vitest",
       "single next,prisma,better-auth,tailwind4,base-ui,shadcn,shadcn-lint,oxc,eslint,eslint-react,next-themes,fontsource,vitest,vitest-react,msw",
@@ -42,6 +43,7 @@ describe("curatedCombinations", () => {
       "single oxc,knip,tsdown",
       "single oxc,knip,vite-react,tailwind4",
       "single oxc,knip,vite-react,tailwind4,base-ui,shadcn",
+      "single oxc,knip,wxt,wxt-web,tailwind4,base-ui,shadcn",
     ]);
   });
 });
@@ -139,6 +141,26 @@ describe("planSteps", () => {
       cwd: "lib",
       kind: "script",
       args: ["run", "test:coverage"],
+    });
+  });
+
+  test("runs each package's own typecheck script after the compiler typechecks", () => {
+    const steps = planSteps(["package.json", "tsconfig.json", "lib/package.json"], {
+      "package.json": { scripts: { typecheck: "astro sync && tsc", lint: "oxlint" } },
+      "lib/package.json": { scripts: { typecheck: "tsc --noEmit" } },
+    });
+    expect(steps.map((step) => step.name)).toEqual([
+      "install",
+      "typecheck .",
+      "typecheck script .",
+      "typecheck script lib",
+      "lint .",
+    ]);
+    expect(steps[2]).toEqual({
+      name: "typecheck script .",
+      cwd: "",
+      kind: "script",
+      args: ["run", "typecheck"],
     });
   });
 

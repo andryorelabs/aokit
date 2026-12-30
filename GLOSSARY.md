@@ -8,6 +8,9 @@ aokit is a Bun-only scaffolding CLI that turns a selection of modules into a Typ
 A unit of capability that can be added to or removed from a project, declared as a manifest.
 _Avoid_: plugin, preset, template, feature flag
 
+**Shared Answer**:
+An Answer that several Selected Modules declare under the same key. It takes one value in the Project, so every declaration has the same type and choices.
+
 **Capability**:
 A named thing a module provides or requires (`orm`, `db:postgres`, `auth`, `api:rpc`, `test-runner`).
 _Avoid_: category, option

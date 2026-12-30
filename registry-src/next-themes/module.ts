@@ -2,7 +2,7 @@ import { defineModule } from "@aokit/module";
 
 export default defineModule({
   name: "next-themes",
-  version: "1.0.1",
+  version: "1.0.2",
   description: "Light and dark theme switching for Next.js with next-themes.",
   requires: ["web:app-router", "ext:web.providers@^1"],
   files: [
@@ -25,7 +25,7 @@ export default defineModule({
       file: "AGENTS.md",
       region: "agents",
       content:
-        "\n## next-themes\n\nnext-themes adds light and dark theme switching to the Next web Target.\n\nKey files:\n\n- `src/theme/provider.tsx`: the client theme provider, registered through `web.providers`; it toggles the `class` attribute on `<html>` and follows the system theme by default.\n\nRead or change the theme with `useTheme` from `next-themes`. Add `suppressHydrationWarning` to `<html>` in the root layout to avoid a hydration warning.\n",
+        "\n## next-themes\n\nnext-themes adds light and dark theme switching to the Next web Target.\n\nKey files:\n\n- `src/theme/provider.tsx`: the client theme provider, registered through `web.providers`; it toggles the `class` attribute on `<html>` and follows the system theme by default.\n\nRead or change the theme with `useTheme` from `next-themes`.\n",
     },
     {
       op: "addImport",

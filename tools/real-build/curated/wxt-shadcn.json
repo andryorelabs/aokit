@@ -1,0 +1,4 @@
+{
+  "slug": "wxt-shadcn",
+  "modules": ["oxc", "knip", "wxt", "wxt-web", "tailwind4", "base-ui", "shadcn"]
+}

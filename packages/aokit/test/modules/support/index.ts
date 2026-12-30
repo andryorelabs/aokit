@@ -7,6 +7,7 @@ import { composeDraftCatalog } from "@aokit/module/catalog";
 import type { EngineContext, EngineModule } from "../../../src/engine/index.ts";
 import type { LayoutName } from "../../../src/engine/layout.ts";
 import { buildProject } from "../../../src/pipeline/index.ts";
+import type { AnswerMap } from "../../../src/project/answers.ts";
 
 type BuildResult = Awaited<ReturnType<typeof buildProject>>;
 
@@ -43,16 +44,18 @@ async function loadAvailableModules(): Promise<EngineModule[]> {
 
 /**
  * Builds a selection of `registry-src/` Modules on an empty base with the draft Catalog, so a
- * Module test sees the dependencies its own `catalog.json` adds.
+ * Module test sees the dependencies its own `catalog.json` adds. `answers` defaults to none, so
+ * every Module renders with its declared defaults.
  */
 export async function buildSelection(
   names: readonly string[],
   layout: LayoutName,
+  answers: AnswerMap = {},
 ): Promise<BuildResult> {
   return buildProject({
     selection: names,
     available: await loadAvailableModules(),
-    answers: {},
+    answers,
     layout,
     catalog: draftCatalog(),
     context,

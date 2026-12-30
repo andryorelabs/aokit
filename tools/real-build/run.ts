@@ -61,13 +61,14 @@ async function readPackageManifests(
 }
 
 /**
- * The `tsc` a typecheck step uses: the Project's own (installed in the step's package or at the
- * Project root), else the TypeScript of the aokit workspace.
+ * The `tsc` a typecheck step uses: the Project's `typescript7`, else its `tsc` (each looked up in
+ * the step's package, then at the Project root), else the TypeScript of the aokit workspace.
  */
 function resolveTsc(context: RunContext, cwd: string): string {
+  const directories = [join(context.projectDirectory, cwd), context.projectDirectory];
   const candidates = [
-    join(context.projectDirectory, cwd, "node_modules", ".bin", "tsc"),
-    join(context.projectDirectory, "node_modules", ".bin", "tsc"),
+    ...directories.map((directory) => join(directory, "node_modules", "typescript7", "bin", "tsc")),
+    ...directories.map((directory) => join(directory, "node_modules", ".bin", "tsc")),
   ];
   return (
     candidates.find((candidate) => existsSync(candidate)) ??
@@ -118,7 +119,7 @@ function createSucceeded(result: ExecResult): boolean {
 
 /**
  * Creates one combination with `aokit create --yes --json`, then runs its planned steps (install,
- * client generation, builds, typechecks) in order and stops at the first failing one.
+ * client generation, builds, typechecks, scripts) in order and stops at the first failing one.
  */
 export async function runCombination(
   combination: Combination,

@@ -67,7 +67,8 @@ function mergeMap(document: Document, map: YAMLMap, incoming: Record<string, Yam
 
 /**
  * Merges a patch into YAML text using the Document API, so comments and anchors survive.
- * Maps merge recursively, sequences union by value, and scalars take the patch value.
+ * Maps merge recursively, sequences union by value, and scalars take the patch value. Long lines
+ * are not folded and flow collections get no padding, so untouched lines keep their formatting.
  */
 export function mergeYaml(text: string, patch: Record<string, YamlValue>): string {
   const document = text.trim() === "" ? new Document({}) : parseDocument(text);
@@ -81,5 +82,5 @@ export function mergeYaml(text: string, patch: Record<string, YamlValue>): strin
   const root = isMap(document.contents) ? document.contents : new YAMLMap();
   document.contents = root;
   mergeMap(document, root, patch);
-  return document.toString();
+  return document.toString({ lineWidth: 0, flowCollectionPadding: false });
 }

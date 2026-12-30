@@ -1,5 +1,8 @@
 import { describe, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 
+import type { AnswerMap } from "../../src/project/answers.ts";
 import { buildSelection } from "./support/index.ts";
 
 const workflowNames = [
@@ -43,8 +46,14 @@ function field(value: unknown, key: string): unknown {
   return isRecord(value) ? value[key] : undefined;
 }
 
-async function renderWorkflows(): Promise<Record<string, string>> {
-  const built = await buildSelection(["github-ci"], "single");
+const sourceWorkflows = join(import.meta.dir, "../../../../registry-src/github-ci/files/workflows");
+
+function sourceWorkflow(name: string): string {
+  return readFileSync(join(sourceWorkflows, `${name}.yml`), "utf8");
+}
+
+async function renderWorkflows(answers: AnswerMap = {}): Promise<Record<string, string>> {
+  const built = await buildSelection(["github-ci"], "single", answers);
   if (!built.ok) throw new Error(built.error.message);
   return Object.fromEntries(
     workflowNames.map((name) => [
@@ -162,5 +171,27 @@ describe("github-ci", () => {
     const scriptRuns = ci.split("\n").filter((line) => line.includes("run: bun run "));
     expect(scriptRuns.length).toBeGreaterThan(0);
     for (const line of scriptRuns) expect(line).toContain("bun run --if-present ");
+  });
+
+  test("the default trunk leaves every workflow byte-identical to its source", async () => {
+    const workflows = await renderWorkflows();
+    for (const name of workflowNames) expect(workflows[name]).toBe(sourceWorkflow(name));
+  });
+
+  test("trunk develop adds the branch to the four push workflows and changes nothing else", async () => {
+    const workflows = await renderWorkflows({ "github-ci": { trunk: "develop" } });
+    const onTrunk = new Set(["ci", "codeql", "labels", "lint-workflows"]);
+    for (const name of workflowNames) {
+      const source = sourceWorkflow(name);
+      expect(workflows[name]).toBe(
+        onTrunk.has(name)
+          ? source.replace("branches: [main]", "branches: [main, develop]")
+          : source,
+      );
+    }
+    const scorecard: unknown = Bun.YAML.parse(workflows.scorecard ?? "");
+    expect(field(field(field(scorecard, "on"), "push"), "branches")).toEqual(["main"]);
+    const ci: unknown = Bun.YAML.parse(workflows.ci ?? "");
+    expect(field(field(field(ci, "on"), "push"), "branches")).toEqual(["main", "develop"]);
   });
 });

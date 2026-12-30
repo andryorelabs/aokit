@@ -2,11 +2,10 @@ import { defineModule } from "@aokit/module";
 
 export default defineModule({
   name: "knip",
-  version: "1.1.1",
+  version: "1.2.0",
   description: "Finds unused files, exports and dependencies with Knip.",
   provides: [{ capability: "unused-code", cardinality: { max: 1 } }],
   requires: ["ext:lint.ignores@^1"],
-  files: [{ from: "files/knip.json", to: "knip.json", target: "root", ownership: "managed" }],
   deps: {
     devDependencies: {
       knip: { range: "catalog" },
@@ -26,6 +25,12 @@ export default defineModule({
       target: "root",
       file: "package.json",
       value: { scripts: { knip: "knip" } },
+    },
+    {
+      op: "mergeJson",
+      target: "root",
+      file: "knip.json",
+      value: { $schema: "https://unpkg.com/knip@6/schema.json", ignore: ["knip-report/**"] },
     },
     {
       op: "mergeJson",
