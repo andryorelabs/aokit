@@ -6,6 +6,8 @@ The notes of each [GitHub Release](https://github.com/andryorelabs/aokit/release
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-30
+
 ### Added
 
 - Module manifests accept `when` and `unless` Capability guards, and Op values can use Answers.
@@ -63,6 +65,7 @@ The first release of the `aokit` CLI, `create-aokit` and `@aokit/module`.
 - An MCP server (`aokit mcp`, `aokit mcp init`) for Claude, Cursor, VS Code and Codex, and a shadcn Registry adapter.
 - Standalone binaries for Linux, macOS and Windows with checksums and build provenance attestations, and no telemetry.
 
-[Unreleased]: https://github.com/andryorelabs/aokit/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/andryorelabs/aokit/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/andryorelabs/aokit/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/andryorelabs/aokit/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/andryorelabs/aokit/releases/tag/v0.1.0
