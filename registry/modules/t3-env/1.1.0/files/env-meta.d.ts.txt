@@ -1,0 +1,9 @@
+/** Types `import.meta.env` where no bundler or runtime types do. */
+interface ImportMetaEnv {
+  // oxlint-disable-next-line typescript/consistent-indexed-object-style -- a type alias cannot merge with the bundler declaration
+  readonly [key: string]: string | undefined;
+}
+
+interface ImportMeta {
+  readonly env: ImportMetaEnv;
+}
