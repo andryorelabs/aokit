@@ -1,0 +1,11 @@
+**/node_modules
+.git
+**/.env
+**/.env.*
+Dockerfile
+.dockerignore
+**/.next
+**/dist
+**/coverage
+{{target:db}}/generated
+!.env.production

@@ -7,3 +7,4 @@ Dockerfile
 **/.next
 **/dist
 **/coverage
+{{target:db}}/generated

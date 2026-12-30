@@ -206,7 +206,7 @@ test("a dependency cycle is reported with the modules involved", () => {
   const result = expectFailure(resolve({ modules: ["alpha", "beta"] }, [first, second]));
   expect(result.error.code).toBe("dependency_cycle");
   expect(result.error.message).toBe(
-    "modules form a dependency cycle: alpha requires beta requires alpha.",
+    "modules form a dependency cycle: alpha comes after beta comes after alpha.",
   );
   expect(result.error.providers).toEqual(["alpha", "beta"]);
 });

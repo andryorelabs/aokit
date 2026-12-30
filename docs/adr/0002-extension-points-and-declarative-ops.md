@@ -1,6 +1,7 @@
 # 0002. Modules integrate through versioned extension points and declarative ops (no inverse ops)
 
 Status: Accepted (2026-11-03)
+Revised: 2026-12-30 — an active Op orders its Module after the declarer of the Extension point it addresses
 Spec: S2, S3, S5 (AO-2673)
 Architecture: [Capabilities](../architecture/capabilities.md#extension-points), [Engine](../architecture/engine.md#ops-catalog), [Module contract](../architecture/module-contract.md)
 
@@ -11,6 +12,8 @@ Modules must contribute to files they do not own (a provider into the web app, a
 ## Decision
 
 Base Modules declare named, semver-versioned Extension points (`web.providers`, `server.middleware`, `env.schema`) with a `target`, `kind` and `anchor`. Other Modules require them as `ext:<name>@<range>` and contribute through declarative Ops from a closed catalog (`addImport`, `addToArray`, `registerAt`, `mergeJson`, `mergeYaml`, `addEnv`, `addCssAtRule`, `appendRegion`). Renaming, removing or changing the `kind` of an Extension point is a major change that ships with a Module migration. Ops are one-way: no Op has an inverse. Arbitrary transform code exists but is honored only from a trusted Registry.
+
+A Module with an active Op (its `when`/`unless` guard holds) is ordered after every selected Module declaring the Extension point the Op addresses, without a `requires`. A point no selected Module declares, or one the Module declares itself, adds no ordering.
 
 ## Consequences
 
