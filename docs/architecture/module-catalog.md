@@ -153,6 +153,10 @@ Release `2026.12.1` added or bumped these Modules after Release `2026.12.0`, cut
 
 Release `2026.12.2` publishes `release-skills` 1.0.0 and the Pending version of every other Module (import-sorted sources, the shared Oxlint baseline in `oxc` 1.3.0, `workflow_dispatch` in `github-ci` 1.1.0). Its Catalog, `registry-src/catalog/2026.12.2.json`, is `2026.12.1` with one change: `oxlint` moves from `1.90.0` to `1.92.0`, the version in the [toolchain table](../standards/tooling.md#toolchain-versions-e15) that the shipped `.oxlintrc.json` baseline is validated against. A test fails when the Catalog pin and that version differ. All Catalog fragments were empty and are deleted.
 
+## Added in Release 2026.12.3
+
+Release `2026.12.3` publishes `wxt-web` 1.0.0 and the Pending version of every other Module that spec AO-4154 changed. Its Catalog, `registry-src/catalog/2026.12.3.json`, is `2026.12.2` plus `@astrojs/ts-content-mapper`, `@t3-oss/env-nextjs`, `shadcn` and `typescript7`, with a new `typescript7` pin group; all Catalog fragments are deleted. The manifests use the `when` and `unless` guards of [ADR 0031](../adr/0031-capability-guards-and-answers-in-op-values.md), which older CLIs reject, so the index requires CLI `0.3.0`.
+
 ## Consistency checks
 
 Every row above should satisfy, and a reviewer can check mechanically:

@@ -261,7 +261,7 @@ describe("Release 2026.12.2", () => {
    */
   const raisedDependencies = { oxlint: "1.92.0" };
 
-  test("the index keeps every earlier Release and adds 2026.12.2 as latest", async () => {
+  test("the index keeps every earlier Release and adds 2026.12.2", async () => {
     const registry = await openRegistry();
     for (const release of [
       "2026.11.0",
@@ -273,7 +273,6 @@ describe("Release 2026.12.2", () => {
     ]) {
       expect(registry.releases()).toContain(release);
     }
-    expect(registry.release).toBe("2026.12.2");
   });
 
   test("the Catalog extends 2026.12.1 apart from the raised oxlint and keeps its pin groups", () => {
@@ -288,26 +287,74 @@ describe("Release 2026.12.2", () => {
     expect(Object.keys(nextDependencies)).toEqual(Object.keys(nextDependencies).toSorted());
   });
 
+  test("every mapped Module version stays published", async () => {
+    const registry = await openRegistry();
+    for (const release of ["2026.12.1", "2026.12.2"]) {
+      const catalog = readJson(join(sourceRoot, "catalog", `${release}.json`));
+      for (const [name, version] of Object.entries(
+        z.record(z.string(), z.string()).parse(catalog.modules),
+      )) {
+        expect(registry.version(name, version)).toBeDefined();
+      }
+    }
+    expect(registry.version("release-skills", "1.0.0")).toBeDefined();
+  });
+});
+
+describe("Release 2026.12.3", () => {
+  /**
+   * The dependencies 2026.12.3 adds, all from the Catalog fragments of the Modules it ships.
+   */
+  const addedDependencies = {
+    "@astrojs/ts-content-mapper": "^0.2.1",
+    "@t3-oss/env-nextjs": "^0.13.11",
+    shadcn: "^4.24.1",
+    typescript7: "npm:typescript@7.1.0-beta",
+  };
+
+  test("the index keeps every earlier Release, adds 2026.12.3 as latest and requires CLI 0.3.0", async () => {
+    const registry = await openRegistry();
+    for (const release of [
+      "2026.11.0",
+      "2026.11.1",
+      "2026.11.2",
+      "2026.12.0",
+      "2026.12.1",
+      "2026.12.2",
+      "2026.12.3",
+    ]) {
+      expect(registry.releases()).toContain(release);
+    }
+    expect(registry.release).toBe("2026.12.3");
+    expect(readJson(join(repositoryRoot, "registry", "index.json")).minCliVersion).toBe("0.3.0");
+  });
+
+  test("the Catalog extends 2026.12.2 with the fragment dependencies and the typescript7 pin group", () => {
+    const previous = readJson(join(sourceRoot, "catalog", "2026.12.2.json"));
+    const next = readJson(join(sourceRoot, "catalog", "2026.12.3.json"));
+    expect(next.release).toBe("2026.12.3");
+    const pinGroups = z.record(z.string(), z.array(z.string()));
+    expect(pinGroups.parse(next.pinGroups)).toEqual({
+      ...pinGroups.parse(previous.pinGroups),
+      typescript7: ["typescript7"],
+    });
+    const dependencies = z.record(z.string(), z.string());
+    const nextDependencies = dependencies.parse(next.dependencies);
+    expect(nextDependencies).toEqual({
+      ...dependencies.parse(previous.dependencies),
+      ...addedDependencies,
+    });
+    expect(Object.keys(nextDependencies)).toEqual(Object.keys(nextDependencies).toSorted());
+  });
+
   test("the Catalog maps every Module to its source version", async () => {
     const registry = await openRegistry();
-    const next = readJson(join(sourceRoot, "catalog", "2026.12.2.json"));
+    const next = readJson(join(sourceRoot, "catalog", "2026.12.3.json"));
     const nextModules = z.record(z.string(), z.string()).parse(next.modules);
     expect(withoutPending(nextModules)).toEqual(withoutPending(moduleSourceVersions()));
     for (const [name, version] of Object.entries(nextModules)) {
       expect(registry.version(name, version)).toBeDefined();
     }
-  });
-
-  test("every Module source version ships and every earlier mapped version stays published", async () => {
-    const registry = await openRegistry();
-    const previous = readJson(join(sourceRoot, "catalog", "2026.12.1.json"));
-    const previousModules = z.record(z.string(), z.string()).parse(previous.modules);
-    for (const [name, version] of Object.entries(withoutPending(moduleSourceVersions()))) {
-      expect(registry.version(name, version)).toBeDefined();
-    }
-    for (const [name, version] of Object.entries(previousModules)) {
-      expect(registry.version(name, version)).toBeDefined();
-    }
-    expect(registry.version("release-skills", "1.0.0")).toBeDefined();
+    expect(registry.version("wxt-web", "1.0.0")).toBeDefined();
   });
 });

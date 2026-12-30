@@ -12,7 +12,7 @@ import {
   serveRegistry,
 } from "../registry-remote/served-registry.ts";
 
-const context = { cliVersion: "0.1.0" };
+const context = { cliVersion: "0.3.0" };
 const sourceContext = { projectDir: "/work/app", bundledRegistryPath: "/bundled" };
 const integrity = `sha256-${"a".repeat(64)}` as const;
 const servers: ServedRegistry[] = [];

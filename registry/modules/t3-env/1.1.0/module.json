@@ -1,0 +1,130 @@
+{
+  "$schema": "https://aokit.andryore.dev/schema/module/v1.json",
+  "conflicts": [],
+  "deps": {
+    "dependencies": {
+      "@t3-oss/env-core": {
+        "range": "catalog",
+        "unless": ["web:app-router"]
+      },
+      "@t3-oss/env-nextjs": {
+        "range": "catalog",
+        "when": ["web:app-router"]
+      },
+      "zod": {
+        "range": "catalog"
+      }
+    }
+  },
+  "description": "Type-safe, validated environment variables with T3 Env.",
+  "env": [],
+  "extensionPoints": [
+    {
+      "anchor": "server",
+      "file": "src/env.ts",
+      "kind": "object",
+      "name": "env.server",
+      "target": "config",
+      "version": "1.0.0"
+    },
+    {
+      "anchor": "client",
+      "file": "src/env.ts",
+      "kind": "object",
+      "name": "env.client",
+      "target": "config",
+      "version": "1.0.0"
+    },
+    {
+      "anchor": "runtimeEnv",
+      "file": "src/env.ts",
+      "kind": "object",
+      "name": "env.runtime",
+      "target": "config",
+      "version": "1.0.0"
+    }
+  ],
+  "files": [
+    {
+      "from": "files/env.next.ts.txt",
+      "ownership": "managed",
+      "target": "config",
+      "to": "src/env.ts",
+      "when": ["web:app-router"]
+    },
+    {
+      "from": "files/env.vite.ts.txt",
+      "ownership": "managed",
+      "target": "config",
+      "to": "src/env.ts",
+      "when": ["web:spa"]
+    },
+    {
+      "from": "files/env.vite.ts.txt",
+      "ownership": "managed",
+      "target": "config",
+      "to": "src/env.ts",
+      "when": ["web:extension"]
+    },
+    {
+      "from": "files/env.astro.ts.txt",
+      "ownership": "managed",
+      "target": "config",
+      "to": "src/env.ts",
+      "unless": ["web:spa"],
+      "when": ["web:static"]
+    },
+    {
+      "from": "files/env.server.ts.txt",
+      "ownership": "managed",
+      "target": "config",
+      "to": "src/env.ts",
+      "unless": ["web"]
+    },
+    {
+      "from": "files/env-meta.d.ts.txt",
+      "ownership": "managed",
+      "target": "config",
+      "to": "src/env-meta.d.ts",
+      "when": ["web:spa"]
+    },
+    {
+      "from": "files/env-meta.d.ts.txt",
+      "ownership": "managed",
+      "target": "config",
+      "to": "src/env-meta.d.ts",
+      "when": ["web:extension"]
+    },
+    {
+      "from": "files/env-meta.d.ts.txt",
+      "ownership": "managed",
+      "target": "config",
+      "to": "src/env-meta.d.ts",
+      "unless": ["web:spa"],
+      "when": ["web:static"]
+    }
+  ],
+  "migrations": [],
+  "name": "t3-env",
+  "ops": [
+    {
+      "content": "\n## t3-env\n\nT3 Env validates environment variables at startup.\n\nKey files:\n\n- `src/env.ts`: the validated `env` object, in the config Target. Modules that need an environment variable register its schema in `server` or `client`; `env.runtime` maps each of those keys in `runtimeEnv`. A variable you add by hand needs an entry in both.\n\nThe web base decides the client prefix and the runtime source: `NEXT_PUBLIC_` and `process.env` for Next, `VITE_` and `import.meta.env` for Vite and extensions, `PUBLIC_` and `import.meta.env` for Astro, and no prefix with `process.env` without a web base. Bun also exposes `import.meta.env`, so a Bun API can share the file; plain Node does not.\n\nSet `SKIP_ENV_VALIDATION` to skip validation, for example in an image build without secrets.\n",
+      "file": "AGENTS.md",
+      "op": "appendRegion",
+      "region": "agents",
+      "target": "root"
+    }
+  ],
+  "override": [],
+  "provides": [
+    {
+      "capability": "env:validation",
+      "cardinality": {
+        "max": 1
+      }
+    }
+  ],
+  "requires": [],
+  "schemaVersion": 1,
+  "version": "1.1.0"
+}

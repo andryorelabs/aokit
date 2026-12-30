@@ -20,7 +20,7 @@ import {
 import { localTransport } from "../../src/registry/remote.ts";
 import { parseJsonRecord } from "../helpers/registry-json.ts";
 
-const options = { cliVersion: "0.1.0" };
+const options = { cliVersion: "0.3.0" };
 const temporaryDirectories: string[] = [];
 const releaseName = "2026.11.0";
 const moduleDirectory = "modules/oxc/2.0.0";
