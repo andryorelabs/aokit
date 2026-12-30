@@ -6,6 +6,10 @@ The notes of each [GitHub Release](https://github.com/andryorelabs/aokit/release
 
 ## [Unreleased]
 
+### Fixed
+
+- 0.3.0 was tagged but never published: the release workflow measured package sizes without building the packages.
+
 ## [0.3.0] - 2026-12-30
 
 ### Added
