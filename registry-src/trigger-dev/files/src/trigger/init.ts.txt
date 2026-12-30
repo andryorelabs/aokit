@@ -1,0 +1,9 @@
+import { tasks } from "@trigger.dev/sdk";
+
+import { prisma } from "{{import:db:database-core}}";
+
+/**
+ * Releases the Postgres connections while a run waits, so a waiting run does not hold them idle.
+ * Prisma reconnects on the next query.
+ */
+tasks.onWait("db", () => prisma.$disconnect());

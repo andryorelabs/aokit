@@ -3,7 +3,9 @@ import type { CapabilityGuard, ModuleManifest } from "@aokit/module";
 import type { EngineModule } from "./ops.ts";
 
 /** Every Capability the selected Modules provide. */
-export function selectedCapabilities(modules: readonly EngineModule[]): ReadonlySet<string> {
+export function selectedCapabilities(
+  modules: readonly Pick<EngineModule, "manifest">[],
+): ReadonlySet<string> {
   return new Set(
     modules.flatMap(({ manifest }) => manifest.provides.map((provided) => provided.capability)),
   );

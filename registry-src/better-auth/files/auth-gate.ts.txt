@@ -1,0 +1,30 @@
+import { getSessionCookie } from "better-auth/cookies";
+
+import type { ProxyStep } from "../proxy-chain";
+
+/**
+ * The page visitors without a session cookie are sent to.
+ */
+export const signInPath = "/sign-in";
+
+/**
+ * Path prefixes that need a session cookie: the exact path and everything below it. Write them
+ * without a trailing slash.
+ */
+export const protectedPrefixes: string[] = [];
+
+/**
+ * Sends a visitor without a session cookie from a protected path to the sign-in page. It only
+ * looks for the cookie, which anyone can fake, so it is not authorization: a protected page must
+ * still call `getSession`.
+ */
+export const authGateStep: ProxyStep = ({ request }) => {
+  const { pathname, search } = new URL(request.url);
+  const isProtected = protectedPrefixes.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+  );
+  if (!isProtected || getSessionCookie(request) !== null) return undefined;
+  const signInUrl = new URL(signInPath, request.url);
+  signInUrl.searchParams.set("callbackUrl", `${pathname}${search}`);
+  return Response.redirect(signInUrl);
+};

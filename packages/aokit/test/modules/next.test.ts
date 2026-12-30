@@ -1,13 +1,16 @@
-import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { afterAll, beforeAll, describe, expect, spyOn, test } from "bun:test";
+import { readFileSync } from "node:fs";
 import { mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
-import { parseManifest } from "@aokit/module";
+import { defineModule, parseManifest } from "@aokit/module";
 import { z } from "zod";
 
 import nextSource from "../../../../registry-src/next/module.ts";
-import { buildSelection } from "./support/index.ts";
+import type { EngineModule } from "../../src/engine/index.ts";
+import { buildProject } from "../../src/pipeline/index.ts";
+import { buildSelection, draftCatalog } from "./support/index.ts";
 
 const next = parseManifest(nextSource);
 
@@ -43,7 +46,9 @@ describe("next", () => {
       "src/app/layout.tsx",
       "src/app/page.tsx",
       "src/css.d.ts",
+      "src/instrumentation.ts",
       "src/providers.tsx",
+      "src/proxy-chain.ts",
       "src/proxy.ts",
       "src/styles.ts",
       "tsconfig.json",
@@ -193,7 +198,14 @@ describe("next", () => {
       "web.providers@1.0.0",
       "web.styles@1.0.0",
       "next.config@1.0.0",
-      "next.plugins@1.0.0",
+      "next.plugins@1.1.0",
+      "next.proxy@1.0.0",
+      "next.proxy-bypass@1.0.0",
+      "next.rewrites@1.0.0",
+      "next.headers@1.0.0",
+      "next.transpile-packages@1.0.0",
+      "next.request-error-handlers@1.0.0",
+      "next.startup-checks@1.0.0",
     ]);
   });
 
@@ -203,6 +215,337 @@ describe("next", () => {
     if (!built.ok) {
       expect(built.error.message).toContain("next");
       expect(built.error.message).toContain("vite-react");
+    }
+  });
+});
+
+function contribution(extensionPoint: string, element: string) {
+  return {
+    op: "addToArray",
+    target: "web",
+    extensionPoint,
+    range: "^1",
+    element,
+  } as const;
+}
+
+async function buildWithFixture(
+  layout: "single" | "monorepo",
+  definition: Pick<Parameters<typeof defineModule>[0], "ops" | "provides">,
+) {
+  const real: unknown = nextSource;
+  const available: EngineModule[] = [
+    {
+      manifest: parseManifest(real),
+      readFile: (from) => readFileSync(join(repositoryRoot, "registry-src", "next", from), "utf8"),
+    },
+    {
+      manifest: parseManifest(
+        defineModule({
+          name: "next-fixture",
+          version: "1.0.0",
+          description: "Contributes to the next Extension points.",
+          requires: ["web:app-router"],
+          ...definition,
+        }),
+      ),
+      readFile: () => "",
+    },
+  ];
+  const built = await buildProject({
+    selection: ["next", "next-fixture"],
+    available,
+    answers: {},
+    layout,
+    catalog: draftCatalog(),
+    context: { now: new Date(0), random: () => 0.5, env: {} },
+    registry: {
+      name: "official",
+      source: "registry",
+      release: draftCatalog().release ?? "0.0.0",
+      minCliVersion: "0.1.0",
+    },
+  });
+  if (!built.ok) throw new Error(`${built.error.code}: ${built.error.message}`);
+  return built;
+}
+
+const headerSchema = z.object({
+  source: z.string(),
+  headers: z.array(z.object({ key: z.string(), value: z.string() })),
+});
+
+const configSchema = z.looseObject({
+  poweredByHeader: z.boolean(),
+  transpilePackages: z.array(z.string()),
+  headers: z.custom<() => Promise<unknown>>((value) => typeof value === "function"),
+  rewrites: z.custom<() => Promise<unknown>>((value) => typeof value === "function"),
+});
+
+const configModuleSchema = z.object({
+  default: z.custom<(phase: string, context: object) => Promise<unknown>>(
+    (value) => typeof value === "function",
+  ),
+});
+
+const proxyModuleSchema = z.object({
+  proxy: z.custom<(request: Request) => Promise<Response>>((value) => typeof value === "function"),
+  config: z.object({ matcher: z.array(z.string()) }),
+});
+
+const instrumentationSchema = z.object({
+  register: z.custom<() => Promise<void>>((value) => typeof value === "function"),
+  onRequestError: z.custom<(error: unknown, request: object, context: object) => Promise<void>>(
+    (value) => typeof value === "function",
+  ),
+});
+
+const nextServerStub = `export const NextResponse = {
+  next: (init) => new Response("page", {
+    headers: { "x-forwarded-cookie": init.request.headers.get("cookie") ?? "" },
+  }),
+};
+`;
+
+const temporaryDirectories: string[] = [];
+
+/** Writes a render with a `next/server` stub and returns the web Target's directory. */
+async function writeRender(built: Awaited<ReturnType<typeof build>>, layout: string) {
+  const root = await mkdtemp(join(tmpdir(), "aokit-next-render-"));
+  temporaryDirectories.push(root);
+  const stubs: Record<string, string> = {
+    "node_modules/next/package.json":
+      '{ "name": "next", "exports": { "./server": "./server.js" } }',
+    "node_modules/next/server.js": nextServerStub,
+  };
+  const files = [
+    ...built.plan.vfs.paths().map((path) => [path, built.plan.vfs.read(path) ?? ""] as const),
+    ...Object.entries(stubs),
+  ];
+  await Promise.all(
+    files.map(async ([path, content]) => {
+      await mkdir(dirname(join(root, path)), { recursive: true });
+      await writeFile(join(root, path), content);
+    }),
+  );
+  return join(root, layout === "single" ? "" : "apps/web");
+}
+
+async function importFrom<Schema extends z.ZodType>(path: string, schema: Schema) {
+  const loaded: unknown = await import(path);
+  return schema.parse(loaded);
+}
+
+async function resolvedConfig(directory: string) {
+  const module = await importFrom(join(directory, "next.config.ts"), configModuleSchema);
+  return configSchema.parse(await module.default("phase-production-build", { defaultConfig: {} }));
+}
+
+async function withRuntime<Result>(runtime: string, run: () => Promise<Result>) {
+  const previous = process.env.NEXT_RUNTIME;
+  process.env.NEXT_RUNTIME = runtime;
+  try {
+    return await run();
+  } finally {
+    if (previous === undefined) delete process.env.NEXT_RUNTIME;
+    else process.env.NEXT_RUNTIME = previous;
+  }
+}
+
+async function register(checks: readonly string[], runtime = "nodejs") {
+  const built = await buildWithFixture("single", {
+    ops: checks.map((check) => contribution("next.startup-checks", check)),
+  });
+  const directory = await writeRender(built, "single");
+  const module = await importFrom(join(directory, "src/instrumentation.ts"), instrumentationSchema);
+  await withRuntime(runtime, async () => {
+    await module.register();
+  });
+}
+
+async function reportError(error: unknown) {
+  const built = await buildWithFixture("single", {
+    ops: [
+      contribution(
+        "next.request-error-handlers",
+        '() => Promise.reject(new Error("handler broke"))',
+      ),
+      contribution(
+        "next.request-error-handlers",
+        "(error) => { (globalThis as { reported?: unknown[] }).reported?.push(error); }",
+      ),
+    ],
+  });
+  const directory = await writeRender(built, "single");
+  const module = await importFrom(join(directory, "src/instrumentation.ts"), instrumentationSchema);
+  const reported: unknown[] = [];
+  Object.assign(globalThis, { reported });
+  const logged = spyOn(console, "error").mockImplementation(() => undefined);
+  try {
+    await module.onRequestError(error, {}, {});
+    return { reported, logged: logged.mock.calls.flat().map(String) };
+  } finally {
+    logged.mockRestore();
+    Reflect.deleteProperty(globalThis, "reported");
+  }
+}
+
+describe("next request pipeline", () => {
+  afterAll(async () => {
+    await Promise.all(
+      temporaryDirectories.map((directory) => rm(directory, { recursive: true, force: true })),
+    );
+  });
+
+  test.each(["single", "monorepo"] as const)(
+    "renders alone with the security headers and no powered-by header (%s)",
+    async (layout) => {
+      const config = await resolvedConfig(await writeRender(await build(layout), layout));
+
+      expect(config.poweredByHeader).toBe(false);
+      const [rule] = z.array(headerSchema).parse(await config.headers());
+      expect(rule?.source).toBe("/:path*");
+      expect(rule?.headers.map((header) => header.key)).toEqual([
+        "X-Content-Type-Options",
+        "X-Frame-Options",
+        "Referrer-Policy",
+        "Permissions-Policy",
+        "Strict-Transport-Security",
+      ]);
+      expect(rule?.headers[1]?.value).toBe("SAMEORIGIN");
+      expect(rule?.headers[4]?.value).not.toContain("includeSubDomains");
+      expect(await config.rewrites()).toEqual([]);
+    },
+  );
+
+  test.each(["single", "monorepo"] as const)(
+    "takes rewrites, headers, transpiled packages and both plugin shapes (%s)",
+    async (layout) => {
+      const built = await buildWithFixture(layout, {
+        ops: [
+          contribution("next.rewrites", '{ source: "/a", destination: "/b" }'),
+          contribution("next.headers", '{ source: "/c", headers: [] }'),
+          contribution("next.transpile-packages", '"shared-ui"'),
+          contribution(
+            "next.plugins",
+            '(config) => () => Promise.resolve({ ...config, distDir: "first" })',
+          ),
+          contribution("next.plugins", '(config) => ({ ...config, basePath: "/second" })'),
+        ],
+      });
+      const config = await resolvedConfig(await writeRender(built, layout));
+
+      expect(config).toMatchObject({
+        distDir: "first",
+        basePath: "/second",
+        transpilePackages: ["shared-ui"],
+      });
+      expect(await config.rewrites()).toEqual([{ source: "/a", destination: "/b" }]);
+      expect(await config.headers()).toHaveLength(2);
+    },
+  );
+
+  test.each(["single", "monorepo"] as const)(
+    "runs contributed proxy steps behind a literal matcher (%s)",
+    async (layout) => {
+      const built = await buildWithFixture(layout, {
+        ops: [
+          contribution(
+            "next.proxy",
+            '({ requestHeaders }) => { requestHeaders.set("cookie", "seen=1"); return undefined; }',
+          ),
+          contribution("next.proxy-bypass", '"/ingest"'),
+        ],
+      });
+      const directory = await writeRender(built, layout);
+      const module = await importFrom(join(directory, "src/proxy.ts"), proxyModuleSchema);
+
+      const page = await module.proxy(new Request("http://app.test/"));
+      expect(page.headers.get("x-forwarded-cookie")).toBe("seen=1");
+      const ingest = await module.proxy(new Request("http://app.test/ingest/e"));
+      expect(ingest.headers.get("x-forwarded-cookie")).toBe("");
+      expect(module.config.matcher).toEqual(["/((?!_next/|.*\\..*).*)"]);
+      expect(String(built.plan.vfs.paths())).toContain("src/proxy.ts");
+    },
+  );
+
+  test("a failing error handler is logged and the others still run", async () => {
+    const error = new Error("boom");
+    const { reported, logged } = await reportError(error);
+
+    expect(reported).toEqual([error]);
+    expect(logged.join(" ")).toContain("handler broke");
+  });
+
+  test.each([
+    ["a premature close", { code: "ERR_STREAM_PREMATURE_CLOSE" }],
+    ["an aborted render", new Error("The destination stream closed early.")],
+  ])("no handler runs for %s", async (_name, error) => {
+    const { reported, logged } = await reportError(error);
+
+    expect(reported).toEqual([]);
+    expect(logged).toEqual([]);
+  });
+
+  test.each([["a string"], [null], [undefined], [{}]])(
+    "handlers still run for %p",
+    async (error) => {
+      const { reported } = await reportError(error);
+
+      expect(reported).toEqual([error]);
+    },
+  );
+
+  test("register rejects with every failed check, after running all of them", async () => {
+    const failure = await register([
+      '() => { throw new Error("DATABASE_URL is missing"); }',
+      '() => Promise.reject(new Error("AUTH_SECRET is missing"))',
+    ]).catch((error: unknown) => error);
+
+    expect(String(failure)).toContain("DATABASE_URL is missing\nAUTH_SECRET is missing");
+  });
+
+  test("register waits for a slow check before the next one", async () => {
+    const order: string[] = [];
+    Object.assign(globalThis, { order });
+    const record = "(globalThis as unknown as { order: string[] }).order.push";
+
+    await register([
+      `async () => { await new Promise((done) => setTimeout(done, 20)); ${record}("slow"); }`,
+      `() => { ${record}("fast"); }`,
+    ]);
+
+    expect(order).toEqual(["slow", "fast"]);
+    Reflect.deleteProperty(globalThis, "order");
+  });
+
+  test("register runs nothing off the Node runtime or without checks", async () => {
+    await register(['() => { throw new Error("ran"); }'], "edge");
+    await register([]);
+  });
+
+  test.each(["single", "monorepo"] as const)(
+    "scripts go through env:run when env is encrypted (%s)",
+    async (layout) => {
+      const built = await buildWithFixture(layout, {
+        provides: [{ capability: "env:encryption" }],
+      });
+      const directory = layout === "single" ? "." : "apps/web";
+
+      expect(manifestAt(built.plan.vfs, "package.json").scripts).toMatchObject({
+        dev: `bun run env:run bun run --cwd ${directory} next dev`,
+        build: `bun run env:run bun run --cwd ${directory} next build`,
+        start: `bun run env:run bun run --cwd ${directory} next start`,
+      });
+    },
+  );
+
+  test("the skill explains the src/server convention", async () => {
+    const { plan } = await build("single");
+    const skill = String(plan.vfs.read(".claude/skills/next/SKILL.md"));
+
+    for (const phrase of ["src/server/actions", "src/server/data", "-core.ts", "server-only"]) {
+      expect(skill).toContain(phrase);
     }
   });
 });
