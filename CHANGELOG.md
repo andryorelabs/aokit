@@ -6,10 +6,24 @@ The notes of each [GitHub Release](https://github.com/andryorelabs/aokit/release
 
 ## [Unreleased]
 
+### Added
+
+- Module manifests accept `when` and `unless` Capability guards, and Op values can use Answers.
+- `wxt-web` makes the extension the web base.
+- `t3-env` follows the web base, `hono` routes are typed for the RPC client, and `release-skills` seeds a `CHANGELOG.md`.
+
 ### Changed
 
 - Release notes come from this file instead of being generated from commit messages.
 - `MigrationFn` in `@aokit/module` now returns `Record<string, unknown> | undefined` instead of `| void`; a migration declared with an explicit `: void` return type must return `undefined`.
+- Web bases and `wxt` install both TypeScript packages and typecheck with TypeScript 7, including `.astro` files.
+- `oxc` adds `lint:fix`, `format:check` and `format:write`, and replaces the `format` script.
+- `next-intl` overrides the root layout to use the request locale, and `next-themes` disables theme transitions.
+
+### Fixed
+
+- The built CLI starts from the package output.
+- `shadcn` styles include every token, container images build per web base, and Modules that need `vitest` require it.
 
 ## [0.2.0] - 2026-11-11
 
