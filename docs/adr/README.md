@@ -39,6 +39,7 @@ Decisions that are hard to reverse, surprising without context, and the result o
 | 0030 | [develop is the trunk](0030-develop-is-the-trunk.md)                                                                                                   | Accepted | S1 to S6 (Develop trunk spec)       |
 | 0031 | [Capability guards and Answers in Op values](0031-capability-guards-and-answers-in-op-values.md)                                                       | Accepted | S1, S2, S27 (Correctness spec)      |
 | 0032 | [Trunk is a shared Module Answer](0032-trunk-is-a-shared-module-answer.md)                                                                             | Accepted | S14, S15, S27 (Correctness spec)    |
+| 0033 | [Next request pipeline Extension points](0033-next-request-pipeline-extension-points.md)                                                               | Accepted | S2, S3, S4 (Next stack parity spec) |
 
 ## Format
 

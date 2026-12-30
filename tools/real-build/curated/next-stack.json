@@ -1,0 +1,20 @@
+{
+  "slug": "next-stack",
+  "modules": [
+    "next",
+    "next-intl",
+    "better-auth",
+    "prisma",
+    "postgres-compose",
+    "dotenvx",
+    "posthog",
+    "react-email",
+    "resend",
+    "trigger-dev",
+    "docker",
+    "coolify",
+    "tailwind4",
+    "oxc",
+    "knip"
+  ]
+}

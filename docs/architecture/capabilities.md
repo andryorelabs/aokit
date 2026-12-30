@@ -45,7 +45,7 @@ A Module may never require a Layout: `requires` accepts Capabilities and Extensi
 2. Check Cardinality per Capability.
 3. Check `conflicts`.
 4. Match every `requires` to a provider.
-5. Order Modules topologically: a provider comes before its dependents. Ties break by Module name in Unicode codepoint order, so the order is canonical (see [determinism](engine.md#determinism)).
+5. Order Modules topologically: a provider comes before its dependents, and the Module declaring an Extension point comes before every Module with an active Op (its `when`/`unless` guard holds) addressing it, even without a `requires`. A point nobody selected declares, and a Module addressing its own point, add no ordering; a cycle fails resolution. Ties break by Module name in Unicode codepoint order, so the order is canonical (see [determinism](engine.md#determinism)).
 6. Hand the ordered list to the [Engine](engine.md).
 
 ## Error messages

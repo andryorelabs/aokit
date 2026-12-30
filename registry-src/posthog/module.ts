@@ -2,10 +2,17 @@ import { defineModule } from "@aokit/module";
 
 export default defineModule({
   name: "posthog",
-  version: "1.0.2",
+  version: "2.0.0",
   description: "Product analytics with PostHog.",
   provides: [{ capability: "analytics", cardinality: { max: 1 } }],
-  requires: ["web:app-router", "ext:web.providers@^1"],
+  requires: [
+    "web:app-router",
+    "ext:next.config@^1",
+    "ext:next.plugins@^1.1",
+    "ext:next.rewrites@^1",
+    "ext:next.proxy-bypass@^1",
+    "ext:next.request-error-handlers@^1",
+  ],
   files: [
     {
       from: "files/src/instrumentation-client.ts",
@@ -14,15 +21,42 @@ export default defineModule({
       ownership: "managed",
     },
     {
-      from: "files/src/analytics/provider.tsx",
-      to: "src/analytics/provider.tsx",
+      from: "files/src/analytics/distinct-id.ts",
+      to: "src/analytics/distinct-id.ts",
+      target: "web",
+      ownership: "managed",
+    },
+    {
+      from: "files/src/analytics/rewrites.ts",
+      to: "src/analytics/rewrites.ts",
+      target: "web",
+      ownership: "managed",
+    },
+    {
+      from: "files/src/analytics/request-error.ts",
+      to: "src/analytics/request-error.ts",
+      target: "web",
+      ownership: "managed",
+    },
+    {
+      from: "files/src/analytics/source-maps.ts",
+      to: "src/analytics/source-maps.ts",
+      target: "web",
+      ownership: "managed",
+    },
+    {
+      from: "files/src/server/posthog.ts",
+      to: "src/server/posthog.ts",
       target: "web",
       ownership: "managed",
     },
   ],
   deps: {
     dependencies: {
+      "@posthog/nextjs-config": { range: "catalog" },
       "posthog-js": { range: "catalog" },
+      "posthog-node": { range: "catalog" },
+      "server-only": { range: "catalog" },
     },
   },
   env: [
@@ -40,6 +74,8 @@ export default defineModule({
       schema: "z.url().optional()",
       example: "https://us.i.posthog.com",
     },
+    { key: "POSTHOG_API_KEY", scope: "web", example: "" },
+    { key: "POSTHOG_PROJECT_ID", scope: "web", example: "" },
   ],
   ops: [
     {
@@ -48,22 +84,67 @@ export default defineModule({
       file: "AGENTS.md",
       region: "agents",
       content:
-        "\n## posthog\n\nPostHog product analytics for the Next web Target (Next only in v1).\n\nKey files:\n\n- `src/instrumentation-client.ts`: initializes posthog-js when `NEXT_PUBLIC_POSTHOG_KEY` is set.\n- `src/analytics/provider.tsx`: the client provider, registered through `web.providers`.\n",
+        "\n## posthog\n\nPostHog product analytics and error tracking for the Next web Target (Next only in v1). The browser talks to PostHog through `/ingest` on this origin, and nothing starts while `NEXT_PUBLIC_POSTHOG_KEY` is unset.\n\nKey files:\n\n- `src/instrumentation-client.ts`: initializes posthog-js with exception capture and masked personal data and inputs.\n- `src/analytics/rewrites.ts`: the `/ingest` rewrites to the host in `NEXT_PUBLIC_POSTHOG_HOST`.\n- `src/server/posthog.ts`: `getPostHogServer()`, the server client, or null without a key.\n- `src/analytics/request-error.ts`: captures server request errors with the distinct id from the PostHog cookie (`src/analytics/distinct-id.ts`).\n- `src/analytics/source-maps.ts`: uploads source maps during the build when `POSTHOG_API_KEY` and `POSTHOG_PROJECT_ID` are both set; a failed upload does not stop the build.\n",
+    },
+    {
+      op: "registerAt",
+      target: "web",
+      extensionPoint: "next.config",
+      range: "^1",
+      key: "skipTrailingSlashRedirect",
+      expression: "true",
     },
     {
       op: "addImport",
       target: "web",
-      extensionPoint: "web.providers",
+      extensionPoint: "next.rewrites",
       range: "^1",
-      from: "./analytics/provider",
-      named: ["AnalyticsProvider"],
+      from: "./src/analytics/rewrites",
+      named: ["postHogHost", "postHogRewrites"],
     },
     {
       op: "addToArray",
       target: "web",
-      extensionPoint: "web.providers",
+      extensionPoint: "next.rewrites",
       range: "^1",
-      element: "AnalyticsProvider",
+      element: "...postHogRewrites(postHogHost(process.env.NEXT_PUBLIC_POSTHOG_HOST))",
+    },
+    {
+      op: "addImport",
+      target: "web",
+      extensionPoint: "next.plugins",
+      range: "^1.1",
+      from: "./src/analytics/source-maps",
+      named: ["withPostHogSourceMaps"],
+    },
+    {
+      op: "addToArray",
+      target: "web",
+      extensionPoint: "next.plugins",
+      range: "^1.1",
+      element: "withPostHogSourceMaps",
+    },
+    {
+      op: "addToArray",
+      target: "web",
+      extensionPoint: "next.proxy-bypass",
+      range: "^1",
+      element: '"/ingest"',
+    },
+    {
+      op: "addImport",
+      target: "web",
+      extensionPoint: "next.request-error-handlers",
+      range: "^1",
+      from: "./analytics/request-error",
+      named: ["captureRequestError"],
+    },
+    {
+      op: "addToArray",
+      target: "web",
+      extensionPoint: "next.request-error-handlers",
+      range: "^1",
+      element: "captureRequestError",
     },
   ],
 });

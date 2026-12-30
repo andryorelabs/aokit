@@ -51,6 +51,8 @@ A base Module may declare more Targets; they must also be resolvable by both Lay
 
 The app Targets `web` and `server` are package roots, not source folders: a Module that ships a `src/` directory writes `src/…` itself, so the same files are valid in both Layouts. `db` and `shared-ui` stay source folders in `single`.
 
+In a Next Project, server-only code lives in `src/server/` of the `web` Target, in both Layouts: server actions in `src/server/actions/`, and data reads and writes in `src/server/data/`. `src/server/` is a folder, not the `server` Target, which holds a separate API. Logic that jobs or scripts also need goes in a `*-core.ts` file without an import condition, next to an entry that imports `server-only` and re-exports it. The `next` skill in the generated Project explains the pattern.
+
 `monorepo`: each Target that holds code becomes a workspace package, with Bun workspaces and a Catalog at the root. The Engine writes `name` and `private: true` into each package's `package.json` and lists the packages in the root `workspaces`, sorted; `single` gets no `workspaces`.
 
 | Target       | Path                     |

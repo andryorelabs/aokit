@@ -29,3 +29,15 @@ Source: #AO-4154 S14
 - WHEN one Module is given `trunk=develop` THEN every selected Module declaring it uses `develop`
 - WHEN two get different explicit values THEN it fails with `INVALID_INPUT`
 - WHEN a Module is added later THEN it inherits the locked value
+
+### Requirement: Guarded Ops run after the declaring Module
+
+An active Op that addresses an Extension point runs after the Module that declares it, without a `requires`.
+
+Source: #AO-4168 S1
+
+#### Scenario: Guarded Ops run after the declaring Module
+
+- WHEN Module `a` has an Op guarded by `when: web` on a point declared by Module `z`, and both are selected THEN `z` comes before `a` and the edit is applied
+- WHEN `z` is absent THEN `a` resolves and renders without the edit
+- WHEN the added edges form a cycle THEN resolution fails with `dependency_cycle`.
