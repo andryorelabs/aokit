@@ -155,7 +155,7 @@ Release `2026.12.2` publishes `release-skills` 1.0.0 and the Pending version of 
 
 ## Added in Release 2026.12.3
 
-Release `2026.12.3` publishes `wxt-web` 1.0.0 and the Pending version of every other Module that spec AO-4154 changed. Its Catalog, `registry-src/catalog/2026.12.3.json`, is `2026.12.2` plus `@astrojs/ts-content-mapper`, `@t3-oss/env-nextjs`, `shadcn` and `typescript7`, with a new `typescript7` pin group; all Catalog fragments are deleted. The manifests use the `when` and `unless` guards of [ADR 0031](../adr/0031-capability-guards-and-answers-in-op-values.md), which older CLIs reject, so the index requires CLI `0.3.0`.
+Release `2026.12.3` publishes `wxt-web` 1.0.0 and the Pending version of every other Module that spec AO-4154 changed. Its Catalog, `registry-src/catalog/2026.12.3.json`, is `2026.12.2` plus `@astrojs/ts-content-mapper`, `@t3-oss/env-nextjs`, `shadcn` and `typescript7`, with a new `typescript7` pin group; all Catalog fragments are deleted. The manifests use the `when` and `unless` guards of [ADR 0031](../adr/0031-capability-guards-and-answers-in-op-values.md), which older CLIs reject, so the index requires CLI `0.3.1`.
 
 ## Consistency checks
 

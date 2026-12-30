@@ -312,7 +312,7 @@ describe("Release 2026.12.3", () => {
     typescript7: "npm:typescript@7.1.0-beta",
   };
 
-  test("the index keeps every earlier Release, adds 2026.12.3 as latest and requires CLI 0.3.0", async () => {
+  test("the index keeps every earlier Release, adds 2026.12.3 as latest and requires CLI 0.3.1", async () => {
     const registry = await openRegistry();
     for (const release of [
       "2026.11.0",
@@ -326,7 +326,7 @@ describe("Release 2026.12.3", () => {
       expect(registry.releases()).toContain(release);
     }
     expect(registry.release).toBe("2026.12.3");
-    expect(readJson(join(repositoryRoot, "registry", "index.json")).minCliVersion).toBe("0.3.0");
+    expect(readJson(join(repositoryRoot, "registry", "index.json")).minCliVersion).toBe("0.3.1");
   });
 
   test("the Catalog extends 2026.12.2 with the fragment dependencies and the typescript7 pin group", () => {

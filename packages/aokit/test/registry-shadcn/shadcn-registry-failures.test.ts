@@ -68,7 +68,7 @@ async function openServed(
   } = {},
 ): Promise<Registry> {
   return openRegistry(parseRegistrySource(url, sourceContext), {
-    cliVersion: "0.3.0",
+    cliVersion: "0.3.1",
     cache: options.cache ?? memoryCache(),
     ...(options.pinned === undefined ? {} : { pinned: options.pinned }),
     ...(options.items === undefined ? {} : { items: options.items }),
@@ -253,7 +253,7 @@ test("a registry.json that answers with an HTTP error is not mistaken for an off
   );
   const error = await captureError(() =>
     openRegistry(parseRegistrySource("https://fixture.invalid/registry.json", sourceContext), {
-      cliVersion: "0.3.0",
+      cliVersion: "0.3.1",
       cache: memoryCache(),
       fetch: failingFetch,
     }),
