@@ -2,7 +2,7 @@ import { defineModule } from "@aokit/module";
 
 export default defineModule({
   name: "next",
-  version: "1.2.0",
+  version: "1.3.0",
   description: "Next.js web app using the App Router and the React Compiler.",
   provides: [
     { capability: "web", cardinality: { max: 1 } },
@@ -19,6 +19,13 @@ export default defineModule({
     { from: "files/styles.ts", to: "src/styles.ts", target: "web", ownership: "managed" },
     { from: "files/css.d.ts", to: "src/css.d.ts", target: "web", ownership: "seed" },
     { from: "files/proxy.ts", to: "src/proxy.ts", target: "web", ownership: "managed" },
+    { from: "files/proxy-chain.ts", to: "src/proxy-chain.ts", target: "web", ownership: "managed" },
+    {
+      from: "files/instrumentation.ts",
+      to: "src/instrumentation.ts",
+      target: "web",
+      ownership: "managed",
+    },
     {
       from: "files/skill/SKILL.md",
       to: ".claude/skills/next/SKILL.md",
@@ -62,7 +69,7 @@ export default defineModule({
       file: "AGENTS.md",
       region: "agents",
       content:
-        "\n## next\n\nNext 16 with the App Router provides the web Target; React Compiler is on.\n\nKey files:\n\n- `next.config.ts`: Next configuration; other Modules add options and plugins through its extension points.\n- `src/app/layout.tsx`: the root layout; it imports `src/styles.ts` and wraps pages in the providers.\n- `src/app/page.tsx`: the home page, yours to edit.\n- `src/providers.tsx`: the client providers; register new ones through `web.providers`.\n- `src/styles.ts`: the stylesheets other Modules register.\n- `src/proxy.ts`: the request proxy (Next 16 replacement for middleware); one Module owns it.\n- `tsconfig.json`: TypeScript options for the web Target, yours to edit.\n\nSkills:\n\n- `.claude/skills/next/SKILL.md`: how to work on the Next.js App Router Target.\n",
+        "\n## next\n\nNext 16 with the App Router provides the web Target; React Compiler is on.\n\nKey files:\n\n- `next.config.ts`: Next configuration; other Modules add options and plugins through its extension points.\n- `src/app/layout.tsx`: the root layout; it imports `src/styles.ts` and wraps pages in the providers.\n- `src/app/page.tsx`: the home page, yours to edit.\n- `src/providers.tsx`: the client providers; register new ones through `web.providers`.\n- `src/styles.ts`: the stylesheets other Modules register.\n- `src/proxy.ts`: the request proxy (Next 16 replacement for middleware); Modules add steps and bypass prefixes to its chain, which `src/proxy-chain.ts` runs.\n- `src/instrumentation.ts`: startup checks and request error handlers, both added by Modules.\n- `src/server/`: the convention for server-only code, described in the next skill.\n- `tsconfig.json`: TypeScript options for the web Target, yours to edit.\n\nSkills:\n\n- `.claude/skills/next/SKILL.md`: how to work on the Next.js App Router Target.\n",
     },
     {
       op: "appendRegion",
@@ -77,12 +84,35 @@ export default defineModule({
       file: "package.json",
       value: {
         scripts: {
-          dev: "bun run --cwd {{target:web}} next dev",
-          build: "bun run --cwd {{target:web}} next build",
-          start: "bun run --cwd {{target:web}} next start",
           typecheck: "bun run --cwd {{target:web}} node_modules/typescript7/bin/tsc --noEmit",
         },
       },
+    },
+    {
+      op: "mergeJson",
+      target: "root",
+      file: "package.json",
+      value: {
+        scripts: {
+          dev: "bun run --cwd {{target:web}} next dev",
+          build: "bun run --cwd {{target:web}} next build",
+          start: "bun run --cwd {{target:web}} next start",
+        },
+      },
+      unless: "env:encryption",
+    },
+    {
+      op: "mergeJson",
+      target: "root",
+      file: "package.json",
+      value: {
+        scripts: {
+          dev: "bun run env:run bun run --cwd {{target:web}} next dev",
+          build: "bun run env:run bun run --cwd {{target:web}} next build",
+          start: "bun run env:run bun run --cwd {{target:web}} next start",
+        },
+      },
+      when: "env:encryption",
     },
     {
       op: "mergeJson",
@@ -119,11 +149,67 @@ export default defineModule({
     },
     {
       name: "next.plugins",
-      version: "1.0.0",
+      version: "1.1.0",
       target: "web",
       kind: "array",
       anchor: "plugins",
       file: "next.config.ts",
+    },
+    {
+      name: "next.proxy",
+      version: "1.0.0",
+      target: "web",
+      kind: "array",
+      anchor: "proxySteps",
+      file: "src/proxy.ts",
+    },
+    {
+      name: "next.proxy-bypass",
+      version: "1.0.0",
+      target: "web",
+      kind: "array",
+      anchor: "proxyBypass",
+      file: "src/proxy.ts",
+    },
+    {
+      name: "next.rewrites",
+      version: "1.0.0",
+      target: "web",
+      kind: "array",
+      anchor: "rewrites",
+      file: "next.config.ts",
+    },
+    {
+      name: "next.headers",
+      version: "1.0.0",
+      target: "web",
+      kind: "array",
+      anchor: "headers",
+      file: "next.config.ts",
+    },
+    {
+      name: "next.transpile-packages",
+      version: "1.0.0",
+      target: "web",
+      kind: "array",
+      anchor: "transpilePackages",
+      file: "next.config.ts",
+    },
+    {
+      name: "next.request-error-handlers",
+      version: "1.0.0",
+      target: "web",
+      kind: "array",
+      anchor: "requestErrorHandlers",
+      file: "src/instrumentation.ts",
+    },
+    {
+      name: "next.startup-checks",
+      version: "1.0.0",
+      target: "web",
+      kind: "array",
+      anchor: "startupChecks",
+      file: "src/instrumentation.ts",
     },
   ],
 });

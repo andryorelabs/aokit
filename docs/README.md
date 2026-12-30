@@ -91,6 +91,7 @@ Every Markdown file under `docs/` has a row here; a test fails when one is missi
 | [adr/0030-develop-is-the-trunk.md](adr/0030-develop-is-the-trunk.md)                                                                     | 0030. develop is the trunk                                                                            |
 | [adr/0031-capability-guards-and-answers-in-op-values.md](adr/0031-capability-guards-and-answers-in-op-values.md)                         | 0031. Capability guards and Answers in Op values                                                      |
 | [adr/0032-trunk-is-a-shared-module-answer.md](adr/0032-trunk-is-a-shared-module-answer.md)                                               | 0032. Trunk is a shared Module Answer                                                                 |
+| [adr/0033-next-request-pipeline-extension-points.md](adr/0033-next-request-pipeline-extension-points.md)                                 | 0033. Next request pipeline Extension points                                                          |
 
 ## Brand
 

@@ -151,7 +151,7 @@ describe.each(layouts)("t3-env variants ($layout)", ({ layout, envPath }) => {
     if (!built.ok) throw new Error(built.error.message);
     assertVariant(built.plan.vfs, envPath, variant);
     expect(String(built.plan.vfs.read(envPath))).toContain(
-      `const runtimeEnv = { RESEND_API_KEY: ${variant.accessor}.RESEND_API_KEY };`,
+      `RESEND_API_KEY: ${variant.accessor}.RESEND_API_KEY`,
     );
   });
 
@@ -257,17 +257,18 @@ test("the import.meta.env variant typechecks with and without bundler or Bun typ
   expect(await typecheck(directory, ".", ["bun"])).toEqual({ exitCode: 0, output: "" });
 }, 120_000);
 
-test("SKIP_ENV_VALIDATION skips the validation of a missing variable", async () => {
+test("the generated .env validates and SKIP_ENV_VALIDATION skips an invalid variable", async () => {
   const directory = await renderInstalled(["t3-env", "resend", "bun-test"]);
   const script = "packages/config/src/env.ts";
   expect(await typecheck(directory, "packages/config", ["bun"])).toEqual({
     exitCode: 0,
     output: "",
   });
-  expect((await run(directory, [script])).exitCode).not.toBe(0);
-  expect(await run(directory, [script], { SKIP_ENV_VALIDATION: "1" })).toEqual({
+  expect(await run(directory, ["--env-file=.env", script])).toEqual({ exitCode: 0, output: "" });
+  const invalid = { EMAIL_TRANSPORT: "smtp" };
+  expect((await run(directory, [script], invalid)).exitCode).not.toBe(0);
+  expect(await run(directory, [script], { ...invalid, SKIP_ENV_VALIDATION: "1" })).toEqual({
     exitCode: 0,
     output: "",
   });
-  expect((await run(directory, [script], { RESEND_API_KEY: "re_key" })).exitCode).toBe(0);
 }, 120_000);

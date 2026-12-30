@@ -1,5 +1,6 @@
 import type { ModuleManifest } from "@aokit/module";
 
+import { isActive, selectedCapabilities } from "../engine/guards.ts";
 import { compareCodepoints, orderTopologically } from "./order.ts";
 import { suggestModuleName } from "./suggest.ts";
 import type {
@@ -554,9 +555,10 @@ class Resolution {
 
   order(): readonly ResolvedModule[] {
     const pool = this.selectedManifests();
+    const capabilities = selectedCapabilities(pool.map((manifest) => ({ manifest })));
     const dependencies = new Map<string, Set<string>>();
     for (const module of pool) {
-      const after = new Set<string>();
+      const after = new Set(addressedDeclarers(module, pool, capabilities));
       for (const raw of module.requires) {
         const requirement = parseRequirement(raw);
         for (const other of pool) {
@@ -574,8 +576,8 @@ class Resolution {
     if (outcome.kind === "cycle") {
       throw new ResolveAbort({
         code: "dependency_cycle",
-        message: `modules form a dependency cycle: ${outcome.cycle.join(" requires ")}.`,
-        fix: `remove one of the requires between ${quotedList([...new Set(outcome.cycle)])}.`,
+        message: `modules form a dependency cycle: ${outcome.cycle.join(" comes after ")}.`,
+        fix: `remove one of the requires or Ops linking ${quotedList([...new Set(outcome.cycle)])}.`,
         providers: [...new Set(outcome.cycle)],
       });
     }
@@ -584,6 +586,26 @@ class Resolution {
       return entry === undefined ? [] : [entry];
     });
   }
+}
+
+/** The names of the Modules declaring an Extension point that an active Op of `module` addresses. */
+function addressedDeclarers(
+  module: ModuleManifest,
+  pool: readonly ModuleManifest[],
+  capabilities: ReadonlySet<string>,
+): readonly string[] {
+  const addressed = new Set(
+    module.ops
+      .filter((op) => isActive(op, capabilities))
+      .flatMap((op) => ("extensionPoint" in op ? [op.extensionPoint] : [])),
+  );
+  return pool
+    .filter(
+      (other) =>
+        other.name !== module.name &&
+        other.extensionPoints.some((point) => addressed.has(point.name)),
+    )
+    .map((other) => other.name);
 }
 
 function producedItems(manifest: ModuleManifest): ReadonlySet<string> {

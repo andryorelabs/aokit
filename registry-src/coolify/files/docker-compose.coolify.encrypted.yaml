@@ -1,0 +1,17 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      secrets:
+        - DOTENV_PRIVATE_KEY_PRODUCTION
+    environment:
+      - PORT=3000
+      - DOTENV_PRIVATE_KEY_PRODUCTION=${DOTENV_PRIVATE_KEY_PRODUCTION:-}
+    expose:
+      - "3000"
+    restart: unless-stopped
+
+secrets:
+  DOTENV_PRIVATE_KEY_PRODUCTION:
+    environment: DOTENV_PRIVATE_KEY_PRODUCTION

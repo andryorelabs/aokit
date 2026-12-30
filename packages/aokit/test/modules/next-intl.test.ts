@@ -1,17 +1,11 @@
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
-import { defineModule, parseManifest } from "@aokit/module";
 import { z } from "zod";
 
-import type { EngineModule } from "../../src/engine/index.ts";
-import { buildProject } from "../../src/pipeline/index.ts";
-import { buildSelection, draftCatalog } from "./support/index.ts";
-
-const sourceRoot = join(import.meta.dir, "..", "..", "..", "..", "registry-src");
+import { buildSelection } from "./support/index.ts";
 
 const packageSchema = z.object({
   dependencies: z.record(z.string(), z.string()).optional(),
@@ -29,6 +23,60 @@ async function build(layout: "single" | "monorepo", names: readonly string[] = b
   const built = await buildSelection(names, layout);
   if (!built.ok) throw new Error(`${built.error.code}: ${built.error.message}`);
   return built.plan.vfs;
+}
+
+const proxySchema = z.object({
+  proxy: z.custom<(request: Request) => Promise<Response>>((value) => typeof value === "function"),
+});
+
+const nextServerStub = `export const NextResponse = {
+  next: (init) => new Response("page", {
+    headers: { "x-forwarded-cookie": init.request.headers.get("cookie") ?? "" },
+  }),
+};`;
+
+/**
+ * Sends one request through the rendered proxy, with `next/server` stubbed.
+ */
+async function runProxy(
+  layout: "single" | "monorepo",
+  headers: Record<string, string>,
+  locales: readonly string[] = ["en"],
+) {
+  const vfs = await build(layout);
+  const root = await mkdtemp(join(tmpdir(), "aokit-proxy-"));
+  const files: (readonly [string, string])[] = [
+    ...vfs.paths().map((path) => {
+      const content = String(vfs.read(path));
+      return [
+        path,
+        path.endsWith("src/i18n/routing.ts")
+          ? content.replace('["en"]', JSON.stringify(locales))
+          : content,
+      ] as const;
+    }),
+    ["node_modules/next/package.json", '{ "exports": { "./server": "./server.js" } }'],
+    ["node_modules/next/server.js", nextServerStub],
+  ];
+  try {
+    await Promise.all(
+      files.map(async ([path, content]) => {
+        await mkdir(dirname(join(root, path)), { recursive: true });
+        await writeFile(join(root, path), content);
+      }),
+    );
+    const directory = layout === "single" ? "" : "apps/web";
+    const loaded: unknown = await import(join(root, directory, "src/proxy.ts"));
+    const response = await proxySchema
+      .parse(loaded)
+      .proxy(new Request("http://app.test/", { headers }));
+    return {
+      setCookies: response.headers.getSetCookie(),
+      forwardedCookie: response.headers.get("x-forwarded-cookie"),
+    };
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 }
 
 const jsxRuntime = `export const jsx = (type, props) => ({ type, props });
@@ -68,48 +116,6 @@ export const getMessages = async () => request.messages;`,
   } finally {
     await rm(root, { recursive: true, force: true });
   }
-}
-
-async function loadModule(name: string): Promise<EngineModule> {
-  const loaded: unknown = await import(join(sourceRoot, name, "module.ts"));
-  if (typeof loaded !== "object" || loaded === null || !("default" in loaded)) {
-    throw new Error(`Module ${name} has no default export`);
-  }
-  return {
-    manifest: parseManifest(loaded.default),
-    readFile: (from) => readFileSync(join(sourceRoot, name, from), "utf8"),
-  };
-}
-
-async function buildWithFixture(proxyContent: string) {
-  const fixture: EngineModule = {
-    manifest: parseManifest(
-      defineModule({
-        name: "proxy-fixture",
-        version: "1.0.0",
-        description: "Proxy fixture.",
-        requires: ["web:app-router"],
-        files: [{ from: "proxy.ts", to: "src/proxy.ts", target: "web", ownership: "managed" }],
-      }),
-    ),
-    readFile: () => proxyContent,
-  };
-  const real = await Promise.all(["next", "next-intl"].map((name) => loadModule(name)));
-  const available: EngineModule[] = [fixture, ...real];
-  return buildProject({
-    selection: ["next", "next-intl", "proxy-fixture"],
-    available,
-    answers: {},
-    layout: "single",
-    catalog: draftCatalog(),
-    context: { now: new Date(0), random: () => 0.5, env: {} },
-    registry: {
-      name: "official",
-      source: "registry",
-      release: draftCatalog().release ?? "0.0.0",
-      minCliVersion: "0.1.0",
-    },
-  });
 }
 
 describe("next-intl", () => {
@@ -181,22 +187,71 @@ describe("next-intl", () => {
     },
   );
 
+  test.each(["single", "monorepo"] as const)("writes its i18n files (%s)", async (layout) => {
+    const vfs = await build(layout);
+    const directory = layout === "single" ? "" : "apps/web/";
+    for (const path of [
+      "src/i18n/routing.ts",
+      "src/i18n/messages.ts",
+      "src/i18n/request.ts",
+      "src/i18n/locale-step.ts",
+      "src/messages/en.json",
+    ]) {
+      expect(vfs.has(`${directory}${path}`)).toBe(true);
+    }
+  });
+
   test.each(["single", "monorepo"] as const)(
-    "writes its i18n files and replaces the proxy (%s)",
+    "sets the locale cookie on a first visit, on the response and the forwarded request (%s)",
     async (layout) => {
-      const vfs = await build(layout);
-      const directory = layout === "single" ? "" : "apps/web/";
-      for (const path of [
-        "src/i18n/routing.ts",
-        "src/i18n/messages.ts",
-        "src/i18n/request.ts",
-        "src/messages/en.json",
-      ]) {
-        expect(vfs.has(`${directory}${path}`)).toBe(true);
-      }
-      expect(String(vfs.read(`${directory}src/proxy.ts`))).toContain("accept-language");
+      const result = await runProxy(layout, { "accept-language": "en-US,en;q=0.9" });
+      expect(result).toEqual({
+        setCookies: ["NEXT_LOCALE=en; Path=/; SameSite=Lax"],
+        forwardedCookie: "NEXT_LOCALE=en",
+      });
     },
   );
+
+  test("negotiates a supported locale other than the default", async () => {
+    const result = await runProxy("single", { "accept-language": "es-MX,es;q=0.9" }, ["en", "es"]);
+    expect(result).toEqual({
+      setCookies: ["NEXT_LOCALE=es; Path=/; SameSite=Lax"],
+      forwardedCookie: "NEXT_LOCALE=es",
+    });
+  });
+
+  test("keeps unrelated cookies in the forwarded request", async () => {
+    const result = await runProxy("single", { cookie: "theme=dark", "accept-language": "en" });
+    expect(result).toEqual({
+      setCookies: ["NEXT_LOCALE=en; Path=/; SameSite=Lax"],
+      forwardedCookie: "theme=dark; NEXT_LOCALE=en",
+    });
+  });
+
+  test.each([
+    ["an unsupported language", { "accept-language": "fr-FR,fr;q=0.9" }],
+    ["no Accept-Language", {}],
+  ] as const)("falls back to the default locale for %s", async (_name, headers) => {
+    const result = await runProxy("single", headers);
+    expect(result.forwardedCookie).toBe("NEXT_LOCALE=en");
+    expect(result.setCookies).toEqual(["NEXT_LOCALE=en; Path=/; SameSite=Lax"]);
+  });
+
+  test("changes nothing when the locale cookie exists", async () => {
+    const result = await runProxy("single", {
+      cookie: "theme=dark; NEXT_LOCALE=en",
+      "accept-language": "en",
+    });
+    expect(result).toEqual({
+      setCookies: [],
+      forwardedCookie: "theme=dark; NEXT_LOCALE=en",
+    });
+  });
+
+  test("does not mistake a similarly named cookie for the locale cookie", async () => {
+    const result = await runProxy("single", { cookie: "OLD_NEXT_LOCALE=en" });
+    expect(result.forwardedCookie).toBe("OLD_NEXT_LOCALE=en; NEXT_LOCALE=en");
+  });
 
   test.each(["single", "monorepo"] as const)(
     "contributes the plugin and no provider (%s)",
@@ -230,13 +285,15 @@ describe("next-intl", () => {
     );
   });
 
-  test("only next-intl writes src/proxy.ts when another Module also writes it", async () => {
-    const built = await buildWithFixture("export const fixtureProxy = true;\n");
-    if (!built.ok) throw new Error(`${built.error.code}: ${built.error.message}`);
-    const proxy = String(built.plan.vfs.read("src/proxy.ts"));
-    expect(proxy).toContain("accept-language");
-    expect(proxy).not.toContain("fixtureProxy");
-  });
+  test.each(["single", "monorepo"] as const)(
+    "registers its step in next's proxy chain instead of owning the proxy (%s)",
+    async (layout) => {
+      const directory = layout === "single" ? "" : "apps/web/";
+      const proxy = String((await build(layout)).read(`${directory}src/proxy.ts`));
+      expect(proxy).toContain('import { localeStep } from "./i18n/locale-step"');
+      expect(proxy).toMatch(/proxySteps: ProxyStep\[\] = \[\s*localeStep,?\s*\]/);
+    },
+  );
 
   test("fails without a Next base, naming the missing requirement", async () => {
     const built = await buildSelection(["next-intl"], "single");

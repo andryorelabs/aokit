@@ -1,12 +1,19 @@
-import { expect, test } from "bun:test";
+import { afterEach, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
 
 import { parseManifest } from "@aokit/module";
 import { z } from "zod";
 
 import prisma from "../../../../registry-src/prisma/module.ts";
 import t3Env from "../../../../registry-src/t3-env/module.ts";
+import { buildRegistry } from "../../../../tools/registry-build/build.ts";
+import { type CommandContext, runCommand } from "../../src/cli/command.ts";
+import { createCommand } from "../../src/cli/commands/create.ts";
+import { updateCommand } from "../../src/cli/commands/update.ts";
+import { cliVersion } from "../../src/cli/version.ts";
 import { type EngineContext, type EngineModule, buildPlan } from "../../src/engine/index.ts";
 import { buildSelection, draftCatalog } from "./support/index.ts";
 
@@ -23,6 +30,57 @@ function sourceModule(name: string, module: unknown): EngineModule {
   };
 }
 
+const repoRoot = join(import.meta.dir, "..", "..", "..", "..");
+
+const temporaryDirectories: string[] = [];
+
+afterEach(async () => {
+  await Promise.all(
+    temporaryDirectories
+      .splice(0)
+      .map((directory) => rm(directory, { recursive: true, force: true })),
+  );
+});
+
+async function temporaryDirectory(): Promise<string> {
+  const directory = await mkdtemp(join(tmpdir(), "aokit-prisma-"));
+  temporaryDirectories.push(directory);
+  return directory;
+}
+
+async function writeFiles(directory: string, files: Record<string, string>): Promise<void> {
+  await Promise.all(
+    Object.entries(files).map(async ([path, content]) => {
+      const destination = join(directory, path);
+      await mkdir(dirname(destination), { recursive: true });
+      await writeFile(destination, content);
+    }),
+  );
+}
+
+/** Runs a command without the database variables of the calling shell. */
+async function run(
+  directory: string,
+  command: readonly string[],
+  env: Record<string, string> = {},
+) {
+  const inherited = Object.fromEntries(
+    Object.entries(process.env).filter(([key]) => !key.startsWith("DATABASE_")),
+  );
+  const child = Bun.spawn([...command], {
+    cwd: directory,
+    env: { ...inherited, ...env },
+    stdout: "pipe",
+    stderr: "pipe",
+  });
+  const [stdout, stderr, exitCode] = await Promise.all([
+    new Response(child.stdout).text(),
+    new Response(child.stderr).text(),
+    child.exited,
+  ]);
+  return { stdout, stderr, exitCode };
+}
+
 const packageSchema = z.object({
   dependencies: z.record(z.string(), z.string()),
   devDependencies: z.record(z.string(), z.string()),
@@ -32,7 +90,7 @@ test.each([
   ["single", "src/db"],
   ["monorepo", "packages/db"],
 ] as const)(
-  "prisma writes the schema, config and client in the db Target (%s)",
+  "prisma writes the schema, config and database files in the db Target (%s)",
   async (layout, dbPath) => {
     const built = await buildSelection(["prisma"], layout);
     if (!built.ok) throw new Error(built.error.message);
@@ -40,10 +98,17 @@ test.each([
     const schema = String(vfs.read(`${dbPath}/prisma/schema.prisma`));
     expect(schema).toContain('provider = "prisma-client"');
     expect(schema).toContain('provider = "postgresql"');
-    expect(String(vfs.read(`${dbPath}/prisma.config.ts`))).toContain('env("DATABASE_URL")');
-    expect(String(vfs.read(`${dbPath}/client.ts`))).toContain("PrismaPg");
-    expect(String(vfs.read(`${dbPath}/client.ts`))).not.toContain("process");
+    const config = String(vfs.read(`${dbPath}/prisma.config.ts`));
+    expect(config).toContain("url: process.env.DATABASE_URL");
+    expect(config).toContain('path: "prisma/migrations"');
+    expect(String(vfs.read(`${dbPath}/database-core.ts`))).not.toContain("server-only");
+    expect(String(vfs.read(`${dbPath}/database.ts`))).toContain('import "server-only";');
+    expect(String(vfs.read(`${dbPath}/database-types.ts`))).toBe(
+      'export * from "./generated/browser";\n',
+    );
+    expect(String(vfs.read(".gitignore"))).toContain(`\n${dbPath}/generated/\n`);
     expect(String(vfs.read(".env"))).toContain("DATABASE_URL=");
+    expect(String(vfs.read(".env"))).toContain("DATABASE_POOL_MAX=10");
     expect(String(vfs.read(".claude/skills/prisma/SKILL.md"))).toContain("name: prisma");
   },
 );
@@ -61,7 +126,9 @@ test.each([
     expect(manifest.dependencies["@prisma/client"]).toBe(exact ? "7.10.1" : "catalog:");
     expect(manifest.dependencies["@prisma/adapter-pg"]).toBe(exact ? "7.10.1" : "catalog:");
     expect(manifest.dependencies.pg).toBe(exact ? "^8.23.1" : "catalog:");
-    expect(manifest.devDependencies.prisma).toBe(exact ? "7.10.1" : "catalog:");
+    expect(manifest.dependencies.prisma).toBe(exact ? "7.10.1" : "catalog:");
+    expect(manifest.dependencies["server-only"]).toBe(exact ? "^0.0.1" : "catalog:");
+    expect(manifest.devDependencies.prisma).toBeUndefined();
   },
 );
 
@@ -95,7 +162,7 @@ test("prisma works without postgres-compose", async () => {
 test.each([
   ["single", "src/env.ts"],
   ["monorepo", "packages/config/src/env.ts"],
-] as const)("prisma routes DATABASE_URL to t3-env when selected (%s)", async (layout, envPath) => {
+] as const)("prisma routes its variables to t3-env when selected (%s)", async (layout, envPath) => {
   const plan = await buildPlan({
     modules: [sourceModule("prisma", prisma), sourceModule("t3-env", t3Env)],
     layout,
@@ -103,25 +170,192 @@ test.each([
     catalog: draftCatalog(),
     context,
   });
-  expect(String(plan.vfs.read(envPath))).toContain("DATABASE_URL: z.url()");
+  const env = String(plan.vfs.read(envPath));
+  expect(env).toContain("DATABASE_URL: z.url()");
+  expect(env).toContain("DATABASE_POOL_MAX: z.coerce.number().int().positive().default(10)");
 });
 
 test.each([
-  ["single", "src/db"],
-  ["monorepo", "packages/db"],
+  ["single", "src/db", []],
+  ["monorepo", "packages/db", []],
+  ["single", "src/db", ["dotenvx"]],
+  ["monorepo", "packages/db", ["dotenvx"]],
 ] as const)(
-  "prisma scripts point the Prisma CLI at the db Target config (%s)",
-  async (layout, dbPath) => {
-    const built = await buildSelection(["prisma"], layout);
+  "prisma scripts run in the db Target, through env:run when env is encrypted (%s, %s, %j)",
+  async (layout, dbPath, extra) => {
+    const built = await buildSelection(["prisma", ...extra], layout);
     if (!built.ok) throw new Error(built.error.message);
-    const manifest = z
+    const { scripts } = z
       .object({ scripts: z.record(z.string(), z.string()) })
       .parse(JSON.parse(String(built.plan.vfs.read("package.json"))));
     const prefix = `bun run --cwd ${dbPath} prisma`;
-    expect(manifest.scripts["db:generate"]).toBe(`${prefix} generate --config prisma.config.ts`);
-    expect(manifest.scripts["db:migrate"]).toBe(`${prefix} migrate dev --config prisma.config.ts`);
-    expect(manifest.scripts["db:deploy"]).toBe(
-      `${prefix} migrate deploy --config prisma.config.ts`,
-    );
+    const envRun = extra.length === 0 ? "" : "bun run env:run ";
+    expect(scripts).toMatchObject({
+      postinstall: "bun run db:generate",
+      "db:generate": `${prefix} generate --config prisma.config.ts`,
+      "db:migrate": `${envRun}${prefix} migrate dev --config prisma.config.ts`,
+      "db:deploy": `${envRun}${prefix} migrate deploy --config prisma.config.ts`,
+    });
   },
 );
+
+test.each([
+  ["single", "next.config.ts"],
+  ["monorepo", "apps/web/next.config.ts"],
+] as const)("prisma is transpiled only by Next (%s)", async (layout, configPath) => {
+  const withNext = await buildSelection(["next", "prisma"], layout);
+  if (!withNext.ok) throw new Error(withNext.error.message);
+  expect(String(withNext.plan.vfs.read(configPath))).toContain(
+    'transpilePackages: string[] = ["@prisma/client", "@prisma/adapter-pg", "pg"];',
+  );
+
+  const withVite = await buildSelection(["vite-react", "prisma"], layout);
+  if (!withVite.ok) throw new Error(withVite.error.message);
+  const { vfs } = withVite.plan;
+  expect(vfs.paths().filter((path) => String(vfs.read(path)).includes("transpile"))).toEqual([]);
+});
+
+/** Writes the rendered database files next to stand-ins for the driver adapter and the client. */
+async function databaseWithStubs(): Promise<string> {
+  const built = await buildSelection(["prisma"], "single");
+  if (!built.ok) throw new Error(built.error.message);
+  const { vfs } = built.plan;
+  const directory = await temporaryDirectory();
+  await writeFiles(directory, {
+    "client.ts": String(vfs.read("src/db/client.ts")),
+    "database-core.ts": String(vfs.read("src/db/database-core.ts")),
+    "generated/client.ts":
+      "export class PrismaClient { constructor(readonly options: { adapter: { config: object } }) {} }\n",
+    "node_modules/@prisma/adapter-pg/index.ts":
+      "export class PrismaPg { constructor(readonly config: object) {} }\n",
+    "print.ts": `import { createPrismaClient } from "./client";
+import * as core from "./database-core";
+
+const configs = [core.prisma, createPrismaClient("one"), core.createPrismaClient("two", { max: 3 })];
+console.log(JSON.stringify(configs.map((client) => client.options.adapter.config)));
+`,
+  });
+  return directory;
+}
+
+test.each([
+  [{}, 10],
+  [{ DATABASE_POOL_MAX: "" }, 10],
+  [{ DATABASE_POOL_MAX: "4" }, 4],
+] as const)("the pool cap comes from DATABASE_POOL_MAX (%j)", async (env, max) => {
+  const directory = await databaseWithStubs();
+  const printed = await run(directory, [process.execPath, "print.ts"], {
+    DATABASE_URL: "shared",
+    ...env,
+  });
+  expect(printed.stderr).toBe("");
+  expect(JSON.parse(printed.stdout)).toEqual([
+    { connectionString: "shared", max },
+    { connectionString: "one", max },
+    { connectionString: "two", max: 3 },
+  ]);
+});
+
+test.each(["0", "-1", "2.5", "many"])("DATABASE_POOL_MAX=%s is rejected", async (value) => {
+  const directory = await databaseWithStubs();
+  const printed = await run(directory, [process.execPath, "print.ts"], {
+    DATABASE_POOL_MAX: value,
+  });
+  expect(printed.exitCode).not.toBe(0);
+  expect(printed.stderr).toContain("DATABASE_POOL_MAX must be a positive integer.");
+});
+
+const seedRelease = "2026.12.3";
+
+const indexSchema = z.looseObject({
+  release: z.string(),
+  releases: z.record(z.string(), z.unknown()),
+  modules: z.record(
+    z.string(),
+    z.looseObject({ latest: z.string(), versions: z.record(z.string(), z.unknown()) }),
+  ),
+});
+
+/** The Registry index as it was at `seedRelease`, the last Release whose `client.ts` is a seed. */
+async function indexAtSeedRelease(registry: string, text: string): Promise<string> {
+  const index = indexSchema.parse(JSON.parse(text));
+  const { modules } = z
+    .object({ modules: z.record(z.string(), z.string()) })
+    .parse(JSON.parse(await readFile(join(registry, "catalog", `${seedRelease}.json`), "utf8")));
+  return JSON.stringify({
+    ...index,
+    release: seedRelease,
+    releases: { [seedRelease]: index.releases[seedRelease] },
+    modules: Object.fromEntries(
+      Object.entries(modules).map(([name, latest]) => [
+        name,
+        {
+          ...index.modules[name],
+          latest,
+          versions: { [latest]: index.modules[name]?.versions[latest] },
+        },
+      ]),
+    ),
+  });
+}
+
+test("update keeps a seed client.ts, and an install without DATABASE_URL generates a client better-auth typechecks with", async () => {
+  const registry = join(await temporaryDirectory(), "registry");
+  await cp(join(repoRoot, "registry"), registry, { recursive: true });
+  await buildRegistry(join(repoRoot, "registry-src"), registry, { includePending: true });
+  const indexPath = join(registry, "index.json");
+  const currentIndex = await readFile(indexPath, "utf8");
+  await writeFile(indexPath, await indexAtSeedRelease(registry, currentIndex));
+
+  const commandContext: CommandContext = { version: cliVersion, env: {}, commands: [] };
+  const directory = join(await temporaryDirectory(), "app");
+  const created = await runCommand(createCommand, commandContext, {
+    directory,
+    modules: "next,prisma,better-auth",
+    registry,
+    yes: true,
+    install: false,
+    git: false,
+  });
+  if (!created.ok) throw new Error(created.error.message);
+  const seedClient = await readFile(join(directory, "src/db/client.ts"), "utf8");
+  expect(seedClient).toContain("new PrismaPg({ connectionString })");
+  await run(directory, ["git", "init", "-q"]);
+  await run(directory, ["git", "add", "-A"]);
+  const identity = ["-c", "user.name=t", "-c", "user.email=t@example.com"];
+  const committed = await run(directory, [
+    "git",
+    ...identity,
+    "-c",
+    "commit.gpgsign=false",
+    "commit",
+    "-q",
+    "-m",
+    "init",
+  ]);
+  expect(committed.exitCode).toBe(0);
+
+  await writeFile(indexPath, currentIndex);
+  const updated = await runCommand(updateCommand, commandContext, {
+    directory,
+    registry,
+    yes: true,
+    install: false,
+  });
+  if (!updated.ok) throw new Error(updated.error.message);
+  expect(await readFile(join(directory, "src/db/client.ts"), "utf8")).toBe(seedClient);
+  const lockfile = z
+    .looseObject({ files: z.record(z.string(), z.looseObject({ mode: z.string() })) })
+    .parse(JSON.parse(await readFile(join(directory, "aokit.lock.json"), "utf8")));
+  expect(lockfile.files["src/db/client.ts"]?.mode).toBe("seed");
+  expect(lockfile.files["src/db/database-core.ts"]?.mode).toBe("managed");
+
+  await rm(join(directory, ".env"));
+  const installed = await run(directory, [process.execPath, "install"]);
+  if (installed.exitCode !== 0) throw new Error(installed.stderr);
+  expect(await Bun.file(join(directory, "src/db/generated/client.ts")).exists()).toBe(true);
+  expect(await Bun.file(join(directory, "src/db/generated/browser.ts")).exists()).toBe(true);
+  const typecheck = await run(directory, [process.execPath, "run", "typecheck"]);
+  expect(typecheck.stdout).toBe("");
+  expect(typecheck.exitCode).toBe(0);
+}, 180_000);

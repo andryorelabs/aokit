@@ -1,16 +1,21 @@
-import { betterAuth } from "better-auth";
-import { prismaAdapter } from "better-auth/adapters/prisma";
-import { createPrismaClient } from "{{import:db:client}}";
+// oxlint-disable-next-line import/no-unassigned-import -- the marker package fails a build that sends this file to the browser
+import "server-only";
+import { headers } from "next/headers";
+import { cache } from "react";
 
-const prisma = createPrismaClient(process.env.DATABASE_URL ?? "");
+import { auth } from "./auth-core";
+
+export { auth };
 
 /**
- * The server-side Better Auth instance, backed by the Prisma client and Postgres.
- * `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL` come from the environment.
+ * A signed-in session with its user, including the fields that plugins add.
  */
-export const auth = betterAuth({
-  database: prismaAdapter(prisma, { provider: "postgresql" }),
-  secret: process.env.BETTER_AUTH_SECRET,
-  baseURL: process.env.BETTER_AUTH_URL,
-  emailAndPassword: { enabled: true },
-});
+export type Session = typeof auth.$Infer.Session;
+
+/**
+ * Reads the session of the current request, or null when nobody is signed in. Components that
+ * call it during the same render share one lookup.
+ */
+export const getSession = cache(
+  async (): Promise<Session | null> => auth.api.getSession({ headers: await headers() }),
+);

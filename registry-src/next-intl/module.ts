@@ -2,12 +2,17 @@ import { defineModule } from "@aokit/module";
 
 export default defineModule({
   name: "next-intl",
-  version: "1.1.0",
+  version: "1.2.0",
   description: "Internationalization for Next.js with next-intl.",
   provides: [{ capability: "i18n", cardinality: { max: 1 } }],
-  requires: ["web:app-router", "ext:next.plugins@^1"],
+  requires: ["web:app-router", "ext:next.plugins@^1", "ext:next.proxy@^1"],
   files: [
-    { from: "files/src/proxy.ts", to: "src/proxy.ts", target: "web", ownership: "managed" },
+    {
+      from: "files/src/i18n/locale-step.ts.txt",
+      to: "src/i18n/locale-step.ts",
+      target: "web",
+      ownership: "managed",
+    },
     {
       from: "files/src/i18n/routing.ts",
       to: "src/i18n/routing.ts",
@@ -45,7 +50,6 @@ export default defineModule({
     },
   },
   override: [
-    { file: "web:src/proxy.ts", reason: "replaces the pass-through proxy with locale detection" },
     {
       file: "web:src/app/layout.tsx",
       reason: "renders the request locale and provides its messages to client components",
@@ -58,7 +62,7 @@ export default defineModule({
       file: "AGENTS.md",
       region: "agents",
       content:
-        "\n## next-intl\n\nnext-intl translates the web Target without locale-prefixed routes; the locale comes from the `NEXT_LOCALE` cookie.\n\nKey files:\n\n- `src/i18n/routing.ts`: the supported locales and the default; add a locale here and a matching file in `src/messages/`.\n- `src/i18n/messages.ts`: the message catalogs; register each new catalog in `catalogs`.\n- `src/i18n/request.ts`: the server request config that loads the messages.\n- `src/app/layout.tsx`: replaces the Next layout; it sets `<html lang>` to the request locale and passes its messages to client components.\n- `src/messages/en.json`: the English messages, yours to edit.\n- `src/proxy.ts`: sets the locale cookie from `Accept-Language`; next-intl owns this file, so another Module that needs the proxy must compose with it.\n",
+        "\n## next-intl\n\nnext-intl translates the web Target without locale-prefixed routes; the locale comes from the `NEXT_LOCALE` cookie.\n\nKey files:\n\n- `src/i18n/routing.ts`: the supported locales and the default; add a locale here and a matching file in `src/messages/`.\n- `src/i18n/messages.ts`: the message catalogs; register each new catalog in `catalogs`.\n- `src/i18n/request.ts`: the server request config that loads the messages.\n- `src/app/layout.tsx`: replaces the Next layout; it sets `<html lang>` to the request locale and passes its messages to client components.\n- `src/messages/en.json`: the English messages, yours to edit.\n- `src/i18n/locale-step.ts`: the proxy step that sets the locale cookie from `Accept-Language` on a first visit; it runs in the chain of `src/proxy.ts`.\n",
     },
     {
       op: "addImport",
@@ -74,6 +78,21 @@ export default defineModule({
       extensionPoint: "next.plugins",
       range: "^1",
       element: 'createNextIntlPlugin("./src/i18n/request.ts")',
+    },
+    {
+      op: "addImport",
+      target: "web",
+      extensionPoint: "next.proxy",
+      range: "^1",
+      from: "./i18n/locale-step",
+      named: ["localeStep"],
+    },
+    {
+      op: "addToArray",
+      target: "web",
+      extensionPoint: "next.proxy",
+      range: "^1",
+      element: "localeStep",
     },
   ],
 });

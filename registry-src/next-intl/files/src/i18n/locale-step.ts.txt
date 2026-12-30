@@ -1,0 +1,25 @@
+import type { ProxyStep } from "../proxy-chain";
+import { defaultLocale, localeCookie, toLocale } from "./routing";
+
+/**
+ * Picks the first supported language of an `Accept-Language` header.
+ */
+function negotiateLocale(header: string | null) {
+  const tags = (header ?? "").split(",").map((part) => part.split(";")[0]?.trim().slice(0, 2));
+  return tags.map((tag) => toLocale(tag)).find((locale) => locale !== undefined);
+}
+
+/**
+ * Sets the locale cookie on a first visit, on the response for later requests and on the
+ * forwarded request so the first render already uses it.
+ */
+export const localeStep: ProxyStep = ({ requestHeaders, responseHeaders }) => {
+  const cookies = requestHeaders.get("cookie");
+  const names = (cookies ?? "").split(";").map((pair) => pair.split("=")[0]?.trim());
+  if (names.includes(localeCookie)) return undefined;
+  const locale = negotiateLocale(requestHeaders.get("accept-language")) ?? defaultLocale;
+  const pair = `${localeCookie}=${locale}`;
+  requestHeaders.set("cookie", cookies ? `${cookies}; ${pair}` : pair);
+  responseHeaders.append("set-cookie", `${pair}; Path=/; SameSite=Lax`);
+  return undefined;
+};

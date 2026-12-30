@@ -72,3 +72,49 @@ Source: #AO-4154 S24
 #### Scenario: Release skills work in a fresh Project
 
 - WHEN rendered THEN `CHANGELOG.md` exists with `[Unreleased]` and no step requires a missing script
+
+### Requirement: Env scripts run through env:run
+
+Scripts that need env go through `env:run` when `env:encryption` is selected.
+
+Source: #AO-4168 S5
+
+#### Scenario: Env scripts run through env:run
+
+- WHEN dotenvx, next, prisma and trigger-dev are selected THEN `dev`, `build`, `start`, `db:migrate`, `db:deploy`, `jobs:dev` and `jobs:deploy` call `env:run`
+- WHEN dotenvx and coolify are selected THEN `deploy:coolify` calls `env:run`
+- WHEN dotenvx is absent THEN none does
+- WHEN a value in `.env` is encrypted THEN the wrapped command sees it decrypted
+- WHEN an env file is missing THEN the command still runs.
+
+### Requirement: Local Postgres is pinned and private
+
+Local Postgres is pinned and private.
+
+Source: #AO-4168 S6
+
+#### Scenario: Local Postgres is pinned and private
+
+- WHEN postgres-compose renders THEN the image is `postgres:17-alpine@sha256:<digest>`, the port binds to `127.0.0.1`, and `db:up` (`docker compose up -d --wait postgres`) and `db:down` exist.
+
+### Requirement: Trigger.dev retries and works with Prisma
+
+[Trigger.dev](http://Trigger.dev) has retries and works with Prisma when it is selected.
+
+Source: #AO-4168 S13
+
+#### Scenario: Trigger.dev retries and works with Prisma
+
+- WHEN trigger-dev renders without prisma THEN the config has `runtime`, 3 attempts with backoff and an empty `buildExtensions`
+- WHEN with prisma THEN `prismaExtension({ mode: "modern" })` is registered and `src/trigger/init.ts` disconnects Prisma on wait through a specifier valid on both Layouts
+- WHEN with dotenvx THEN the CLI receives an empty env file.
+
+### Requirement: CI builds the full Next stack
+
+CI builds the full stack.
+
+Source: #AO-4168 S18
+
+#### Scenario: CI builds the full Next stack
+
+- WHEN the real-build workflow runs THEN `next-stack` installs, generates, builds and typechecks on both Layouts, and its digests are in the baseline.
