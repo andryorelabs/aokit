@@ -1,0 +1,65 @@
+{
+  "$schema": "https://aokit.andryore.dev/schema/module/v1.json",
+  "conflicts": [],
+  "description": "Dockerfile and .dockerignore to build and run the app as a container.",
+  "env": [],
+  "extensionPoints": [],
+  "files": [
+    {
+      "from": "files/Dockerfile.ssr",
+      "ownership": "managed",
+      "target": "root",
+      "to": "Dockerfile",
+      "when": ["web:ssr"]
+    },
+    {
+      "from": "files/Dockerfile",
+      "ownership": "managed",
+      "target": "root",
+      "to": "Dockerfile",
+      "unless": ["web:ssr"]
+    },
+    {
+      "from": "files/dockerignore",
+      "ownership": "managed",
+      "target": "root",
+      "to": ".dockerignore"
+    }
+  ],
+  "migrations": [],
+  "name": "docker",
+  "ops": [
+    {
+      "content": "\n## docker\n\nDocker containerizes the Project for deployment.\n\nKey files:\n\n- `Dockerfile`: installs every dependency, builds the app with `SKIP_ENV_VALIDATION=1`, then runs it as the `bun` user.\n- `.dockerignore`: files kept out of the build context, env files included.\n\nPass server environment variables when the container starts; never copy secrets into the image. Public variables (`NEXT_PUBLIC_*`, `PUBLIC_*`) are inlined at build time: declare each one as an `ARG` in the build stage of `Dockerfile` and pass it with `--build-arg`.\n",
+      "file": "AGENTS.md",
+      "op": "appendRegion",
+      "region": "agents",
+      "target": "root",
+      "when": ["web:ssr"]
+    },
+    {
+      "content": "\n## docker\n\nDocker containerizes the Project for deployment.\n\nKey files:\n\n- `Dockerfile`: installs the production dependencies, then runs `bun run start` as the `bun` user.\n- `.dockerignore`: files kept out of the build context, env files included.\n",
+      "file": "AGENTS.md",
+      "op": "appendRegion",
+      "region": "agents",
+      "target": "root",
+      "unless": ["web:ssr"]
+    }
+  ],
+  "override": [],
+  "provides": [
+    {
+      "capability": "deploy",
+      "cardinality": "many"
+    },
+    {
+      "capability": "container",
+      "cardinality": {
+        "max": 1
+      }
+    }
+  ],
+  "requires": [],
+  "schemaVersion": 1,
+  "version": "1.2.0"
+}

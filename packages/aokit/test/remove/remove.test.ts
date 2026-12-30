@@ -171,16 +171,16 @@ test("--dry-run and --diff write nothing", async () => {
 });
 
 test("a user-edited managed file is kept with a warning and leaves the Lockfile owners", async () => {
-  const directory = await create(["oxc", "vite-react", "knip"], "single");
+  const directory = await create(["oxc", "vite-react", "husky", "commitlint"], "single");
   const lock = await lockOf(directory);
   const owned = Object.entries(lock.files).find(
     ([, entry]) =>
-      entry.mode === "managed" && entry.owners.length === 1 && entry.owners[0] === "knip",
+      entry.mode === "managed" && entry.owners.length === 1 && entry.owners[0] === "commitlint",
   );
   expect(owned).toBeDefined();
   const path = owned?.[0] ?? "";
   await writeFile(join(directory, path), "edited by the user\n");
-  const envelope = await remove(directory, "knip");
+  const envelope = await remove(directory, "commitlint");
   expect(envelope.ok).toBe(true);
   expect(await readFile(join(directory, path), "utf8")).toBe("edited by the user\n");
   expect(removeCommand.output.parse(envelope.data).warnings.join("\n")).toContain(path);
