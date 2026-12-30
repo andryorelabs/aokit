@@ -6,6 +6,16 @@ The notes of each [GitHub Release](https://github.com/andryorelabs/aokit/release
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-30
+
+### Added
+
+- A `next-stack` set: the Next Modules work together, with one proxy chain, encrypted env through `env:run`, standalone Docker images and Coolify deploys.
+
+### Changed
+
+- An active Op that addresses an Extension point now runs after the Module that declares it, without a `requires`.
+
 ## [0.3.1] - 2026-12-30
 
 ### Fixed
@@ -71,7 +81,8 @@ The first release of the `aokit` CLI, `create-aokit` and `@aokit/module`.
 - An MCP server (`aokit mcp`, `aokit mcp init`) for Claude, Cursor, VS Code and Codex, and a shadcn Registry adapter.
 - Standalone binaries for Linux, macOS and Windows with checksums and build provenance attestations, and no telemetry.
 
-[Unreleased]: https://github.com/andryorelabs/aokit/compare/v0.3.1...HEAD
+[Unreleased]: https://github.com/andryorelabs/aokit/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/andryorelabs/aokit/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/andryorelabs/aokit/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/andryorelabs/aokit/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/andryorelabs/aokit/compare/v0.1.0...v0.2.0
