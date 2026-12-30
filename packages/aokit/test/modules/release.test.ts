@@ -312,7 +312,7 @@ describe("Release 2026.12.3", () => {
     typescript7: "npm:typescript@7.1.0-beta",
   };
 
-  test("the index keeps every earlier Release, adds 2026.12.3 as latest and requires CLI 0.3.1", async () => {
+  test("the index keeps every earlier Release and adds 2026.12.3", async () => {
     const registry = await openRegistry();
     for (const release of [
       "2026.11.0",
@@ -325,8 +325,6 @@ describe("Release 2026.12.3", () => {
     ]) {
       expect(registry.releases()).toContain(release);
     }
-    expect(registry.release).toBe("2026.12.3");
-    expect(readJson(join(repositoryRoot, "registry", "index.json")).minCliVersion).toBe("0.3.1");
   });
 
   test("the Catalog extends 2026.12.2 with the fragment dependencies and the typescript7 pin group", () => {
@@ -347,14 +345,92 @@ describe("Release 2026.12.3", () => {
     expect(Object.keys(nextDependencies)).toEqual(Object.keys(nextDependencies).toSorted());
   });
 
+  test("every mapped Module version stays published", async () => {
+    const registry = await openRegistry();
+    const catalog = readJson(join(sourceRoot, "catalog", "2026.12.3.json"));
+    for (const [name, version] of Object.entries(
+      z.record(z.string(), z.string()).parse(catalog.modules),
+    )) {
+      expect(registry.version(name, version)).toBeDefined();
+    }
+    expect(registry.version("wxt-web", "1.0.0")).toBeDefined();
+  });
+});
+
+describe("Release 2026.12.4", () => {
+  /**
+   * The dependencies 2026.12.4 adds, all from the Catalog fragments of the Modules it ships.
+   */
+  const addedDependencies = {
+    "@posthog/nextjs-config": "^2.0.1",
+    "@trigger.dev/build": "^4.9.10",
+    auth: "^1.7.32",
+    "posthog-node": "^6.14.1",
+    "server-only": "^0.0.1",
+  };
+
+  /**
+   * The released dependencies 2026.12.4 raises, the exception to the superset check.
+   */
+  const raisedDependencies = {
+    "@trigger.dev/sdk": "^4.9.10",
+    "better-auth": "^1.7.32",
+    next: "^16.5.3",
+    "next-intl": "^4.17.5",
+    "posthog-js": "^1.467.13",
+    resend: "^6.51.2",
+    "trigger.dev": "^4.9.10",
+  };
+
+  test("the index keeps every earlier Release, adds 2026.12.4 as latest and requires CLI 0.4.0", async () => {
+    const registry = await openRegistry();
+    for (const release of [
+      "2026.11.0",
+      "2026.11.1",
+      "2026.11.2",
+      "2026.12.0",
+      "2026.12.1",
+      "2026.12.2",
+      "2026.12.3",
+      "2026.12.4",
+    ]) {
+      expect(registry.releases()).toContain(release);
+    }
+    expect(registry.release).toBe("2026.12.4");
+    expect(readJson(join(repositoryRoot, "registry", "index.json")).minCliVersion).toBe("0.4.0");
+  });
+
+  test("the Catalog extends 2026.12.3 apart from the raised ranges and keeps its pin groups", () => {
+    const previous = readJson(join(sourceRoot, "catalog", "2026.12.3.json"));
+    const next = readJson(join(sourceRoot, "catalog", "2026.12.4.json"));
+    expect(next.release).toBe("2026.12.4");
+    expect(next.pinGroups).toEqual(previous.pinGroups);
+    const dependencies = z.record(z.string(), z.string());
+    const nextDependencies = dependencies.parse(next.dependencies);
+    expect(nextDependencies).toEqual({
+      ...dependencies.parse(previous.dependencies),
+      ...addedDependencies,
+      ...raisedDependencies,
+    });
+    expect(Object.keys(nextDependencies)).toEqual(Object.keys(nextDependencies).toSorted());
+  });
+
+  test("packages released together share one range", () => {
+    const next = readJson(join(sourceRoot, "catalog", "2026.12.4.json"));
+    const dependencies = z.record(z.string(), z.string()).parse(next.dependencies);
+    expect(dependencies.auth).toBe(dependencies["better-auth"]);
+    expect(dependencies["@trigger.dev/build"]).toBe(dependencies["@trigger.dev/sdk"]);
+    expect(dependencies["trigger.dev"]).toBe(dependencies["@trigger.dev/sdk"]);
+  });
+
   test("the Catalog maps every Module to its source version", async () => {
     const registry = await openRegistry();
-    const next = readJson(join(sourceRoot, "catalog", "2026.12.3.json"));
+    const next = readJson(join(sourceRoot, "catalog", "2026.12.4.json"));
     const nextModules = z.record(z.string(), z.string()).parse(next.modules);
     expect(withoutPending(nextModules)).toEqual(withoutPending(moduleSourceVersions()));
     for (const [name, version] of Object.entries(nextModules)) {
       expect(registry.version(name, version)).toBeDefined();
     }
-    expect(registry.version("wxt-web", "1.0.0")).toBeDefined();
+    expect(registry.version("better-auth", "2.0.0")).toBeDefined();
   });
 });

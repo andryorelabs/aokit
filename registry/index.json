@@ -1,6 +1,6 @@
 {
   "$schema": "https://aokit.andryore.dev/schema/registry/v1.json",
-  "minCliVersion": "0.3.1",
+  "minCliVersion": "0.4.0",
   "modules": {
     "adr-docs": {
       "latest": "1.1.0",
@@ -132,7 +132,7 @@
       }
     },
     "better-auth": {
-      "latest": "1.0.1",
+      "latest": "2.0.0",
       "versions": {
         "1.0.0": {
           "files": {
@@ -155,6 +155,21 @@
           },
           "integrity": "sha256-fe3ca43991c14b8786da045fc6b98fcb9229db81e542db69950ee77bf727b69b",
           "manifest": "modules/better-auth/1.0.1/module.json",
+          "provides": ["auth"],
+          "schemaVersion": 1
+        },
+        "2.0.0": {
+          "files": {
+            "files/auth-client.ts.txt": "sha256-49410e6d7125fecc577c14c431a20ecc64c8d4afb62d80ba05d4a27c62d0d71a",
+            "files/auth-core.ts.txt": "sha256-4e50e68a96eb7bfafc161017b0f636091eda7ec706a031b058229275efeccf0b",
+            "files/auth-gate.ts.txt": "sha256-d463988a367834ccdb3a27236218dea66fcf344d7dcf33768b899c8313e56867",
+            "files/auth.ts.txt": "sha256-c885c7660277eea330fab1e3366e03e152902b000b5fb06b6c75a68f1259dcc6",
+            "files/route.ts.txt": "sha256-c82063aec18a62d4b2beb16189d524a3ea1e9d3268cbcecb2e3c33ff383c9ad1",
+            "files/skill/SKILL.md": "sha256-689cc6e2f9089369200f7e596b1b9cd4ef0a43b6285dcd4cb01c0abeb1c0b369",
+            "renames.json": "sha256-26a64520f280dc28b5cceeef7f3acb2d023f410973a83c33b244ba7a602192dc"
+          },
+          "integrity": "sha256-b6a229087cf1e50ba4f0f5becc146de293b709fd059ec766a663c30b2dfc1b4a",
+          "manifest": "modules/better-auth/2.0.0/module.json",
           "provides": ["auth"],
           "schemaVersion": 1
         }
@@ -218,7 +233,7 @@
       }
     },
     "coolify": {
-      "latest": "1.1.1",
+      "latest": "1.2.0",
       "versions": {
         "1.0.0": {
           "files": {
@@ -246,11 +261,22 @@
           "manifest": "modules/coolify/1.1.1/module.json",
           "provides": ["deploy"],
           "schemaVersion": 1
+        },
+        "1.2.0": {
+          "files": {
+            "files/docker-compose.coolify.encrypted.yaml": "sha256-c2c39c4a81188307ecf94668cd1d0142754f908532745f2491f2dcda0aa28488",
+            "files/docker-compose.coolify.yaml": "sha256-caacafc18d5a2e32af00dba1e396efb7894ee95f1822ed038e82a6b78024ef49",
+            "files/scripts/coolify-deploy-and-wait.ts": "sha256-619adff3e4bc443831195915b393f5f420471600e876fea27cd5a4abcebad1ad"
+          },
+          "integrity": "sha256-2fd67a07782366c906e5c8463434ae85a08ebd051faf5238df8f18d23257449c",
+          "manifest": "modules/coolify/1.2.0/module.json",
+          "provides": ["deploy"],
+          "schemaVersion": 1
         }
       }
     },
     "docker": {
-      "latest": "1.2.0",
+      "latest": "2.0.0",
       "versions": {
         "1.0.0": {
           "files": {
@@ -290,6 +316,23 @@
           },
           "integrity": "sha256-298a5a81d55a3f7d7130e05857548aea0dec619c1ab2b5bc6357caa6c80902fa",
           "manifest": "modules/docker/1.2.0/module.json",
+          "provides": ["deploy", "container"],
+          "schemaVersion": 1
+        },
+        "2.0.0": {
+          "files": {
+            "files/Dockerfile": "sha256-3d0459ecae80d1898d662a242e86d2102adcf6cb4f9f8c12ced4a3b7f91e6942",
+            "files/Dockerfile.ssr": "sha256-fb555fd63792f1b5232e9505a0a61fb5a5678296f1c9bc4c3b1a357b7eba4123",
+            "files/docker/check-env.sh": "sha256-d712794ba6b313ea2e1f0f121d86beda18dc54ffa2b6dada8df7a97f8daf1900",
+            "files/docker/entrypoint.d/10-migrate.sh": "sha256-6beaf97712da93090c40b69c0b1442139543e6e0dfce9adffec28fe06c97f2cd",
+            "files/docker/entrypoint.sh": "sha256-96d49abf34d1a5da0e9bb7c7b62e39110d5ac25bba67d82a1dd86a181bb98ea2",
+            "files/docker/with-env.encrypted.sh": "sha256-46b815388d0753572e3396f80e0cd4e91194277c60ffda4ee1ec6d10018c24c0",
+            "files/docker/with-env.plain.sh": "sha256-d097ea4c278c2ccdb921db51a7f6052af8841a00928faa570fcdb0cf9fc897f4",
+            "files/dockerignore": "sha256-254d0c5a139b4a2667fc7f82194528b4c0704ae4ebb91b35bfacbe9c8437eecc",
+            "files/dockerignore.encrypted": "sha256-d4feb1076028069ead9fc35432ebec5c814d793bd51a4038e5532ec5826d928a"
+          },
+          "integrity": "sha256-c0ab25ae3d5422f7634518fabbad2a3664a935708bc60368986aca0d0b9961bf",
+          "manifest": "modules/docker/2.0.0/module.json",
           "provides": ["deploy", "container"],
           "schemaVersion": 1
         }
@@ -338,7 +381,7 @@
       }
     },
     "dotenvx": {
-      "latest": "1.0.1",
+      "latest": "1.1.0",
       "versions": {
         "1.0.0": {
           "files": {
@@ -355,6 +398,16 @@
           },
           "integrity": "sha256-db33d2b36c30532422a668358a6dd2ea0a5b81d251a8cc66d37abf54e28cb539",
           "manifest": "modules/dotenvx/1.0.1/module.json",
+          "provides": ["env:encryption"],
+          "schemaVersion": 1
+        },
+        "1.1.0": {
+          "files": {
+            "files/env.example": "sha256-9212e989fdde1f3abd6940337b9bf594b02e89a2f0bd43e95435b8261467421c",
+            "files/env.production": "sha256-62112445a6fb7a87754c53de8b91d9a4e4b4568e63c5f5a4a6278a5036d05693"
+          },
+          "integrity": "sha256-ca26321e7323b0e0b2641047cf6c29606110659f76eeb3ddcd1d9939c2181a4f",
+          "manifest": "modules/dotenvx/1.1.0/module.json",
           "provides": ["env:encryption"],
           "schemaVersion": 1
         }
@@ -733,7 +786,7 @@
       }
     },
     "next": {
-      "latest": "1.2.0",
+      "latest": "1.3.0",
       "versions": {
         "1.0.0": {
           "files": {
@@ -787,11 +840,32 @@
           "manifest": "modules/next/1.2.0/module.json",
           "provides": ["web", "web:ssr", "web:react", "web:app-router"],
           "schemaVersion": 1
+        },
+        "1.3.0": {
+          "files": {
+            "files/app/layout.tsx": "sha256-7c68b96e7c97e16bd53730dda614a3d91f3c352dc1ea397395cef2b7f66d4064",
+            "files/app/page.tsx": "sha256-16bb0d5ec819ac657aacaff888e2b41ba79ce63b5872d903cb2714cccca3da1f",
+            "files/css.d.ts": "sha256-35d26ea66c86da9701e4f4b467913481ffeae910761cea34c775c5dacb7f8eaa",
+            "files/instrumentation.ts": "sha256-9005d358095c184b2412ad2a5fe20607b062423c490f715f7ff4475a8d74ffb0",
+            "files/next.config.ts": "sha256-962efabf7a7ecfdf81f9ad01374f365aabe3f8f794e2e26e8e7e6b588f179a44",
+            "files/providers.tsx": "sha256-43e5eadb5aa4f4ee42347fc8b6ba0eb8d11d3f562fcfb7db9524811b9ca7e79a",
+            "files/proxy-chain.ts": "sha256-d806c02345f01b8a2732757420b9aa1fd1b6715eb4a3899d0e0e7632247b37d3",
+            "files/proxy.ts": "sha256-9d94a2a66de98e1820a36fb3a07435782561561d3d4ea0794b8cf35b4f7aac53",
+            "files/skill/SKILL.md": "sha256-b06e5d1a0b0b6693bde8a4cfcb18f5cd250c15c20c697f33987649f531ac2001",
+            "files/styles.ts": "sha256-9ba76bbbccdd5fdbe8ea89b35e21a25f071c8b668e82b6c9dbdf412d1b5d64eb",
+            "files/tsconfig.json": "sha256-a9956d1d3fb3ef2b5b3586324ddc598606dc9206a16bc9127a7db202fd1b688b",
+            "files/version-check.bun.ts": "sha256-501af3a4726bfd5656a71a984abf1fe69a3a51a454740adec0132e287b85ca37",
+            "files/version-check.vitest.ts": "sha256-7dcc2791368bf5539d526d0b460f4b0d0faeb97ab3dfabfe4cfbc7230b06eb1e"
+          },
+          "integrity": "sha256-843a4bfb2e7b394c2d3c9b363c6ddc8579443e899c6b847ecb6aa61d347861f8",
+          "manifest": "modules/next/1.3.0/module.json",
+          "provides": ["web", "web:ssr", "web:react", "web:app-router"],
+          "schemaVersion": 1
         }
       }
     },
     "next-intl": {
-      "latest": "1.1.0",
+      "latest": "1.2.0",
       "versions": {
         "1.0.0": {
           "files": {
@@ -832,6 +906,20 @@
           },
           "integrity": "sha256-5ccb8458fce0d46a6114a62fbca5ab562db1495118918ac0ecfe102042227dfa",
           "manifest": "modules/next-intl/1.1.0/module.json",
+          "provides": ["i18n"],
+          "schemaVersion": 1
+        },
+        "1.2.0": {
+          "files": {
+            "files/src/app/layout.tsx.txt": "sha256-14da07858bcde9e948d98b702aad729e94b37b383764d3f3d0d2100774271ce3",
+            "files/src/i18n/locale-step.ts.txt": "sha256-0f92b95fe48588e73c77d626c5cde44f9361433d20c47f9926ba0d84a27e5e77",
+            "files/src/i18n/messages.ts": "sha256-ea57618b6551110b51112a0e8533ce7c2470213f3542513a3cb68fc501f09419",
+            "files/src/i18n/request.ts": "sha256-cb1ab51ec7dfc10eae017cc8d4c5557423eca4356bc926dc16bb6fd97a03dd7d",
+            "files/src/i18n/routing.ts": "sha256-61678f78f208c7f874013d6cab6cf1744a3913dba434ad4ed92148f6095e525d",
+            "files/src/messages/en.json": "sha256-8ec71743382494c6060a8dffc1b9169e85b4a83a37f88cb73335a1fcb6325dc9"
+          },
+          "integrity": "sha256-c2e1cec77b5ca4e19d4cc6383f99565700cd460f619a98a60ae24adcb24ec8d4",
+          "manifest": "modules/next-intl/1.2.0/module.json",
           "provides": ["i18n"],
           "schemaVersion": 1
         }
@@ -1012,7 +1100,7 @@
       }
     },
     "postgres-compose": {
-      "latest": "1.0.1",
+      "latest": "1.1.0",
       "versions": {
         "1.0.0": {
           "files": {
@@ -1031,11 +1119,20 @@
           "manifest": "modules/postgres-compose/1.0.1/module.json",
           "provides": ["db:postgres"],
           "schemaVersion": 1
+        },
+        "1.1.0": {
+          "files": {
+            "files/compose.yml": "sha256-e89cef32f8df172e91fbe4c41657943470f93cbcba0313c4ddb8726c91743cd5"
+          },
+          "integrity": "sha256-8bd05bf7a7524765f0c5de11a8541f43925f567e3ef77ba08c9c27362aebe728",
+          "manifest": "modules/postgres-compose/1.1.0/module.json",
+          "provides": ["db:postgres"],
+          "schemaVersion": 1
         }
       }
     },
     "posthog": {
-      "latest": "1.0.2",
+      "latest": "2.0.0",
       "versions": {
         "1.0.0": {
           "files": {
@@ -1066,11 +1163,25 @@
           "manifest": "modules/posthog/1.0.2/module.json",
           "provides": ["analytics"],
           "schemaVersion": 1
+        },
+        "2.0.0": {
+          "files": {
+            "files/src/analytics/distinct-id.ts": "sha256-919e5c4b100185d0d1228d0478b4734f4bc57787ff4ca07b58984fa74918c681",
+            "files/src/analytics/request-error.ts": "sha256-bfe73ff22f69c55c9de5d5600b4ad14fef28b95cb23ffd443cf064817fd10ebd",
+            "files/src/analytics/rewrites.ts": "sha256-6345fab9750ddc563d39a7f16f03a254ccb259376f283e1ebc06a5081f717095",
+            "files/src/analytics/source-maps.ts": "sha256-d50d6118ba2cc2302eccbcb28a25dc4e29e0612d7ccfcbf30add6916b6bb753e",
+            "files/src/instrumentation-client.ts": "sha256-9d8e9d1b8182f2ddbb2b33eca7b4bcdcb58e80002e0868e0f3425549b5b68300",
+            "files/src/server/posthog.ts": "sha256-fa19fc4c018a20ebd69ac8a34d5fe9ba69c89e6ea613f02b11f519cfd083dd90"
+          },
+          "integrity": "sha256-efd88a759c38e5022b3aa207f0b23f04004c0eacf410ddab92a399e7f49df6d4",
+          "manifest": "modules/posthog/2.0.0/module.json",
+          "provides": ["analytics"],
+          "schemaVersion": 1
         }
       }
     },
     "prisma": {
-      "latest": "1.0.1",
+      "latest": "1.1.0",
       "versions": {
         "1.0.0": {
           "files": {
@@ -1095,11 +1206,26 @@
           "manifest": "modules/prisma/1.0.1/module.json",
           "provides": ["orm", "orm:prisma"],
           "schemaVersion": 1
+        },
+        "1.1.0": {
+          "files": {
+            "files/SKILL.md": "sha256-8c46539d13cd6702a8bdf38e1d571f86a01837970b63b90fabb2135cb88d6d7c",
+            "files/client.ts.txt": "sha256-3a228e4792680749a1b6b7adfffca45b2965d076e9b48af1ca4a83e9b86a3260",
+            "files/database-core.ts.txt": "sha256-358694d820bd8100d6f0fbbf3dbc2049168c2407bbc6832f0814fe05ef973b9b",
+            "files/database-types.ts.txt": "sha256-ca7407520d587cb7b7dfd88af2f971064f78bc7af3d3925225e480716caa4a87",
+            "files/database.ts.txt": "sha256-c15a9e5b5bcbc6326bfe9789b03dd830f90248303a1223e4630ba18c917d238a",
+            "files/prisma.config.ts": "sha256-e21a5afdedad83387186c49cca4520fd527d7a2623afa1247e23701cd7281ba4",
+            "files/schema.prisma": "sha256-edd7b3b023d6b0d21e6aff355582f9fc2e9e66a6d8c7cd5ff977a320cdd5e426"
+          },
+          "integrity": "sha256-8742fa68c7a57b393e84307539bbc52d410d2751225dfb435b44bb315ab22c0e",
+          "manifest": "modules/prisma/1.1.0/module.json",
+          "provides": ["orm", "orm:prisma"],
+          "schemaVersion": 1
         }
       }
     },
     "react-email": {
-      "latest": "1.0.1",
+      "latest": "2.0.0",
       "versions": {
         "1.0.0": {
           "files": {
@@ -1116,6 +1242,18 @@
           },
           "integrity": "sha256-b1cba6a744310dd3aad8da879f554563f1ae4ff2b71945d8d67fcb61280a2b16",
           "manifest": "modules/react-email/1.0.1/module.json",
+          "provides": ["email:templates"],
+          "schemaVersion": 1
+        },
+        "2.0.0": {
+          "files": {
+            "files/_shared/email-tailwind.tsx": "sha256-690945b21756d2a7cb981eee815d85f761ccc335a8a347f58049188bcc41e008",
+            "files/_shared/email-theme.ts": "sha256-72c516fde9142b7ee5e9d882cb241db389c44b614f05a3d7c3fbde1b96231ed7",
+            "files/render-email.ts": "sha256-eb4be1eddf7013db9c432e9cf9e0b9a2ce75c7bb1298b6dd5c9f146770d53524",
+            "files/welcome.tsx": "sha256-4d499aced010196b2c379c765ed46d37b959839b46093e8b520dcbf956da27b3"
+          },
+          "integrity": "sha256-0ed315ffb3be5b5be793b9d0fbdbb5d81dce8beaef7fbbd8bcb6528b532b3cf6",
+          "manifest": "modules/react-email/2.0.0/module.json",
           "provides": ["email:templates"],
           "schemaVersion": 1
         }
@@ -1225,7 +1363,7 @@
       }
     },
     "resend": {
-      "latest": "1.0.1",
+      "latest": "2.0.0",
       "versions": {
         "1.0.0": {
           "files": {
@@ -1242,6 +1380,16 @@
           },
           "integrity": "sha256-75d17cc6976e85b731451e2fac34f5a2ba2eade08305f22f94750924cbdf30ab",
           "manifest": "modules/resend/1.0.1/module.json",
+          "provides": ["email:send"],
+          "schemaVersion": 1
+        },
+        "2.0.0": {
+          "files": {
+            "files/send-email-core.ts": "sha256-d368b5b5a68eeb406d2b17bc9f037f6eff6fd7f0bf313d92073bfc0fb624c734",
+            "files/send-email.ts": "sha256-9c750835c55804ded770f5fc6e83834157f6672400a0d1dfcb5eb64f13193a48"
+          },
+          "integrity": "sha256-87c7a1a94c8613195d64bbcd6665206edeffd2f480b0cb1ea2d3f5b2f0f02fcd",
+          "manifest": "modules/resend/2.0.0/module.json",
           "provides": ["email:send"],
           "schemaVersion": 1
         }
@@ -1525,7 +1673,7 @@
       }
     },
     "trigger-dev": {
-      "latest": "1.0.1",
+      "latest": "1.1.0",
       "versions": {
         "1.0.0": {
           "files": {
@@ -1546,6 +1694,19 @@
           },
           "integrity": "sha256-5f4f86ae41dc1a6868a0b140f28533a604d80fe0a12dc784e6b768cc2667e5d6",
           "manifest": "modules/trigger-dev/1.0.1/module.json",
+          "provides": ["jobs"],
+          "schemaVersion": 1
+        },
+        "1.1.0": {
+          "files": {
+            "files/env.trigger-empty": "sha256-e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "files/skill/SKILL.md": "sha256-054d3b8093167f17e963ef19609341b11ebab09168a0996b47677ae59f58f211",
+            "files/src/trigger/hello-world.ts": "sha256-20dce9fedda8b30b0368572d21dc0388343522ecc1fa6186d3d54ba4aa4029c0",
+            "files/src/trigger/init.ts.txt": "sha256-65eaea0e5e2b5746f170a0545d94738e021992d889314013868fc9d250b51953",
+            "files/trigger.config.ts": "sha256-59a30855ea5d60aaeb389e56659fccc905de11139d75c84a1d231f0afb4ec97e"
+          },
+          "integrity": "sha256-725513effa5af86455a04b42072fe118a4ba9bcb5dc29a091cfd9b15f7c43eea",
+          "manifest": "modules/trigger-dev/1.1.0/module.json",
           "provides": ["jobs"],
           "schemaVersion": 1
         }
@@ -1851,7 +2012,7 @@
     }
   },
   "name": "official",
-  "release": "2026.12.3",
+  "release": "2026.12.4",
   "releases": {
     "2026.11.0": {
       "integrity": "sha256-311a21c45fe4c05a051c42696b855036cb52ee3bd83b435ff53c4c2461256730",
@@ -1880,6 +2041,10 @@
     "2026.12.3": {
       "integrity": "sha256-797d53dafb819d6325bbb6049fde4bc17aaedc044d55a27851147221aeb5f0ac",
       "path": "catalog/2026.12.3.json"
+    },
+    "2026.12.4": {
+      "integrity": "sha256-506abf688f30a42a6c7203cdf28d9e3642d9c8f736c6a8542c5236a08ae83289",
+      "path": "catalog/2026.12.4.json"
     }
   },
   "schemaVersion": 1

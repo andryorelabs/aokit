@@ -110,7 +110,7 @@ describe("resend", () => {
     expect(env).toContain("EMAIL_CAPTURE_PATH=");
     expect(String(vfs.read(".gitignore"))).toContain(".emails.jsonl");
     const manifest = packageSchema.parse(JSON.parse(String(vfs.read("package.json"))));
-    expect(manifest.dependencies).toMatchObject({ resend: "^6.37.0", "server-only": "^0.0.1" });
+    expect(manifest.dependencies).toMatchObject({ resend: "^6.51.2", "server-only": "^0.0.1" });
     expect(manifest.devDependencies).toMatchObject({ "@types/node": "^26.6.6" });
   });
 

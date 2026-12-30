@@ -1,0 +1,190 @@
+{
+  "$schema": "https://aokit.andryore.dev/schema/module/v1.json",
+  "conflicts": [],
+  "deps": {
+    "dependencies": {
+      "better-auth": {
+        "range": "catalog",
+        "target": "web"
+      },
+      "server-only": {
+        "range": "catalog",
+        "target": "web"
+      }
+    },
+    "devDependencies": {
+      "auth": {
+        "range": "catalog",
+        "target": "web"
+      }
+    }
+  },
+  "description": "Better Auth authentication; needs Next (App Router) and Prisma.",
+  "env": [
+    {
+      "example": "",
+      "key": "BETTER_AUTH_SECRET",
+      "schema": "z.string().min(32)",
+      "scope": "web",
+      "visibility": "server"
+    },
+    {
+      "example": "http://localhost:3000",
+      "key": "BETTER_AUTH_URL",
+      "schema": "z.url()",
+      "scope": "web",
+      "visibility": "server"
+    }
+  ],
+  "extensionPoints": [
+    {
+      "anchor": "plugins",
+      "file": "src/server/auth-core.ts",
+      "kind": "array",
+      "name": "auth.plugins",
+      "target": "web",
+      "version": "1.0.0"
+    },
+    {
+      "anchor": "clientPlugins",
+      "file": "src/lib/auth-client.ts",
+      "kind": "array",
+      "name": "auth.client-plugins",
+      "target": "web",
+      "version": "1.0.0"
+    },
+    {
+      "anchor": "protectedPrefixes",
+      "file": "src/server/auth-gate.ts",
+      "kind": "array",
+      "name": "auth.protected-prefixes",
+      "target": "web",
+      "version": "1.0.0"
+    }
+  ],
+  "files": [
+    {
+      "from": "files/auth-core.ts.txt",
+      "ownership": "managed",
+      "target": "web",
+      "to": "src/server/auth-core.ts"
+    },
+    {
+      "from": "files/auth.ts.txt",
+      "ownership": "managed",
+      "target": "web",
+      "to": "src/server/auth.ts"
+    },
+    {
+      "from": "files/auth-gate.ts.txt",
+      "ownership": "managed",
+      "target": "web",
+      "to": "src/server/auth-gate.ts"
+    },
+    {
+      "from": "files/auth-client.ts.txt",
+      "ownership": "managed",
+      "target": "web",
+      "to": "src/lib/auth-client.ts"
+    },
+    {
+      "from": "files/route.ts.txt",
+      "ownership": "managed",
+      "target": "web",
+      "to": "src/app/api/auth/[...all]/route.ts"
+    },
+    {
+      "from": "files/skill/SKILL.md",
+      "ownership": "managed",
+      "target": "root",
+      "to": ".claude/skills/better-auth/SKILL.md"
+    }
+  ],
+  "migrations": [],
+  "name": "better-auth",
+  "ops": [
+    {
+      "content": "\nmodel User {\n  id            String    @id\n  name          String\n  email         String    @unique\n  emailVerified Boolean   @default(false)\n  image         String?\n  createdAt     DateTime  @default(now())\n  updatedAt     DateTime  @updatedAt\n  sessions      Session[]\n  accounts      Account[]\n\n  @@map(\"user\")\n}\n\nmodel Session {\n  id        String   @id\n  expiresAt DateTime\n  token     String   @unique\n  ipAddress String?\n  userAgent String?\n  userId    String\n  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)\n  createdAt DateTime @default(now())\n  updatedAt DateTime @updatedAt\n\n  @@index([userId])\n  @@map(\"session\")\n}\n\nmodel Account {\n  id                    String    @id\n  accountId             String\n  providerId            String\n  userId                String\n  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)\n  accessToken           String?\n  refreshToken          String?\n  idToken               String?\n  accessTokenExpiresAt  DateTime?\n  refreshTokenExpiresAt DateTime?\n  scope                 String?\n  password              String?\n  createdAt             DateTime  @default(now())\n  updatedAt             DateTime  @updatedAt\n\n  @@index([userId])\n  @@map(\"account\")\n}\n\nmodel Verification {\n  id         String   @id\n  identifier String\n  value      String\n  expiresAt  DateTime\n  createdAt  DateTime @default(now())\n  updatedAt  DateTime @updatedAt\n\n  @@index([identifier])\n  @@map(\"verification\")\n}\n",
+      "extensionPoint": "db.schema",
+      "op": "appendRegion",
+      "range": "^1",
+      "region": "schema"
+    },
+    {
+      "content": "\n## better-auth\n\nBetter Auth handles sign-in and sessions on the Next App Router Target, stored in Postgres through Prisma.\n\nKey files, in the web Target:\n\n- `src/server/auth-core.ts`: the server `auth` instance; add plugins and providers here. Jobs and scripts import it directly.\n- `src/server/auth.ts`: `auth`, `getSession()` and the `Session` type for Next server code; a client component that imports it fails the build.\n- `src/server/auth-gate.ts`: the proxy step that redirects visitors without a session cookie from `protectedPrefixes` to `/sign-in`. The list is empty by default.\n- `src/lib/auth-client.ts`: the browser `authClient`.\n- `src/app/api/auth/[...all]/route.ts`: the route handler for `/api/auth/*`.\n\nThe auth models live in the db Target (`{{target:db}}`), in `prisma/schema.prisma`, inside the `better-auth:schema` Region.\n\nThe gate is not authorization: every protected page, action and route handler must call `getSession()` and handle `null`.\n\nCommands:\n\n- `bun run auth:generate`: write the models the current config needs to `auth-review.prisma` in the web Target, for review. It never changes the schema.\n\nSet `BETTER_AUTH_SECRET` (32+ random characters) and `BETTER_AUTH_URL` in `.env`; aokit never generates secrets.\n\nUpgrading from 1.x: `src/lib/auth.ts` moved to `src/server/auth-core.ts` with your edits. Change your own imports of it to `src/server/auth`, or to `src/server/auth-core` in jobs and scripts.\n\nSkills:\n\n- `.claude/skills/better-auth/SKILL.md`: how to work on authentication.\n",
+      "file": "AGENTS.md",
+      "op": "appendRegion",
+      "region": "agents",
+      "target": "root"
+    },
+    {
+      "content": "auth-review.prisma",
+      "file": ".gitignore",
+      "op": "appendRegion",
+      "region": "review",
+      "target": "root"
+    },
+    {
+      "file": "package.json",
+      "op": "mergeJson",
+      "target": "root",
+      "unless": ["env:encryption"],
+      "value": {
+        "scripts": {
+          "auth:generate": "rm -f {{target:web}}/auth-review.prisma && bun run --cwd {{target:web}} auth generate --config src/server/auth-core.ts --output auth-review.prisma --yes"
+        }
+      }
+    },
+    {
+      "file": "package.json",
+      "op": "mergeJson",
+      "target": "root",
+      "value": {
+        "scripts": {
+          "auth:generate": "rm -f {{target:web}}/auth-review.prisma && bun run env:run bun run --cwd {{target:web}} auth generate --config src/server/auth-core.ts --output auth-review.prisma --yes"
+        }
+      },
+      "when": ["env:encryption"]
+    },
+    {
+      "extensionPoint": "next.proxy",
+      "from": "./server/auth-gate",
+      "named": ["authGateStep"],
+      "op": "addImport",
+      "range": "^1",
+      "target": "web"
+    },
+    {
+      "element": "authGateStep",
+      "extensionPoint": "next.proxy",
+      "op": "addToArray",
+      "range": "^1",
+      "target": "web"
+    },
+    {
+      "element": "\"/api/auth\"",
+      "extensionPoint": "next.proxy-bypass",
+      "op": "addToArray",
+      "range": "^1",
+      "target": "web"
+    }
+  ],
+  "override": [],
+  "provides": [
+    {
+      "capability": "auth",
+      "cardinality": {
+        "max": 1
+      }
+    }
+  ],
+  "requires": [
+    "orm:prisma",
+    "web:app-router",
+    "ext:db.schema@^1",
+    "ext:next.proxy@^1",
+    "ext:next.proxy-bypass@^1"
+  ],
+  "schemaVersion": 1,
+  "version": "2.0.0"
+}

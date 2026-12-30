@@ -1,0 +1,144 @@
+{
+  "$schema": "https://aokit.andryore.dev/schema/module/v1.json",
+  "conflicts": [],
+  "deps": {
+    "dependencies": {
+      "@trigger.dev/sdk": {
+        "range": "catalog"
+      }
+    },
+    "devDependencies": {
+      "@trigger.dev/build": {
+        "range": "catalog"
+      },
+      "trigger.dev": {
+        "range": "catalog"
+      }
+    }
+  },
+  "description": "Background jobs and scheduled tasks with Trigger.dev.",
+  "env": [
+    {
+      "example": "",
+      "key": "TRIGGER_SECRET_KEY",
+      "schema": "z.string().min(1)",
+      "scope": "jobs"
+    }
+  ],
+  "extensionPoints": [
+    {
+      "anchor": "buildExtensions",
+      "file": "trigger.config.ts",
+      "kind": "array",
+      "name": "jobs.build-extensions",
+      "target": "jobs",
+      "version": "1.0.0"
+    }
+  ],
+  "files": [
+    {
+      "from": "files/trigger.config.ts",
+      "ownership": "managed",
+      "target": "jobs",
+      "to": "trigger.config.ts"
+    },
+    {
+      "from": "files/src/trigger/hello-world.ts",
+      "ownership": "seed",
+      "target": "jobs",
+      "to": "src/trigger/hello-world.ts"
+    },
+    {
+      "from": "files/src/trigger/init.ts.txt",
+      "ownership": "managed",
+      "target": "jobs",
+      "to": "src/trigger/init.ts",
+      "when": ["orm:prisma"]
+    },
+    {
+      "from": "files/env.trigger-empty",
+      "ownership": "managed",
+      "target": "jobs",
+      "to": ".env.trigger-empty",
+      "when": ["env:encryption"]
+    },
+    {
+      "from": "files/skill/SKILL.md",
+      "ownership": "managed",
+      "target": "root",
+      "to": ".claude/skills/trigger-dev/SKILL.md"
+    }
+  ],
+  "migrations": [],
+  "name": "trigger-dev",
+  "ops": [
+    {
+      "content": "\n## trigger-dev\n\nTrigger.dev runs background jobs on the jobs Target.\n\nCommands:\n\n- `bun run jobs:dev`: connect a local worker.\n- `bun run jobs:deploy`: deploy the tasks.\n\nKey files:\n\n- `trigger.config.ts`: the project config, with retries and the `jobs.build-extensions` point; set `TRIGGER_PROJECT_REF` in `.env`.\n- `src/trigger/hello-world.ts`: a sample task, yours to edit.\n\nSet `TRIGGER_SECRET_KEY` in `.env`; aokit never generates secrets.\n\nSkills:\n\n- `.claude/skills/trigger-dev/SKILL.md`: how to add and run tasks.\n",
+      "file": "AGENTS.md",
+      "op": "appendRegion",
+      "region": "agents",
+      "target": "root"
+    },
+    {
+      "content": "\nTrigger.dev and Prisma:\n\n- `src/trigger/init.ts` disconnects Prisma while a run waits.\n- Set a small `DATABASE_POOL_MAX`, such as 2, in the Trigger.dev environment variables: every run has its own pool.\n- Set `DATABASE_URL` there too.\n",
+      "file": "AGENTS.md",
+      "op": "appendRegion",
+      "region": "prisma",
+      "target": "root",
+      "when": ["orm:prisma"]
+    },
+    {
+      "extensionPoint": "jobs.build-extensions",
+      "from": "@trigger.dev/build/extensions/prisma",
+      "named": ["prismaExtension"],
+      "op": "addImport",
+      "range": "^1",
+      "target": "jobs",
+      "when": ["orm:prisma"]
+    },
+    {
+      "element": "prismaExtension({ mode: \"modern\" })",
+      "extensionPoint": "jobs.build-extensions",
+      "op": "addToArray",
+      "range": "^1",
+      "target": "jobs",
+      "when": ["orm:prisma"]
+    },
+    {
+      "file": "package.json",
+      "op": "mergeJson",
+      "target": "root",
+      "unless": ["env:encryption"],
+      "value": {
+        "scripts": {
+          "jobs:deploy": "bun run --cwd {{target:jobs}} trigger deploy",
+          "jobs:dev": "bun run --cwd {{target:jobs}} trigger dev"
+        }
+      }
+    },
+    {
+      "file": "package.json",
+      "op": "mergeJson",
+      "target": "root",
+      "value": {
+        "scripts": {
+          "jobs:deploy": "bun run env:run bun run --cwd {{target:jobs}} trigger deploy --env-file .env.trigger-empty",
+          "jobs:dev": "bun run env:run bun run --cwd {{target:jobs}} trigger dev --env-file .env.trigger-empty"
+        }
+      },
+      "when": ["env:encryption"]
+    }
+  ],
+  "override": [],
+  "provides": [
+    {
+      "capability": "jobs",
+      "cardinality": {
+        "max": 1
+      }
+    }
+  ],
+  "requires": [],
+  "schemaVersion": 1,
+  "version": "1.1.0"
+}

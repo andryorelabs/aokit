@@ -27,10 +27,10 @@ The web Target is a Next 16 App Router app with TypeScript and React Compiler on
 
 ## Next configuration
 
-`next.config.ts` exports an async function that applies each plugin in order, including plugins that return a config function. Its arrays are extension points:
+`next.config.ts` applies each plugin in order, including plugins that are async or return a config function. Its arrays are extension points:
 
 - `nextConfig` (`next.config`): the base object.
-- `plugins` (`next.plugins`): `(config) => config` wrappers.
+- `configPlugins` (`next.plugins`): `(config) => config` wrappers; one may return a config function.
 - `rewrites` (`next.rewrites`), `headers` (`next.headers`) and `transpilePackages` (`next.transpile-packages`).
 
 `headers` starts with the default security headers. A later rule wins for the same header. HSTS has no `includeSubDomains`; add it only when every subdomain serves HTTPS.

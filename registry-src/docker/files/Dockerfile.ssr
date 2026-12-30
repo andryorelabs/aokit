@@ -25,6 +25,9 @@ RUN --mount=type=cache,target=/app/{{target:web}}/.next/cache \
   && SKIP_ENV_VALIDATION=1 sh docker/with-env.sh bun run build \
   && mkdir -p {{target:web}}/public \
   && rm -f {{target:web}}/.next/standalone/.env* {{target:web}}/.next/standalone/{{target:web}}/.env*
+RUN cd {{target:web}}/.next/standalone \
+  && { [ -f package.json ] || echo '{}' > package.json; } \
+  && bun pm pkg set scripts.start="exec bun {{target:web}}/server.js"
 
 FROM base AS ops
 WORKDIR /ops
@@ -41,7 +44,7 @@ COPY --from=ops /ops /ops
 COPY --from=build --chown=bun:bun /app/{{target:web}}/.next/standalone ./
 COPY --from=build --chown=bun:bun /app/{{target:web}}/.next/static ./{{target:web}}/.next/static
 COPY --from=build --chown=bun:bun /app/{{target:web}}/public ./{{target:web}}/public
-USER bun
-EXPOSE 3000
 ENTRYPOINT ["sh", "/ops/docker/entrypoint.sh"]
-CMD ["bun", "{{target:web}}/server.js"]
+EXPOSE 3000
+USER bun
+CMD ["bun", "run", "start"]

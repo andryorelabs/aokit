@@ -272,7 +272,7 @@ describe("next-intl", () => {
     const single = packageSchema.parse(
       JSON.parse(String((await build("single")).read("package.json"))),
     );
-    expect(single.dependencies).toMatchObject({ "next-intl": "^4.14.9" });
+    expect(single.dependencies).toMatchObject({ "next-intl": "^4.17.5" });
     const web = packageSchema.parse(
       JSON.parse(String((await build("monorepo")).read("apps/web/package.json"))),
     );

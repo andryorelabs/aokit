@@ -1,0 +1,195 @@
+{
+  "$schema": "https://aokit.andryore.dev/schema/module/v1.json",
+  "conflicts": [],
+  "deps": {
+    "dependencies": {
+      "@prisma/adapter-pg": {
+        "pinGroup": "prisma",
+        "range": "catalog"
+      },
+      "@prisma/client": {
+        "pinGroup": "prisma",
+        "range": "catalog"
+      },
+      "pg": {
+        "range": "catalog"
+      },
+      "prisma": {
+        "pinGroup": "prisma",
+        "range": "catalog"
+      },
+      "server-only": {
+        "range": "catalog"
+      }
+    },
+    "devDependencies": {
+      "@types/pg": {
+        "range": "catalog"
+      }
+    }
+  },
+  "description": "Prisma ORM with a PostgreSQL schema, client and migrations.",
+  "env": [
+    {
+      "example": "postgresql://postgres:postgres@localhost:5432/app",
+      "key": "DATABASE_URL",
+      "schema": "z.url()",
+      "scope": "root"
+    },
+    {
+      "example": "10",
+      "key": "DATABASE_POOL_MAX",
+      "schema": "z.coerce.number().int().positive().default(10)",
+      "scope": "root"
+    }
+  ],
+  "extensionPoints": [
+    {
+      "anchor": "schema",
+      "file": "prisma/schema.prisma",
+      "kind": "region",
+      "name": "db.schema",
+      "target": "db",
+      "version": "1.0.0"
+    }
+  ],
+  "files": [
+    {
+      "from": "files/schema.prisma",
+      "ownership": "seed",
+      "target": "db",
+      "to": "prisma/schema.prisma"
+    },
+    {
+      "from": "files/prisma.config.ts",
+      "ownership": "managed",
+      "target": "db",
+      "to": "prisma.config.ts"
+    },
+    {
+      "from": "files/database-core.ts.txt",
+      "ownership": "managed",
+      "target": "db",
+      "to": "database-core.ts"
+    },
+    {
+      "from": "files/database.ts.txt",
+      "ownership": "managed",
+      "target": "db",
+      "to": "database.ts"
+    },
+    {
+      "from": "files/database-types.ts.txt",
+      "ownership": "managed",
+      "target": "db",
+      "to": "database-types.ts"
+    },
+    {
+      "from": "files/client.ts.txt",
+      "ownership": "managed",
+      "target": "db",
+      "to": "client.ts"
+    },
+    {
+      "from": "files/SKILL.md",
+      "ownership": "managed",
+      "target": "root",
+      "to": ".claude/skills/prisma/SKILL.md"
+    }
+  ],
+  "migrations": [],
+  "name": "prisma",
+  "ops": [
+    {
+      "content": "\n## prisma\n\nPrisma 7 with the `pg` driver adapter is the ORM. `DATABASE_URL` is the only connection setting, so hosted Postgres works without `postgres-compose`.\n\nCommands:\n\n- `bun run db:migrate`: create and apply a migration locally.\n- `bun run db:generate`: regenerate the client after a schema change. `bun install` also runs it, and it needs no `DATABASE_URL`.\n- `bun run db:deploy`: apply committed migrations.\n\nKey files, in the db Target (`{{target:db}}`):\n\n- `prisma/schema.prisma`: the schema; other Modules add models through the `db.schema` Extension point.\n- `prisma.config.ts`: the Prisma CLI config; reads `DATABASE_URL`.\n- `database.ts`: the shared `prisma` client for Next server code; a client component that imports it fails the build.\n- `database-core.ts`: the same client for jobs and scripts, and `createPrismaClient`. `DATABASE_POOL_MAX` caps its pool, 10 by default.\n- `database-types.ts`: model types and enums that are safe in the browser.\n- `client.ts`: re-exports `createPrismaClient` for existing imports.\n- `generated/`: the generated client, ignored by Git.\n\nUpgrading from 1.0: a `client.ts` you already have is kept, and the clients it builds ignore `DATABASE_POOL_MAX`; to cap them, replace its content with `export { createPrismaClient } from \"./database-core\";`. If the generated client is committed, run `git rm -r --cached {{target:db}}/generated`. An install without the db Target files, such as a container layer that copies only `package.json`, needs `bun install --ignore-scripts`, then `bun run db:generate` once they are there.\n\nSkills:\n\n- `.claude/skills/prisma/SKILL.md`: how to query, change the schema and run migrations.\n",
+      "file": "AGENTS.md",
+      "op": "appendRegion",
+      "region": "agents",
+      "target": "root"
+    },
+    {
+      "content": "{{target:db}}/generated/",
+      "file": ".gitignore",
+      "op": "appendRegion",
+      "region": "generated",
+      "target": "root"
+    },
+    {
+      "file": "package.json",
+      "op": "mergeJson",
+      "target": "root",
+      "value": {
+        "scripts": {
+          "db:generate": "bun run --cwd {{target:db}} prisma generate --config prisma.config.ts",
+          "postinstall": "bun run db:generate"
+        }
+      }
+    },
+    {
+      "file": "package.json",
+      "op": "mergeJson",
+      "target": "root",
+      "unless": ["env:encryption"],
+      "value": {
+        "scripts": {
+          "db:deploy": "bun run --cwd {{target:db}} prisma migrate deploy --config prisma.config.ts",
+          "db:migrate": "bun run --cwd {{target:db}} prisma migrate dev --config prisma.config.ts"
+        }
+      }
+    },
+    {
+      "file": "package.json",
+      "op": "mergeJson",
+      "target": "root",
+      "value": {
+        "scripts": {
+          "db:deploy": "bun run env:run bun run --cwd {{target:db}} prisma migrate deploy --config prisma.config.ts",
+          "db:migrate": "bun run env:run bun run --cwd {{target:db}} prisma migrate dev --config prisma.config.ts"
+        }
+      },
+      "when": ["env:encryption"]
+    },
+    {
+      "element": "\"@prisma/client\"",
+      "extensionPoint": "next.transpile-packages",
+      "op": "addToArray",
+      "range": "^1",
+      "target": "web",
+      "when": ["web:app-router"]
+    },
+    {
+      "element": "\"@prisma/adapter-pg\"",
+      "extensionPoint": "next.transpile-packages",
+      "op": "addToArray",
+      "range": "^1",
+      "target": "web",
+      "when": ["web:app-router"]
+    },
+    {
+      "element": "\"pg\"",
+      "extensionPoint": "next.transpile-packages",
+      "op": "addToArray",
+      "range": "^1",
+      "target": "web",
+      "when": ["web:app-router"]
+    }
+  ],
+  "override": [],
+  "provides": [
+    {
+      "capability": "orm",
+      "cardinality": {
+        "max": 1
+      }
+    },
+    {
+      "capability": "orm:prisma",
+      "cardinality": {
+        "max": 1
+      }
+    }
+  ],
+  "requires": [],
+  "schemaVersion": 1,
+  "version": "1.1.0"
+}

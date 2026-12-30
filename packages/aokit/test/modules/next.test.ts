@@ -61,7 +61,7 @@ describe("next", () => {
       typecheck: "bun run --cwd . node_modules/typescript7/bin/tsc --noEmit",
     });
     expect(manifest.dependencies).toMatchObject({
-      next: "^16.4.5",
+      next: "^16.5.3",
       react: "^19.3.1",
       "react-dom": "^19.3.1",
     });
@@ -283,9 +283,12 @@ const configSchema = z.looseObject({
 });
 
 const configModuleSchema = z.object({
-  default: z.custom<(phase: string, context: object) => Promise<unknown>>(
-    (value) => typeof value === "function",
-  ),
+  default: z.union([
+    z.custom<(phase: string, context: object) => Promise<unknown>>(
+      (value) => typeof value === "function",
+    ),
+    z.looseObject({}),
+  ]),
 });
 
 const proxyModuleSchema = z.object({
@@ -338,7 +341,12 @@ async function importFrom<Schema extends z.ZodType>(path: string, schema: Schema
 
 async function resolvedConfig(directory: string) {
   const module = await importFrom(join(directory, "next.config.ts"), configModuleSchema);
-  return configSchema.parse(await module.default("phase-production-build", { defaultConfig: {} }));
+  const exported = module.default;
+  return configSchema.parse(
+    typeof exported === "function"
+      ? await exported("phase-production-build", { defaultConfig: {} })
+      : exported,
+  );
 }
 
 async function withRuntime<Result>(runtime: string, run: () => Promise<Result>) {
@@ -444,6 +452,24 @@ describe("next request pipeline", () => {
       expect(await config.headers()).toHaveLength(2);
     },
   );
+
+  test("async plugins get the resolved config of the previous one, with Next's phase", async () => {
+    const built = await buildWithFixture("single", {
+      ops: [
+        contribution("next.plugins", "(config) => (phase) => ({ ...config, distDir: phase })"),
+        contribution(
+          "next.plugins",
+          "(config) => Promise.resolve({ ...config, basePath: `/${config.distDir}` })",
+        ),
+      ],
+    });
+    const config = await resolvedConfig(await writeRender(built, "single"));
+
+    expect(config).toMatchObject({
+      distDir: "phase-production-build",
+      basePath: "/phase-production-build",
+    });
+  });
 
   test.each(["single", "monorepo"] as const)(
     "runs contributed proxy steps behind a literal matcher (%s)",

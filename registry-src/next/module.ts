@@ -152,7 +152,7 @@ export default defineModule({
       version: "1.1.0",
       target: "web",
       kind: "array",
-      anchor: "plugins",
+      anchor: "configPlugins",
       file: "next.config.ts",
     },
     {
