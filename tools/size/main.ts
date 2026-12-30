@@ -5,7 +5,11 @@ import { findSizeFailures, loadSizeBudgets } from "./size-budget.ts";
 
 const repoRoot = join(import.meta.dir, "..", "..");
 const budgets = loadSizeBudgets();
-const measured = await measureSizes(repoRoot, budgets);
+const binariesOnly = process.argv.includes("--binaries-only");
+const measured = await measureSizes(
+  repoRoot,
+  binariesOnly ? { ...budgets, packages: {} } : budgets,
+);
 const failures = findSizeFailures(measured, budgets);
 
 for (const failure of failures) console.error(failure);
