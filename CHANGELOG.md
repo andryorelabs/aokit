@@ -6,6 +6,14 @@ The notes of each [GitHub Release](https://github.com/andryorelabs/aokit/release
 
 ## [Unreleased]
 
+### Added
+
+- A `next-stack` set: the Next Modules work together, with one proxy chain, encrypted env through `env:run`, standalone Docker images and Coolify deploys.
+
+### Changed
+
+- An active Op that addresses an Extension point now runs after the Module that declares it, without a `requires`.
+
 ## [0.3.1] - 2026-12-30
 
 ### Fixed
