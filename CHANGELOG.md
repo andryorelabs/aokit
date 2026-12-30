@@ -6,10 +6,26 @@ The notes of each [GitHub Release](https://github.com/andryorelabs/aokit/release
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-30
+
+### Added
+
+- Module manifests accept `when` and `unless` Capability guards, and Op values can use Answers.
+- `wxt-web` makes the extension the web base.
+- `t3-env` follows the web base, `hono` routes are typed for the RPC client, and `release-skills` seeds a `CHANGELOG.md`.
+
 ### Changed
 
 - Release notes come from this file instead of being generated from commit messages.
 - `MigrationFn` in `@aokit/module` now returns `Record<string, unknown> | undefined` instead of `| void`; a migration declared with an explicit `: void` return type must return `undefined`.
+- Web bases and `wxt` install both TypeScript packages and typecheck with TypeScript 7, including `.astro` files.
+- `oxc` adds `lint:fix`, `format:check` and `format:write`, and replaces the `format` script.
+- `next-intl` overrides the root layout to use the request locale, and `next-themes` disables theme transitions.
+
+### Fixed
+
+- The built CLI starts from the package output.
+- `shadcn` styles include every token, container images build per web base, and Modules that need `vitest` require it.
 
 ## [0.2.0] - 2026-11-11
 
@@ -49,6 +65,7 @@ The first release of the `aokit` CLI, `create-aokit` and `@aokit/module`.
 - An MCP server (`aokit mcp`, `aokit mcp init`) for Claude, Cursor, VS Code and Codex, and a shadcn Registry adapter.
 - Standalone binaries for Linux, macOS and Windows with checksums and build provenance attestations, and no telemetry.
 
-[Unreleased]: https://github.com/andryorelabs/aokit/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/andryorelabs/aokit/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/andryorelabs/aokit/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/andryorelabs/aokit/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/andryorelabs/aokit/releases/tag/v0.1.0
