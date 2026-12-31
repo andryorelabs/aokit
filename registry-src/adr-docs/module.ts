@@ -2,7 +2,7 @@ import { defineModule } from "@aokit/module";
 
 export default defineModule({
   name: "adr-docs",
-  version: "1.1.0",
+  version: "1.2.0",
   description: "Architecture Decision Records: a docs/adr folder with a template and an index.",
   provides: [{ capability: "docs:adr", cardinality: { max: 1 } }],
   files: [
@@ -20,7 +20,33 @@ export default defineModule({
       target: "root",
       ownership: "managed",
     },
+    {
+      from: "files/test/support/adr-problems.ts",
+      to: "tests/support/adr-problems.ts",
+      target: "root",
+      ownership: "managed",
+      when: "test-runner",
+    },
+    {
+      from: "files/test/bun.ts",
+      to: "tests/adr-docs.test.ts",
+      target: "root",
+      ownership: "managed",
+      when: "test-runner:bun",
+    },
+    {
+      from: "files/test/vitest.ts",
+      to: "tests/adr-docs.test.ts",
+      target: "root",
+      ownership: "managed",
+      when: "test-runner:vitest",
+    },
   ],
+  deps: {
+    devDependencies: {
+      "@types/node": { range: "catalog", target: "root", when: "test-runner:vitest" },
+    },
+  },
   ops: [
     {
       op: "appendRegion",
