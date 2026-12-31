@@ -6,6 +6,8 @@ The notes of each [GitHub Release](https://github.com/andryorelabs/aokit/release
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-31
+
 ### Added
 
 - `check`, `fix` and `ci:local` are composed from the root scripts the Modules add, and `AGENTS.md` starts with the check command.
@@ -94,7 +96,8 @@ The first release of the `aokit` CLI, `create-aokit` and `@aokit/module`.
 - An MCP server (`aokit mcp`, `aokit mcp init`) for Claude, Cursor, VS Code and Codex, and a shadcn Registry adapter.
 - Standalone binaries for Linux, macOS and Windows with checksums and build provenance attestations, and no telemetry.
 
-[Unreleased]: https://github.com/andryorelabs/aokit/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/andryorelabs/aokit/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/andryorelabs/aokit/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/andryorelabs/aokit/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/andryorelabs/aokit/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/andryorelabs/aokit/compare/v0.2.0...v0.3.0
