@@ -217,7 +217,7 @@ describe("create dry run", () => {
       {},
     );
     expect(result.exitCode).toBe(0);
-    expect(result.stdout).toContain("create package.json (next, oxc, tailwind4)");
+    expect(result.stdout).toContain("create package.json (next, oxc, tailwind4, aokit)");
     expect(result.stdout).toContain("create README.md\n");
   });
 });
