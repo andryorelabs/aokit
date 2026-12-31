@@ -108,6 +108,20 @@ An Op is a declarative edit applied at an Extension point or to a file. There ar
 
 Every Op names its `target` (see [Layouts](layouts.md#targets)) and, for code Ops, the Extension point and the version range it supports.
 
+## Composed scripts
+
+After every Module has run, the Engine composes the root scripts `check`, `fix` and `ci:local` in the root `package.json` from the scripts that exist there ([ADR 0036](../adr/0036-root-scripts-are-composed-from-module-scripts.md)).
+
+- `check` runs `typecheck`, every `*:typecheck`, `lint`, every `lint:*` except `lint:fix`, `lint:docs` and `lint:commits`, then `format:check` and `knip`. Names within a group sort by codepoint.
+- `fix` runs `format:write`, then `lint:fix`.
+- `ci:local` runs a frozen install, `check`, `lint:docs`, `test` and `lint:commits`. It is written only when `check` or `test` exists.
+
+A script with no part is left out. The three names are reserved: a Module that writes one fails the build. A value the owner already has stays.
+
+## Skills mirror
+
+With the Capability `agent:codex`, the Engine copies every rendered `.claude/skills/**` file to `.agents/skills/**`, where Codex reads skills ([ADR 0020](../adr/0020-agent-files-are-region-files-merged-by-region.md)). Each copy has its source's content, owners and Ownership mode, so adding or removing a Module changes both. A Module that writes under `.agents/skills/` itself fails the build.
+
 ## Determinism
 
 The same inputs must produce the same bytes, so Plans can be hashed, compared and tested.
