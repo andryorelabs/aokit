@@ -43,6 +43,7 @@ export default defineModule({
   deps: {
     devDependencies: {
       "@playwright/test": { range: "catalog" },
+      "@types/node": { range: "catalog" },
     },
   },
   ops: [

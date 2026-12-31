@@ -12,7 +12,7 @@ export interface AllowlistEntry {
 }
 
 /** Raised for an allowlist entry that has an empty pattern or reason. */
-export class AllowlistError extends Error {
+class AllowlistError extends Error {
   constructor(entry: AllowlistEntry, field: "pattern" | "reason") {
     super(`e2e/allowlist.ts: entry "${entry.pattern}" has an empty ${field}`);
     this.name = "AllowlistError";

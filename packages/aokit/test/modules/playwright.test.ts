@@ -233,6 +233,16 @@ test("two contributions to e2e.server fail with a typed error", async () => {
   expect(failure).toMatchObject({ code: "ops.key-conflict" });
 });
 
+test.each(["vite-react", "astro"] as const)(
+  "playwright types the Node globals of its config in a %s Project",
+  async (base) => {
+    const built = await buildSelection([base, "playwright"], "single");
+    if (!built.ok) throw new Error(built.error.message);
+    const manifest = packageSchema.parse(JSON.parse(String(built.plan.vfs.read("package.json"))));
+    expect(manifest.devDependencies["@types/node"]).toStartWith("^");
+  },
+);
+
 test("playwright ignores its report directories", async () => {
   const built = await buildSelection(["vite-react", "playwright"], "single");
   if (!built.ok) throw new Error(built.error.message);

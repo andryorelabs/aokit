@@ -159,3 +159,44 @@ test("the smoke spec uses the shared fixtures", async () => {
   expect(String(built.plan.vfs.read("e2e/smoke.e2e.ts"))).toContain('from "./fixtures"');
   expect(String(built.plan.vfs.read("e2e/fixtures.ts"))).toContain("matchProblem");
 });
+
+/** What `playwright.config.ts` imports, so knip can load it and find the specs it names. */
+const knipStub = "export const defineConfig = (config) => config; export const devices = {};\n";
+
+const knipReportSchema = z.object({ issues: z.array(z.object({ file: z.string() })) });
+
+test.each(["next", "vite-react", "astro"] as const)(
+  "knip reports no unused export in the e2e files of a %s Project",
+  async (base) => {
+    const built = await buildSelection([base, "playwright", "oxc", "knip"], "single");
+    if (!built.ok) throw new Error(built.error.message);
+    const { vfs } = built.plan;
+    const directory = await mkdtemp(join(tmpdir(), "aokit-playwright-knip-"));
+    try {
+      await Promise.all(
+        vfs.paths().map((path) => Bun.write(join(directory, path), String(vfs.read(path)))),
+      );
+      const stub = join(directory, "node_modules/@playwright/test");
+      await Bun.write(join(stub, "package.json"), '{ "type": "module", "main": "index.js" }');
+      await Bun.write(join(stub, "index.js"), knipStub);
+      const knip = join(import.meta.dir, "../../../../node_modules/knip/bin/knip.js");
+      const child = Bun.spawn(
+        [process.execPath, knip, "--include", "exports,types", "--reporter", "json"],
+        { cwd: directory, stdout: "pipe", stderr: "pipe" },
+      );
+      const [stdout, stderr] = await Promise.all([
+        new Response(child.stdout).text(),
+        new Response(child.stderr).text(),
+        child.exited,
+      ]);
+      if (stdout === "" || stderr.includes("Error loading playwright.config.ts")) {
+        throw new Error(stderr);
+      }
+      const { issues } = knipReportSchema.parse(JSON.parse(stdout));
+      expect(issues.filter(({ file }) => file.startsWith("e2e/"))).toEqual([]);
+    } finally {
+      await rm(directory, { recursive: true, force: true });
+    }
+  },
+  30_000,
+);
