@@ -2,7 +2,7 @@ import { defineModule } from "@aokit/module";
 
 export default defineModule({
   name: "msw",
-  version: "1.0.2",
+  version: "1.0.3",
   description: "API mocking for tests and development with Mock Service Worker.",
   requires: ["test-runner:vitest"],
   files: [
@@ -27,7 +27,7 @@ export default defineModule({
       file: "AGENTS.md",
       region: "agents",
       content:
-        "\n## msw\n\nMSW mocks network requests in tests.\n\nKey files:\n\n- `src/mocks/handlers.ts`: the request handlers, yours to extend.\n- `src/mocks/server.ts`: the Node server built from the handlers.\n- `src/mocks/vitest.setup.ts`: starts, resets and stops the server around tests; add it to `setupFiles` in your Vitest config.\n",
+        "\n## msw\n\n- Add request handlers to `src/mocks/handlers.ts`.\n- Mocks apply only when `src/mocks/vitest.setup.ts` is in `setupFiles` of your Vitest config.\n",
     },
   ],
 });

@@ -2,7 +2,7 @@ import { defineModule } from "@aokit/module";
 
 export default defineModule({
   name: "resend",
-  version: "2.0.0",
+  version: "2.0.1",
   description: "Send transactional emails with Resend.",
   provides: [{ capability: "email:send", cardinality: { max: 1 } }],
   files: [
@@ -47,7 +47,7 @@ export default defineModule({
       file: "AGENTS.md",
       region: "agents",
       content:
-        "\n## resend\n\nResend sends transactional email from the emails Target.\n\nKey files, in the emails directory:\n\n- `send-email.ts`: `sendEmail({ from, to, subject, html, text })` returns the email id. Server only; import it from app code.\n- `send-email-core.ts`: the same function without the `server-only` marker, for scripts and tests.\n\n`EMAIL_TRANSPORT` chooses what sending does:\n\n- `capture`, set in `.env`: append the email as one JSON line to `EMAIL_CAPTURE_PATH` (default `.emails.jsonl`, ignored by Git). Nothing is delivered.\n- `noop`: discard the email.\n- `resend`, the default when unset: deliver it with `RESEND_API_KEY`.\n\nIn production set `EMAIL_TRANSPORT=resend` and `RESEND_API_KEY`; aokit never generates secrets. The standalone server changes its working directory, so give `EMAIL_CAPTURE_PATH` as an absolute path when capturing there.\n\nUpgrading from 1.x: an update deletes an unmodified `client.ts`, and `createResendClient` is gone. Import `sendEmail` from `send-email.ts` and call `sendEmail(message)`, with `{ from, to, subject, html, text? }`; it returns the id and reads `RESEND_API_KEY` itself, so pass no client.\n",
+        "\n## resend\n\n- Send with `sendEmail({ from, to, subject, html, text })`: app code imports `send-email.ts` (server only), scripts and tests `send-email-core.ts`.\n- `EMAIL_TRANSPORT`: `capture` (set in `.env`) appends to `EMAIL_CAPTURE_PATH` (default `.emails.jsonl`), `noop` discards, unset sends.\n- Production: set `EMAIL_TRANSPORT=resend` and `RESEND_API_KEY`. The standalone server needs an absolute capture path.\n- Upgrading from 1.x: `createResendClient` and `client.ts` are gone; call `sendEmail(message)`, which reads the key.\n",
     },
   ],
 });

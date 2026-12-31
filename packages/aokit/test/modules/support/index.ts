@@ -6,6 +6,7 @@ import { composeDraftCatalog } from "@aokit/module/catalog";
 
 import type { EngineContext, EngineModule } from "../../../src/engine/index.ts";
 import type { LayoutName } from "../../../src/engine/layout.ts";
+import { formatterForSelection } from "../../../src/format/index.ts";
 import { buildProject } from "../../../src/pipeline/index.ts";
 import type { AnswerMap } from "../../../src/project/answers.ts";
 
@@ -45,16 +46,26 @@ async function loadAvailableModules(): Promise<EngineModule[]> {
 /**
  * Builds a selection of `registry-src/` Modules on an empty base with the draft Catalog, so a
  * Module test sees the dependencies its own `catalog.json` adds. `answers` defaults to none, so
- * every Module renders with its declared defaults.
+ * every Module renders with its declared defaults. `format` runs the format phase of
+ * `aokit create`.
  */
 export async function buildSelection(
   names: readonly string[],
   layout: LayoutName,
   answers: AnswerMap = {},
+  { format = false }: { readonly format?: boolean } = {},
 ): Promise<BuildResult> {
+  const available = await loadAvailableModules();
+  const formatter = format
+    ? formatterForSelection({
+        catalog: draftCatalog(),
+        modules: available.map((module) => module.manifest),
+      })
+    : undefined;
   return buildProject({
+    ...(formatter === undefined ? {} : { formatter }),
     selection: names,
-    available: await loadAvailableModules(),
+    available,
     answers,
     layout,
     catalog: draftCatalog(),

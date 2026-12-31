@@ -118,3 +118,143 @@ Source: #AO-4168 S18
 #### Scenario: CI builds the full Next stack
 
 - WHEN the real-build workflow runs THEN `next-stack` installs, generates, builds and typechecks on both Layouts, and its digests are in the baseline.
+
+### Requirement: AGENTS.md starts with the check command
+
+Source: #AO-4180 S1
+
+#### Scenario: AGENTS.md starts with the check command
+
+- WHEN a Project has a composed `check` THEN the first section is `Before you finish` and names `bun run check`, plus `bun run test` if that script exists
+- WHEN neither script exists THEN the section is omitted
+- THEN the header has at most 25 content lines
+
+### Requirement: Regions respect the line budget
+
+Source: #AO-4180 S2
+
+#### Scenario: Regions respect the line budget
+
+- WHEN `check:regions` finds a Region over 6 content lines or 700 characters, or with a `Key files` list, THEN it fails and names the Module, the value and the limit
+- THEN every Module except `playwright`, `axe`, `prisma`, `next` and `github-ci` passes it
+
+### Requirement: Regions point to installed skills
+
+Source: #AO-4180 S3
+
+#### Scenario: Regions point to installed skills
+
+- WHEN `trigger-dev` or `posthog` is selected THEN its Region names the package-relative skills path and says to read it before writing code
+
+### Requirement: Codex gets the same skills
+
+Source: #AO-4180 S5
+
+#### Scenario: Codex gets the same skills
+
+- WHEN `codex` is selected with a Module that ships a skill THEN `.agents/skills/<name>/SKILL.md` equals `.claude/skills/<name>/SKILL.md`
+- WHEN that Module is removed THEN both are removed
+
+### Requirement: agent-setup denies secret reads and trunk pushes
+
+Source: #AO-4180 S6
+
+#### Scenario: agent-setup denies secret reads and trunk pushes
+
+- WHEN `agent-setup` is selected with trunk `develop` THEN settings deny reading `.env` and `.env.*` but not `.env.example`, deny pushes to `develop` and `main`, and keep the owner's settings
+
+### Requirement: agent-hooks formats edits and checks types
+
+Source: #AO-4180 S7
+
+#### Scenario: agent-hooks formats edits and checks types
+
+- WHEN the typecheck fails at the end of a turn THEN the agent is returned to work with the error once
+- WHEN `stop_hook_active` is true THEN it may stop
+
+### Requirement: The delete guard has one source
+
+Source: #AO-4180 S8
+
+#### Scenario: The delete guard has one source
+
+- WHEN an agent runs `rm` with a glob, a variable, or a path outside the Project and the temp directory THEN the guard asks, in generated Projects and in aokit
+
+### Requirement: emet scaffolds pipeline config
+
+Source: #AO-4180 S9
+
+#### Scenario: emet scaffolds pipeline config
+
+- WHEN `emet` is selected with a tracker THEN `emet.config.json` has the fields the hosted schema requires and `docs/agents/*` names that tracker
+- WHEN it is not selected THEN none of those files exist
+
+### Requirement: Commit and push rules run locally
+
+Source: #AO-4180 S19
+
+#### Scenario: Commit and push rules run locally
+
+- WHEN a developer pushes to the trunk or from a badly named branch THEN the pre-push hook refuses with the reason
+- THEN `bun run lint:commits` checks the same range as CI
+
+### Requirement: Docs are indexed
+
+Source: #AO-4180 S20
+
+#### Scenario: Docs are indexed
+
+- WHEN a Markdown file under `docs/` cannot be reached from `docs/README.md` THEN `bun run check` fails and names it
+
+### Requirement: Dependency updates are grouped and capped
+
+Source: #AO-4180 S21
+
+#### Scenario: Dependency updates are grouped and capped
+
+- WHEN `renovate` renders THEN it has a weekly schedule, PR limits, squash automerge without platform automerge, a TypeScript ceiling and one group per selected framework
+
+### Requirement: Root scripts are composed
+
+Source: #AO-4180 S25
+
+#### Scenario: Root scripts are composed
+
+- WHEN the constituent scripts exist THEN `check`, `fix` and `ci:local` are composed from them, including `*:typecheck` and `lint:*` additions
+- WHEN no constituent exists THEN the composed script is not written
+
+### Requirement: Comment rules ship with oxc
+
+Source: #AO-4180 S26
+
+#### Scenario: Comment rules ship with oxc
+
+- WHEN a file has a plain `//` comment, a disable without rule names, or an enable with no matching disable THEN `bun run lint` reports it
+- WHEN it has a triple-slash reference or a directive with ` -- reason` THEN it does not
+
+### Requirement: bun-test has a coverage gate
+
+Source: #AO-4180 S27
+
+#### Scenario: bun-test has a coverage gate
+
+- WHEN a source file is under 0.8 line or function coverage, or no test imports it without an exemption, THEN `bun run test` fails and names it
+- WHEN aokit generated the file THEN the import check ignores it
+
+### Requirement: ADRs are checked
+
+Source: #AO-4180 S28
+
+#### Scenario: ADRs are checked
+
+- WHEN an ADR lacks `Date:`, is misnamed or is missing from the index THEN the `adr-docs` test fails and names the file
+- WHEN the Project is fresh THEN the test passes
+
+### Requirement: Simple Projects stay small
+
+Source: #AO-4180 S24
+
+#### Scenario: Simple Projects stay small
+
+- WHEN a Project selects none of `codex`, `agent-setup`, `agent-hooks` and `emet` THEN it gets no file from them
+- THEN renders stay deterministic and the curated digest baseline is current

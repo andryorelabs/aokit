@@ -2,7 +2,7 @@ import { defineModule } from "@aokit/module";
 
 export default defineModule({
   name: "bun-test",
-  version: "1.1.0",
+  version: "1.2.0",
   description: "Unit tests with Bun's built-in test runner.",
   provides: [
     { capability: "test-runner", cardinality: { max: 1 } },
@@ -10,6 +10,27 @@ export default defineModule({
   ],
   files: [
     { from: "files/smoke.test.ts", to: "tests/smoke.test.ts", target: "root", ownership: "seed" },
+    { from: "files/tsconfig.json", to: "tests/tsconfig.json", target: "root", ownership: "seed" },
+    { from: "files/bunfig.toml", to: "bunfig.toml", target: "root", ownership: "managed" },
+    { from: "files/setup.ts", to: "tests/setup.ts", target: "root", ownership: "seed" },
+    {
+      from: "files/coverage-exemptions.ts",
+      to: "tests/coverage-exemptions.ts",
+      target: "root",
+      ownership: "seed",
+    },
+    {
+      from: "files/support/untested-modules.ts",
+      to: "tests/support/untested-modules.ts",
+      target: "root",
+      ownership: "managed",
+    },
+    {
+      from: "files/untested-modules.ts",
+      to: "tests/untested-modules.test.ts",
+      target: "root",
+      ownership: "managed",
+    },
   ],
   deps: {
     devDependencies: {
@@ -23,7 +44,7 @@ export default defineModule({
       file: "AGENTS.md",
       region: "agents",
       content:
-        "\n## bun-test\n\nBun's built-in test runner runs the unit tests.\n\nCommands:\n\n- `bun run test`: run every `*.test.ts` file.\n\nKey files:\n\n- `tests/smoke.test.ts`: a starter test, yours to replace.\n",
+        "\n## bun-test\n\nBun's test runner runs the unit tests; each source file needs 0.8 line and function coverage.\n\n- `bun run test`: tests and coverage.\n- A `src/` module that no test imports needs a reason in `tests/coverage-exemptions.ts`.\n",
     },
     {
       op: "mergeJson",

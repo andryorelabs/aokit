@@ -5,6 +5,7 @@ import { conflictFile } from "../apply/conflicts.ts";
 import { apply, lockfileName, type ConflictWrite } from "../apply/index.ts";
 import { lockfileMissingError } from "../cli/errors.ts";
 import type { Plan } from "../engine/plan.ts";
+import { rootPackagePath } from "../engine/scripts.ts";
 import { Vfs, type FileContent } from "../engine/vfs.ts";
 import { processEnvironment } from "../env.ts";
 import { assertCleanTree, openGit } from "../git/index.ts";
@@ -16,6 +17,7 @@ import type { BuiltProject } from "../pipeline/build.ts";
 import { unifiedDiff } from "../project/diff.ts";
 import { runInstall } from "../project/install.ts";
 import { abortUpdate, writeUpdateMarker, type MarkerKind } from "../update/state.ts";
+import { baseWithoutUnknownScripts } from "./composed-base.ts";
 
 /** How a command produces the two Renders the merge works from. */
 interface LifecycleRender {
@@ -136,11 +138,20 @@ export async function runLifecycle(input: LifecycleInput): Promise<LifecycleResu
     (await input.beforeNext?.(hookContext)) ?? new Map<string, FileContent | undefined>();
   const next = await input.render.next(lockfile, base);
   const repository = await openGit(input.dir);
+  const readUser = (path: string): Promise<FileContent | undefined> =>
+    edits.has(path) ? Promise.resolve(edits.get(path)) : readUserFile(input.dir, path);
   const premerged = await mergeProject({
-    base: base?.plan.vfs ?? Vfs.empty(),
+    base:
+      base === undefined
+        ? Vfs.empty()
+        : baseWithoutUnknownScripts(
+            lockfile,
+            base.plan.vfs,
+            next.plan.vfs,
+            await readUser(rootPackagePath),
+          ),
     next,
-    readUser: (path) =>
-      edits.has(path) ? Promise.resolve(edits.get(path)) : readUserFile(input.dir, path),
+    readUser,
     lockfile,
     merger: createMerger(repository === null ? {} : { git: repository }),
     driftOf: input.driftOf,

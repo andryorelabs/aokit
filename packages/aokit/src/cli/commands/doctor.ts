@@ -91,12 +91,20 @@ async function readProjectLockfile(dir: string) {
   throw lockfileMissingError();
 }
 
-async function removeStashes(dir: string, git: Git | undefined): Promise<string[]> {
+/** The stashes an interrupted apply left behind, without the one an update marker keeps. */
+async function handleLeftoverStashes(
+  dir: string,
+  git: Git | undefined,
+  keepStashes: boolean,
+): Promise<{ kept: string[]; removed: string[] }> {
   const marker = await readUpdateMarker(dir, git);
-  const keep = marker === null ? [] : [marker.stashDirectory];
-  const leftovers = (await findLeftoverStash(dir)).filter((path) => !keep.includes(path));
-  if (leftovers.length === 0) return [];
-  return (await removeLeftoverStash(dir, keep)).map((path) => relative(dir, path));
+  const marked = marker === null ? [] : [marker.stashDirectory];
+  const leftovers = (await findLeftoverStash(dir)).filter((path) => !marked.includes(path));
+  if (leftovers.length === 0) return { kept: [], removed: [] };
+  const relativeToProject = (path: string): string => relative(dir, path);
+  if (keepStashes) return { kept: leftovers.map(relativeToProject), removed: [] };
+  const removed = await removeLeftoverStash(dir, marked);
+  return { kept: [], removed: removed.map(relativeToProject) };
 }
 
 function byState(files: DoctorReport["files"], state: DriftEntry["state"]): string[] {
@@ -108,12 +116,17 @@ function buildReport(
   upgradedFrom: number | null,
   entries: readonly DriftEntry[],
   projectProblems: readonly ProjectProblem[],
-  removedStashes: string[],
+  stashes: { readonly kept: readonly string[]; readonly removed: string[] },
 ): DoctorReport {
   const files = entries.map((entry) => ({ ...entry, fix: fixFor(entry) }));
   const problems: DoctorReport["problems"] = [
     ...projectProblems.map(({ kind, message, fix }) => ({ kind, message, fix })),
-    ...removedStashes.map((path) => ({
+    ...stashes.kept.map((path) => ({
+      kind: "stash" as const,
+      message: `An interrupted apply left a stash at ${path}.`,
+      fix: "Run `aokit doctor` in the CLI to remove it, after you copy anything you need from it.",
+    })),
+    ...stashes.removed.map((path) => ({
       kind: "stash" as const,
       message: `An interrupted apply left a stash at ${path}; doctor removed it.`,
       fix: "Check the files an apply may have changed with `aokit diff`.",
@@ -132,43 +145,49 @@ function buildReport(
       volatile: byState(files, "volatile"),
     },
     problems,
-    removedStashes,
+    removedStashes: stashes.removed,
   };
 }
 
-export const doctorCommand = defineCommand({
-  name: "doctor",
-  description: "Check the health of a Project: Drift states, integrity, Resolver and dependencies",
-  input: doctorInput,
-  output: doctorOutput,
-  async run(context, input) {
-    const dir = resolvePath(input.directory);
-    const { lockfile, upgradedFrom } = await readProjectLockfile(dir);
-    const git = (await openGit(dir)) ?? undefined;
-    const [drift, projectProblems] = await Promise.all([
-      classifyDrift(dir, lockfile, { git }),
-      checkProject(dir, lockfile, { cliVersion: context.version, bundledRegistryPath, git }),
-    ]);
-    const removedStashes = await removeStashes(dir, git);
-    const report = buildReport(
-      lockfile,
-      upgradedFrom,
-      drift.files,
-      projectProblems,
-      removedStashes,
-    );
-    const changedItem = projectProblems.find((problem) => problem.code === "REGISTRY_ITEM_CHANGED");
-    if (changedItem !== undefined) {
-      throw new AokitError("REGISTRY_ITEM_CHANGED", changedItem.message, changedItem.fix, report);
-    }
-    if (!report.clean) {
-      throw new AokitError(
-        "DRIFT",
-        "The Project differs from its Lockfile or has problems.",
-        "Apply the fix command listed next to each problem.",
-        report,
+/**
+ * Builds `doctor`. With `keepStashes` it reports leftover stashes and writes nothing; without it,
+ * as the CLI runs it, it removes them. It is an option of the command, never an input field, so no
+ * flag exposes it.
+ */
+export function createDoctorCommand({ keepStashes }: { readonly keepStashes: boolean }) {
+  return defineCommand({
+    name: "doctor",
+    description:
+      "Check the health of a Project: Drift states, integrity, Resolver and dependencies",
+    input: doctorInput,
+    output: doctorOutput,
+    async run(context, input) {
+      const dir = resolvePath(input.directory);
+      const { lockfile, upgradedFrom } = await readProjectLockfile(dir);
+      const git = (await openGit(dir)) ?? undefined;
+      const [drift, projectProblems] = await Promise.all([
+        classifyDrift(dir, lockfile, { git }),
+        checkProject(dir, lockfile, { cliVersion: context.version, bundledRegistryPath, git }),
+      ]);
+      const stashes = await handleLeftoverStashes(dir, git, keepStashes);
+      const report = buildReport(lockfile, upgradedFrom, drift.files, projectProblems, stashes);
+      const changedItem = projectProblems.find(
+        (problem) => problem.code === "REGISTRY_ITEM_CHANGED",
       );
-    }
-    return report;
-  },
-});
+      if (changedItem !== undefined) {
+        throw new AokitError("REGISTRY_ITEM_CHANGED", changedItem.message, changedItem.fix, report);
+      }
+      if (!report.clean) {
+        throw new AokitError(
+          "DRIFT",
+          "The Project differs from its Lockfile or has problems.",
+          "Apply the fix command listed next to each problem.",
+          report,
+        );
+      }
+      return report;
+    },
+  });
+}
+
+export const doctorCommand = createDoctorCommand({ keepStashes: false });
