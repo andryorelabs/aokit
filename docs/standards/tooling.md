@@ -75,7 +75,8 @@ Peers copy this list into their `oxlint.config.ts` as error-level rules, and a d
 - `typescript/consistent-type-imports`;
 - `typescript/no-unnecessary-condition`;
 - the JSDoc content rules, from the `jsdoc` plugin: `jsdoc/check-tag-names`, `jsdoc/empty-tags`, `jsdoc/implements-on-classes`, `jsdoc/no-defaults`, `jsdoc/require-param-name`, `jsdoc/require-property-name` and `jsdoc/require-returns-description`;
-- the eslint-comments hygiene set: `unicorn/no-abusive-eslint-disable`, `options.reportUnusedDisableDirectives` set to `"error"`, and `local/require-description` (a reason on every disable);
+- the eslint-comments hygiene set: `unicorn/no-abusive-eslint-disable`, `options.reportUnusedDisableDirectives` set to `"error"`, `local/require-description` (a reason on every disable), `local/no-unlimited-disable` (every disable names its rules) and `local/no-unused-enable` (no enable without its disable);
+- `local/no-non-doc-comments` (only TSDoc blocks and tool directive comments);
 - `local/no-unawaited-async-matcher` (an `expect(...).rejects` or `.resolves` is awaited or returned);
 - `jest/no-identical-title`;
 - the focused-test ban: `jest/no-focused-tests` plus a rule that rejects `.only` on `test`, `it` and `describe` imported from `bun:test`, which the jest rules do not see.
@@ -147,7 +148,6 @@ Astro repos add `customGroups` and this group order:
 
 Source comments are TSDoc blocks on declarations. Inline explanatory comments are not allowed: if code needs one, it needs a better name or a smaller function.
 
-- Enforced by a project-local rule, `local/no-non-doc-comments`, loaded as a jsPlugin.
+- Enforced by `local/no-non-doc-comments`, which the `oxc` Module ships in its `local` jsPlugin.
 - Tool directives that disable a rule need a reason: `// oxlint-disable-next-line <rule> -- <reason>`.
 - The rule **exempts tool directive comments** (for example `oxlint-disable`, `eslint-disable`, `@ts-expect-error`, `istanbul ignore`), because tools read them.
-- The rule is an optional Module setting: a Project can omit it.
