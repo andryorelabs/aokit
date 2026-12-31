@@ -6,6 +6,19 @@ The notes of each [GitHub Release](https://github.com/andryorelabs/aokit/release
 
 ## [Unreleased]
 
+### Added
+
+- `check`, `fix` and `ci:local` are composed from the root scripts the Modules add, and `AGENTS.md` starts with the check command.
+- New optional Modules: `codex`, `agent-setup`, `agent-hooks` and `emet`.
+- Read-only MCP tools `doctor`, `check` and `diff`.
+- `oxc` reports plain comments and unexplained lint disables, `bun-test` has a per-file coverage gate, `adr-docs` checks ADRs and the docs index, and `husky` adds local commit linting and pre-push rules.
+
+### Changed
+
+- The script names `check`, `fix` and `ci:local` are reserved: a Module that writes one fails.
+- Regions have a line budget and no longer list key files.
+- `renovate` groups, caps and schedules dependency updates.
+
 ## [0.4.0] - 2026-12-30
 
 ### Added
