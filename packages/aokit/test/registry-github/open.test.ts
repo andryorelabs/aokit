@@ -58,7 +58,7 @@ test("a github: source is pinned to the resolved SHA and read from the raw base 
   const server = await servedRepository();
   const git = countingLsRemote(`${sha}\trefs/heads/main\n`);
   const registry = await openRegistry(parseRegistrySource("github:acme/mods#main", sourceContext), {
-    cliVersion: "0.3.1",
+    cliVersion: "0.4.0",
     github: { lsRemote: git.lsRemote, rawBaseUrl: server.url },
   });
   expect(formatRegistrySource(registry.source)).toBe(`github:acme/mods#${sha}`);
@@ -73,7 +73,7 @@ test("reopening the recorded Pin never re-resolves the ref", async () => {
   const git = countingLsRemote(`${"f".repeat(40)}\trefs/heads/main\n`);
   const recorded = parseRegistrySource(`github:acme/mods#${sha}`, sourceContext);
   const registry = await openRegistry(recorded, {
-    cliVersion: "0.3.1",
+    cliVersion: "0.4.0",
     github: { lsRemote: git.lsRemote, rawBaseUrl: server.url },
   });
   expect(git.calls).toBe(0);
@@ -84,7 +84,7 @@ test("reopening the recorded Pin never re-resolves the ref", async () => {
 async function openFailure(source: string, lsRemote: () => Promise<string>): Promise<AokitError> {
   try {
     await openRegistry(parseRegistrySource(source, sourceContext), {
-      cliVersion: "0.3.1",
+      cliVersion: "0.4.0",
       github: { lsRemote, rawBaseUrl: "http://127.0.0.1:9" },
     });
   } catch (error) {
@@ -117,7 +117,7 @@ test("a pinned github: Module fetched once is served from the cache after the se
   const cacheDir = await mkdtemp(join(tmpdir(), "aokit-registry-github-cache-"));
   temporaryDirectories.push(cacheDir);
   const options = {
-    cliVersion: "0.3.1",
+    cliVersion: "0.4.0",
     cache: createRegistryCache({ dir: cacheDir }),
     github: { lsRemote: countingLsRemote("").lsRemote, rawBaseUrl: server.url },
   };

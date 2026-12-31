@@ -30,7 +30,7 @@ WORKDIR /app
 ENV NODE_ENV=production PORT=3000
 COPY --from=build --chown=bun:bun /app ./
 COPY --from=source --chown=bun:bun /env ./
-USER bun
-EXPOSE 3000
 ENTRYPOINT ["sh", "/app/docker/entrypoint.sh"]
+EXPOSE 3000
+USER bun
 CMD ["bun", "run", "start"]
