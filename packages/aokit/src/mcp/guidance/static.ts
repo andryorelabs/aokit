@@ -20,7 +20,7 @@ aokit turns a selection of **Modules** into a TypeScript **Project** and keeps t
 - \`directory\` is always an absolute path.
 - Nothing is written without a **Plan**: call \`plan\` or \`plan_add\` first and pass the returned \`planId\` to \`create\` or \`add\`.
 - The server never runs \`bun install\`; the result lists it under \`nextSteps\`.
-- The server never trusts a Registry on its own: pass it in \`trust\`.
+- The server never trusts a Registry on its own: pass it in \`trust\`, in the tools that have that field.
 - Every tool returns \`{ ok, data, error }\`; a failure carries \`error.code\`, \`error.message\` and \`error.fix\`.
 `,
   workflow: `# Workflow
@@ -54,7 +54,7 @@ You cannot apply an update or remove a Module here. Tell the user what you found
 
 - \`PLAN_REQUIRED\`: the \`planId\` was not issued in this session, was already used, or the input, the Release, the Lockfile or the Project changed. Plan again.
 - \`DIRTY_TREE\`: commit or stash the Project's uncommitted changes, then plan again.
-- \`REGISTRY_UNTRUSTED\`: the user must approve the Registry; list its name or source in \`trust\`.
+- \`REGISTRY_UNTRUSTED\`: the user must approve the Registry. In a tool with a \`trust\` field, list its name or source there. \`doctor\`, \`check\` and \`diff\` have none: the owner adds it to \`trustedRegistries\` in the user config, or trusts it with the CLI.
 - Resolution errors (\`CAPABILITY_CONFLICT\`, \`REQUIREMENT_UNMET\`, \`MODULE_UNKNOWN\`, \`CARDINALITY_EXCEEDED\`): change the \`modules\` selection as the \`fix\` says and plan again.
 `,
   modules: `# Modules
