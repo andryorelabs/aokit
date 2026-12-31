@@ -2,7 +2,7 @@ import { defineModule } from "@aokit/module";
 
 export default defineModule({
   name: "trigger-dev",
-  version: "1.1.0",
+  version: "1.1.1",
   description: "Background jobs and scheduled tasks with Trigger.dev.",
   provides: [{ capability: "jobs", cardinality: { max: 1 } }],
   files: [
@@ -54,7 +54,7 @@ export default defineModule({
       file: "AGENTS.md",
       region: "agents",
       content:
-        "\n## trigger-dev\n\nTrigger.dev runs background jobs on the jobs Target.\n\nCommands:\n\n- `bun run jobs:dev`: connect a local worker.\n- `bun run jobs:deploy`: deploy the tasks.\n\nKey files:\n\n- `trigger.config.ts`: the project config, with retries and the `jobs.build-extensions` point; set `TRIGGER_PROJECT_REF` in `.env`.\n- `src/trigger/hello-world.ts`: a sample task, yours to edit.\n\nSet `TRIGGER_SECRET_KEY` in `.env`; aokit never generates secrets.\n\nSkills:\n\n- `.claude/skills/trigger-dev/SKILL.md`: how to add and run tasks.\n",
+        "\n## trigger-dev\n\n- `bun run jobs:dev` connects a local worker; `bun run jobs:deploy` deploys the tasks.\n- Set `TRIGGER_SECRET_KEY` and `TRIGGER_PROJECT_REF` in `.env`; aokit never generates secrets.\n- Before writing Trigger.dev code, read `node_modules/trigger.dev/skills/`.\n",
     },
     {
       op: "appendRegion",
@@ -62,7 +62,7 @@ export default defineModule({
       file: "AGENTS.md",
       region: "prisma",
       content:
-        "\nTrigger.dev and Prisma:\n\n- `src/trigger/init.ts` disconnects Prisma while a run waits.\n- Set a small `DATABASE_POOL_MAX`, such as 2, in the Trigger.dev environment variables: every run has its own pool.\n- Set `DATABASE_URL` there too.\n",
+        "\nTrigger.dev and Prisma:\n- Import `prisma` in tasks from the module `src/trigger/init.ts` uses, so waiting runs disconnect it.\n- In the Trigger.dev environment variables set `DATABASE_URL` and a small `DATABASE_POOL_MAX`, such as 2: every run has its own pool.\n",
       when: "orm:prisma",
     },
     {
