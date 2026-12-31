@@ -6,6 +6,19 @@ export default defineModule({
   description: "Architecture Decision Records: a docs/adr folder with a template and an index.",
   provides: [{ capability: "docs:adr", cardinality: { max: 1 } }],
   files: [
+    { from: "files/docs/README.md", to: "docs/README.md", target: "root", ownership: "managed" },
+    {
+      from: "files/scripts/docs-index.ts",
+      to: "scripts/docs/docs-index.ts",
+      target: "root",
+      ownership: "managed",
+    },
+    {
+      from: "files/scripts.tsconfig.json",
+      to: "scripts/docs/tsconfig.json",
+      target: "root",
+      ownership: "seed",
+    },
     { from: "files/adr/README.md", to: "docs/adr/README.md", target: "root", ownership: "seed" },
     {
       from: "files/adr/template.md",
@@ -51,6 +64,7 @@ export default defineModule({
   ],
   deps: {
     devDependencies: {
+      "@types/bun": { range: "catalog", target: "root" },
       "@types/node": { range: "catalog", target: "root", when: "test-runner:vitest" },
     },
   },
@@ -61,7 +75,23 @@ export default defineModule({
       file: "AGENTS.md",
       region: "agents",
       content:
-        "\n## adr-docs\n\nArchitecture decisions live in `docs/adr/`, and project terms in `GLOSSARY.md`.\n\nKey files:\n\n- `docs/adr/README.md`: the ADR index; add a row for every new ADR.\n- `docs/adr/0000-template.md`: copy it as `NNNN-kebab-title.md`.\n- `GLOSSARY.md`: the project vocabulary; use these terms in code and docs.\n- `.claude/skills/add-adr/SKILL.md`: how to write an ADR.\n",
+        "\n## adr-docs\n\n- Read the ADRs in `docs/adr/` that touch your area; flag a contradiction instead of overriding it.\n- A new ADR copies `docs/adr/0000-template.md` to `NNNN-kebab-title.md` and gets a row in `docs/adr/README.md`.\n- Use the terms of `GLOSSARY.md` in code and docs.\n- Link every new file under `docs/` from `docs/README.md` or an index it reaches; `bun run lint:docs-index` checks it.\n",
+    },
+    {
+      op: "mergeJson",
+      target: "root",
+      file: "package.json",
+      value: { scripts: { "lint:docs-index": "bun scripts/docs/docs-index.ts" } },
+    },
+  ],
+  extensionPoints: [
+    {
+      name: "docs.index",
+      version: "1.0.0",
+      target: "root",
+      kind: "region",
+      anchor: "index",
+      file: "docs/README.md",
     },
   ],
 });
