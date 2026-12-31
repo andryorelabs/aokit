@@ -17,7 +17,21 @@ test.each(["single", "monorepo"] as const)(
     const manifest = packageSchema.parse(JSON.parse(String(built.plan.vfs.read("package.json"))));
     expect(manifest.scripts.prepare).toBe("husky");
     expect(manifest.devDependencies.husky).toBe("^9.1.7");
-    expect(built.plan.vfs.paths().some((path) => path.startsWith(".husky/"))).toBe(false);
+    expect(built.plan.vfs.paths().filter((path) => path.startsWith(".husky/"))).toEqual([
+      ".husky/pre-push",
+    ]);
+  },
+);
+
+test.each(["main", "develop"])(
+  "husky passes the trunk %s to the pre-push script",
+  async (trunk) => {
+    const built = await buildSelection(["husky"], "single", { husky: { trunk } });
+    if (!built.ok) throw new Error(built.error.message);
+    const { vfs } = built.plan;
+    expect(String(vfs.read(".husky/pre-push"))).toBe(`bun scripts/pre-push.ts ${trunk}\n`);
+    expect(vfs.has("scripts/pre-push.ts")).toBe(true);
+    expect(String(vfs.read("AGENTS.md"))).toContain(`pushes to \`${trunk}\``);
   },
 );
 

@@ -2,12 +2,30 @@ import { defineModule } from "@aokit/module";
 
 export default defineModule({
   name: "husky",
-  version: "1.0.1",
+  version: "1.1.0",
   description: "Git hooks managed with Husky.",
   provides: [{ capability: "git-hooks", cardinality: { max: 1 } }],
+  answers: {
+    trunk: {
+      type: "select",
+      message: "Trunk branch that pull requests target",
+      choices: ["main", "develop"],
+      default: "main",
+    },
+  },
+  files: [
+    { from: "files/pre-push", to: ".husky/pre-push", target: "root", ownership: "managed" },
+    {
+      from: "files/scripts/pre-push.ts",
+      to: "scripts/pre-push.ts",
+      target: "root",
+      ownership: "managed",
+    },
+  ],
   deps: {
     devDependencies: {
       husky: { range: "catalog" },
+      "@types/bun": { range: "catalog", target: "root" },
     },
   },
   ops: [
@@ -17,7 +35,7 @@ export default defineModule({
       file: "AGENTS.md",
       region: "agents",
       content:
-        "\n## husky\n\nHusky runs Git hooks for this Project.\n\nKey files:\n\n- `.husky/`: one file per hook, written by the Modules that own the hook.\n- `package.json`: the `prepare` script installs the hooks after `bun install`.\n",
+        "\n## husky\n\nHusky runs the Git hooks in `.husky/`, installed by the `prepare` script.\n\n`pre-push` refuses pushes to `{{trunk}}` or `main` and badly named branches, then runs `typecheck` and `format:check` where those scripts exist. Its rules are in `scripts/pre-push.ts`.\n",
     },
     {
       op: "mergeJson",
