@@ -35,6 +35,7 @@ import {
   diffVfs,
   hashVfs,
 } from "./plan.ts";
+import { applyComposedScripts, assertNoComposedScriptWritten, rootPackagePath } from "./scripts.ts";
 import {
   type FileContent,
   type Ownership,
@@ -291,8 +292,8 @@ function* modulePasses<Module>(
 /**
  * Builds the Plan: drops the entries their guards make inactive, runs Modules serially in the
  * given order against a VFS, emitting `files` into Layout-resolved Targets and running Ops, applies
- * each manifest's `deps` and `env` and the workspace wiring, then formats what this build wrote and
- * diffs against `base`.
+ * each manifest's `deps` and `env`, the workspace wiring and the composed root scripts, then
+ * formats what this build wrote and diffs against `base`.
  */
 export async function buildPlan(options: BuildPlanOptions): Promise<BuiltPlan> {
   const { layout, context } = options;
@@ -397,6 +398,9 @@ export async function buildPlan(options: BuildPlanOptions): Promise<BuiltPlan> {
       }
       producers.set(path, incoming);
       sharedEdits.flush(path);
+      if (path === rootPackagePath) {
+        assertNoComposedScriptWritten(manifest.name, base.read(path), content);
+      }
       work.write(path, content, {
         ownership,
         ...(file.mode === undefined ? {} : { mode: file.mode }),
@@ -445,8 +449,11 @@ export async function buildPlan(options: BuildPlanOptions): Promise<BuiltPlan> {
         },
         write: (path, content, writeOptions) => {
           flushBeforeAccess(path);
-          scratch.write(path, content, writeOptions);
           const normalized = normalizeProjectPath(path);
+          if (normalized === rootPackagePath) {
+            assertNoComposedScriptWritten(manifest.name, scratch.read(path), content);
+          }
+          scratch.write(path, content, writeOptions);
           if (overridden) {
             log.addOverridden(normalized, manifest.name, { kind: "op", op: op.op });
           } else {
@@ -509,6 +516,11 @@ export async function buildPlan(options: BuildPlanOptions): Promise<BuiltPlan> {
   wireWorkspaces(
     vfsView(work, () => undefined),
     layout,
+  );
+  applyComposedScripts(
+    vfsView(work, (path) => {
+      log.add(path, coreOwner, { kind: "op", op: "compose-scripts" });
+    }),
   );
 
   let finalVfs = work;

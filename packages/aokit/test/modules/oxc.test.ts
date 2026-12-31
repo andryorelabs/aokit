@@ -63,6 +63,9 @@ describe("oxc", () => {
     const built = await build(layout);
     const flags = `--ignore-pattern "**/node_modules/**" --ignore-pattern "**/generated/**" -c ${config}`;
     expect(parsed(built.plan.vfs.read("package.json"))).toHaveProperty("scripts", {
+      check: "bun run lint && bun run format:check",
+      "ci:local": "bun install --frozen-lockfile && bun run check",
+      fix: "bun run format:write && bun run lint:fix",
       lint: `oxlint --type-aware --deny-warnings ${flags}`,
       "lint:fix": `oxlint --type-aware --fix ${flags}`,
       "format:check": "oxfmt --check",
