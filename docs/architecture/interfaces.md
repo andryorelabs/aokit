@@ -82,7 +82,7 @@ The layer holds no generation logic: it calls the Registry client, Resolver and 
 - **Absolute directory.** `directory` must be an absolute path; a relative one is `INVALID_INPUT`, because the server's working directory is not something an agent can know.
 - **No stdout noise.** stdout carries only MCP protocol frames. Logs, progress and warnings go to stderr, or are returned inside the result. No spinner, prompt or color is ever initialized in this mode.
 - **Uniform result.** Every tool returns `{ ok, data, error }`, with `error = { code, message, fix }` when `ok` is false, matching [`--json`](cli-ux.md#--json). Resolver failures are results, not protocol errors.
-- **Annotations.** Read-only tools set `readOnlyHint: true`; `create` and `add` set `destructiveHint: true` because they write to disk.
+- **Annotations.** Read-only tools set `readOnlyHint: true`; `doctor`, `check` and `diff` change no file in the Project and need no `planId`; `create` and `add` set `destructiveHint: true` because they write to disk.
 
 ### Tools
 
@@ -94,6 +94,9 @@ The layer holds no generation logic: it calls the Registry client, Resolver and 
 | `create`       | Apply a previously planned `create`. Writes the Project. `destructiveHint: true`.                                              | the explicit `create` input plus `{ planId }`                                                      | the `create` output data plus `{ nextSteps }`                                                                   |
 | `plan_add`     | Resolve adding Modules to an existing Project (read from its Lockfile) and return the Plan.                                    | the explicit `add` input                                                                           | the `add` output data (`added`, `pulledIn`, `conflicts`, `plan`, `reproduce`, ...) plus `{ planId, nextSteps }` |
 | `add`          | Apply a previously planned `add`. Writes files and the Lockfile. `destructiveHint: true`.                                      | the explicit `add` input plus `{ planId }`                                                         | the `add` output data plus `{ nextSteps }`                                                                      |
+| `doctor`       | Report Drift, Project problems and leftover stashes. Removes nothing, unlike the CLI `doctor`.                                 | `{ directory }`                                                                                    | the `doctor` output data; findings are `DRIFT` or `REGISTRY_ITEM_CHANGED` with the same data                    |
+| `check`        | Report newer Release and Module versions.                                                                                      | `{ directory }`                                                                                    | `{ release, modules }`; an update is `UPDATE_AVAILABLE` with `{ modules }`                                      |
+| `diff`         | Show how managed files differ from their Render, or what a target Release changes. Migrations run in memory.                   | `{ directory, to }` (`to` is `null` for none)                                                      | `{ files, diff }`                                                                                               |
 
 Notes:
 
@@ -101,7 +104,7 @@ Notes:
 - `reproduce` is the printed reproducible command, so the agent can tell the user exactly what ran.
 - `answer` keeps the CLI shape: a list of `module.key=value` strings.
 - `nextSteps` is data (for example `bun install`); the server never runs the install, as it is outside the [deterministic phase](engine.md#determinism).
-- `remove` and `update` are CLI-only in v1: they can leave merge conflicts that need a human, which does not fit a single-shot tool call.
+- `remove` and `update` are CLI-only in v1, run by the owner: they can leave merge conflicts that need a human, which does not fit a single-shot tool call.
 - `error.code` is a stable specific code (`CAPABILITY_CONFLICT`, `PLAN_REQUIRED`, `DIRTY_TREE`, ...). Each code belongs to one category of the [exit-code table](cli-ux.md#exit-codes) (usage, resolution, precondition, failure), which is what the CLI turns into its exit code; MCP has no exit codes, so the specific code is the contract.
   Example result (`plan`, failing resolution):
 
