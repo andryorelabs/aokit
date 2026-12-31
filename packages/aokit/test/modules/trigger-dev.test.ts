@@ -40,10 +40,10 @@ describe("trigger-dev", () => {
     expect(vfs.has(".claude/skills/trigger-dev/SKILL.md")).toBe(true);
     expect(String(vfs.read(".env"))).toContain("TRIGGER_SECRET_KEY=");
     const manifest = parseJson(vfs, "package.json");
-    expect(manifest.dependencies).toMatchObject({ "@trigger.dev/sdk": "^4.8.3" });
+    expect(manifest.dependencies).toMatchObject({ "@trigger.dev/sdk": "^4.9.10" });
     expect(manifest.devDependencies).toMatchObject({
-      "@trigger.dev/build": "^4.8.3",
-      "trigger.dev": "^4.8.3",
+      "@trigger.dev/build": "^4.9.10",
+      "trigger.dev": "^4.9.10",
     });
     expect(manifest.scripts?.["jobs:dev"]).toBe("bun run --cwd . trigger dev");
   });

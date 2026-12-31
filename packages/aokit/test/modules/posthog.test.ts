@@ -95,7 +95,7 @@ describe("posthog", () => {
 
   test("adds its new dependencies to the draft Catalog", () => {
     expect(draftCatalog().dependencies).toMatchObject({
-      "posthog-node": "^6.14.1",
+      "posthog-node": "^6.13.5",
       "@posthog/nextjs-config": "^2.0.1",
       "server-only": "^0.0.1",
     });

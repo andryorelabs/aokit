@@ -159,6 +159,10 @@ Release `2026.12.2` publishes `release-skills` 1.0.0 and the Pending version of 
 
 Release `2026.12.3` publishes `wxt-web` 1.0.0 and the Pending version of every other Module that spec AO-4154 changed. Its Catalog, `registry-src/catalog/2026.12.3.json`, is `2026.12.2` plus `@astrojs/ts-content-mapper`, `@t3-oss/env-nextjs`, `shadcn` and `typescript7`, with a new `typescript7` pin group; all Catalog fragments are deleted. The manifests use the `when` and `unless` guards of [ADR 0031](../adr/0031-capability-guards-and-answers-in-op-values.md), which older CLIs reject, so the index requires CLI `0.3.1`.
 
+## Added in Release 2026.12.4
+
+Release `2026.12.4` publishes the Next.js stack Modules at parity: `better-auth`, `docker`, `posthog`, `react-email` and `resend` 2.0.0, `next` 1.3.0, `next-intl` and `coolify` 1.2.0, and `dotenvx`, `postgres-compose`, `prisma` and `trigger-dev` 1.1.0. Its Catalog, `registry-src/catalog/2026.12.4.json`, is `2026.12.3` plus `@posthog/nextjs-config`, `@trigger.dev/build`, `auth`, `posthog-node` and `server-only`; all Catalog fragments are deleted. It also raises `next` to `^16.5.3`, `better-auth` to `^1.7.32` (the same range as `auth`), `next-intl` to `^4.17.5`, `resend` to `^6.51.2`, `posthog-js` to `^1.467.13`, and `trigger.dev` and `@trigger.dev/sdk` to `^4.9.10` (the same range as `@trigger.dev/build`). Older CLIs order Modules differently, so the index requires CLI `0.4.0`.
+
 ## Consistency checks
 
 Every row above should satisfy, and a reviewer can check mechanically:

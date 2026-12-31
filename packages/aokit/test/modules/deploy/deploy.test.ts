@@ -130,7 +130,8 @@ test.each([
       `COPY --from=build --chown=bun:bun /app/${web}/.next/standalone ./`,
     );
     expect(dockerfile).toContain(`target=/app/${web}/.next/cache`);
-    expect(dockerfile).toContain(`CMD ["bun", "${web}/server.js"]`);
+    expect(dockerfile).toContain("bun pm pkg delete scripts.prestart scripts.poststart");
+    expect(dockerfile).toContain(`pkg set scripts.start="exec bun ${web}/server.js"`);
     const nodeBinary = dockerfile.indexOf("/usr/local/bin/node /usr/local/bin/node");
     expect(nodeBinary).toBeGreaterThan(-1);
     expect(nodeBinary).toBeLessThan(dockerfile.indexOf("bun run build"));
@@ -176,6 +177,7 @@ test.each(layouts)("both Dockerfiles are pinned, cached and non-root (%s)", asyn
     expect(release).toContain("PORT=3000");
     expect(release.indexOf("USER bun\n")).toBeGreaterThan(release.lastIndexOf("COPY"));
     expect(release).toContain("docker/entrypoint.sh");
+    expect(release).toEndWith('\nEXPOSE 3000\nUSER bun\nCMD ["bun", "run", "start"]\n');
   }
 });
 

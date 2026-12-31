@@ -1,0 +1,176 @@
+{
+  "$schema": "https://aokit.andryore.dev/schema/module/v1.json",
+  "conflicts": [],
+  "deps": {
+    "dependencies": {
+      "@posthog/nextjs-config": {
+        "range": "catalog"
+      },
+      "posthog-js": {
+        "range": "catalog"
+      },
+      "posthog-node": {
+        "range": "catalog"
+      },
+      "server-only": {
+        "range": "catalog"
+      }
+    }
+  },
+  "description": "Product analytics with PostHog.",
+  "env": [
+    {
+      "example": "",
+      "key": "NEXT_PUBLIC_POSTHOG_KEY",
+      "schema": "z.string().min(1).optional()",
+      "scope": "web",
+      "visibility": "client"
+    },
+    {
+      "example": "https://us.i.posthog.com",
+      "key": "NEXT_PUBLIC_POSTHOG_HOST",
+      "schema": "z.url().optional()",
+      "scope": "web",
+      "visibility": "client"
+    },
+    {
+      "example": "",
+      "key": "POSTHOG_API_KEY",
+      "scope": "web"
+    },
+    {
+      "example": "",
+      "key": "POSTHOG_PROJECT_ID",
+      "scope": "web"
+    }
+  ],
+  "extensionPoints": [],
+  "files": [
+    {
+      "from": "files/src/instrumentation-client.ts",
+      "ownership": "managed",
+      "target": "web",
+      "to": "src/instrumentation-client.ts"
+    },
+    {
+      "from": "files/src/analytics/distinct-id.ts",
+      "ownership": "managed",
+      "target": "web",
+      "to": "src/analytics/distinct-id.ts"
+    },
+    {
+      "from": "files/src/analytics/rewrites.ts",
+      "ownership": "managed",
+      "target": "web",
+      "to": "src/analytics/rewrites.ts"
+    },
+    {
+      "from": "files/src/analytics/request-error.ts",
+      "ownership": "managed",
+      "target": "web",
+      "to": "src/analytics/request-error.ts"
+    },
+    {
+      "from": "files/src/analytics/source-maps.ts",
+      "ownership": "managed",
+      "target": "web",
+      "to": "src/analytics/source-maps.ts"
+    },
+    {
+      "from": "files/src/server/posthog.ts",
+      "ownership": "managed",
+      "target": "web",
+      "to": "src/server/posthog.ts"
+    }
+  ],
+  "migrations": [],
+  "name": "posthog",
+  "ops": [
+    {
+      "content": "\n## posthog\n\nPostHog product analytics and error tracking for the Next web Target (Next only in v1). The browser talks to PostHog through `/ingest` on this origin, and nothing starts while `NEXT_PUBLIC_POSTHOG_KEY` is unset.\n\nKey files:\n\n- `src/instrumentation-client.ts`: initializes posthog-js with exception capture and masked personal data and inputs.\n- `src/analytics/rewrites.ts`: the `/ingest` rewrites to the host in `NEXT_PUBLIC_POSTHOG_HOST`.\n- `src/server/posthog.ts`: `getPostHogServer()`, the server client, or null without a key.\n- `src/analytics/request-error.ts`: captures server request errors with the distinct id from the PostHog cookie (`src/analytics/distinct-id.ts`).\n- `src/analytics/source-maps.ts`: uploads source maps during the build when `POSTHOG_API_KEY` and `POSTHOG_PROJECT_ID` are both set; a failed upload does not stop the build.\n",
+      "file": "AGENTS.md",
+      "op": "appendRegion",
+      "region": "agents",
+      "target": "root"
+    },
+    {
+      "expression": "true",
+      "extensionPoint": "next.config",
+      "key": "skipTrailingSlashRedirect",
+      "op": "registerAt",
+      "range": "^1",
+      "target": "web"
+    },
+    {
+      "extensionPoint": "next.rewrites",
+      "from": "./src/analytics/rewrites",
+      "named": ["postHogHost", "postHogRewrites"],
+      "op": "addImport",
+      "range": "^1",
+      "target": "web"
+    },
+    {
+      "element": "...postHogRewrites(postHogHost(process.env.NEXT_PUBLIC_POSTHOG_HOST))",
+      "extensionPoint": "next.rewrites",
+      "op": "addToArray",
+      "range": "^1",
+      "target": "web"
+    },
+    {
+      "extensionPoint": "next.plugins",
+      "from": "./src/analytics/source-maps",
+      "named": ["withPostHogSourceMaps"],
+      "op": "addImport",
+      "range": "^1.1",
+      "target": "web"
+    },
+    {
+      "element": "withPostHogSourceMaps",
+      "extensionPoint": "next.plugins",
+      "op": "addToArray",
+      "range": "^1.1",
+      "target": "web"
+    },
+    {
+      "element": "\"/ingest\"",
+      "extensionPoint": "next.proxy-bypass",
+      "op": "addToArray",
+      "range": "^1",
+      "target": "web"
+    },
+    {
+      "extensionPoint": "next.request-error-handlers",
+      "from": "./analytics/request-error",
+      "named": ["captureRequestError"],
+      "op": "addImport",
+      "range": "^1",
+      "target": "web"
+    },
+    {
+      "element": "captureRequestError",
+      "extensionPoint": "next.request-error-handlers",
+      "op": "addToArray",
+      "range": "^1",
+      "target": "web"
+    }
+  ],
+  "override": [],
+  "provides": [
+    {
+      "capability": "analytics",
+      "cardinality": {
+        "max": 1
+      }
+    }
+  ],
+  "requires": [
+    "web:app-router",
+    "ext:next.config@^1",
+    "ext:next.plugins@^1.1",
+    "ext:next.rewrites@^1",
+    "ext:next.proxy-bypass@^1",
+    "ext:next.request-error-handlers@^1"
+  ],
+  "schemaVersion": 1,
+  "version": "2.0.0"
+}

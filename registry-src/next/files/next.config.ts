@@ -13,6 +13,32 @@ type ConfigFunction = (phase: string, context: ConfigContext) => NextConfig | Pr
 
 type Plugin = (config: NextConfig) => NextConfig | ConfigFunction | Promise<NextConfig>;
 
+type Config = NextConfig | ConfigFunction;
+
+type ConfigStep = (config: Config) => Config;
+
+type ConfigSteps = Readonly<{
+  reduce: (apply: (config: Config, step: ConfigStep) => Config, initial: Config) => Config;
+}>;
+
+/**
+ * Lets a plugin follow one that is async or returns a config function. A plain configuration stays
+ * a plain object, so code that wraps the default export can still read its keys.
+ */
+function toConfigStep(plugin: Plugin): ConfigStep {
+  return (config) => {
+    const applied =
+      typeof config === "function"
+        ? async (phase: string, context: ConfigContext) => plugin(await config(phase, context))
+        : plugin(config);
+    if (typeof applied !== "function" && !(applied instanceof Promise)) return applied;
+    return async (phase, context) => {
+      const resolved = await (typeof applied === "function" ? applied(phase, context) : applied);
+      return typeof resolved === "function" ? resolved(phase, context) : resolved;
+    };
+  };
+}
+
 /**
  * Rewrites applied by Next.
  */
@@ -53,17 +79,11 @@ export const nextConfig: NextConfig = {
 /**
  * Wrappers applied to the configuration in order. One may return a config function.
  */
-export const plugins: Plugin[] = [];
+export const configPlugins: Plugin[] = [];
 
 /**
- * Applies the plugins and resolves the config functions they return.
+ * The wrappers as steps that also accept, and resolve, the config function of the step before.
  */
-export default async function createConfig(
-  phase: string,
-  context: ConfigContext,
-): Promise<NextConfig> {
-  return plugins.reduce<Promise<NextConfig>>(async (previous, plugin) => {
-    const applied = await plugin(await previous);
-    return typeof applied === "function" ? applied(phase, context) : applied;
-  }, Promise.resolve(nextConfig));
-}
+export const plugins: ConfigSteps = configPlugins.map(toConfigStep);
+
+export default plugins.reduce((config, plugin) => plugin(config), nextConfig);

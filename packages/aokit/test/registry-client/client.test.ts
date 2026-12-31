@@ -27,7 +27,7 @@ import {
 } from "../registry-remote/served-registry.ts";
 
 const bundledRegistryPath = resolve(import.meta.dir, "..", "..", "..", "..", "registry");
-const context = { cliVersion: "0.3.1" };
+const context = { cliVersion: "0.4.0" };
 const sourceContext = { projectDir: join(resolve("/work"), "app"), bundledRegistryPath };
 const temporaryDirectories: string[] = [];
 

@@ -446,7 +446,7 @@ test("better-auth places dependencies in the web Target", async () => {
 
   const single = await renderFiles("single", false);
   const manifest = packageSchema.parse(JSON.parse(single["package.json"] ?? ""));
-  expect(manifest.dependencies?.["better-auth"]).toBe("^1.7.18");
+  expect(manifest.dependencies?.["better-auth"]).toBe("^1.7.32");
   expect(manifest.devDependencies?.auth).toBe("^1.7.32");
   expect(JSON.stringify([web, db, manifest])).not.toContain("@better-auth/cli");
 });
