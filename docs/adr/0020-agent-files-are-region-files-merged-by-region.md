@@ -2,6 +2,7 @@
 
 Status: Accepted (2026-11-04)
 Revised: 2026-11-08, Regions in any text file (AO-2914)
+Revised: 2026-12-31, skills mirrored for Codex and Next's own Agent file blocks turned off
 Spec: S1 to S13 (phase 6b spec), S3 (AO-2914)
 Architecture: [Interfaces: agent files](../architecture/interfaces.md#agent-files-in-generated-projects), [Engine: marker regions](../architecture/engine.md#marker-regions), [Lockfile: Region files](../architecture/lockfile.md#region-files)
 
@@ -19,6 +20,8 @@ Architecture: [Interfaces: agent files](../architecture/interfaces.md#agent-file
 - **Hash over Regions.** The Lockfile hash of a Region file covers only its normalized aokit Regions. Text outside markers is not drift; an edit inside a Region is `modified`.
 - **Core owner.** aokit itself contributes the `aokit:header` Region (Layout, Target table, commands) and `CLAUDE.md`'s `aokit:claude` Region (`@AGENTS.md`). The name `aokit` is a reserved pseudo-owner in the Lockfile and in Provenance. No Module may be named `aokit` or write these two paths through `files[]`.
 - **Skills.** A Skill is a plain `files[]` entry at `.claude/skills/<name>/SKILL.md` owned by its Module. `registry:build` checks its frontmatter: `name` equals the directory and `description` is not empty.
+- **Skills for Codex.** Codex reads `.agents/skills`. When the `codex` Module is selected, the engine copies every rendered `.claude/skills/**` file there, with the same owner and Ownership mode. They are copies because the virtual file system has no symlinks and the Lockfile hashes files (revised 2026-12-31).
+- **Next's own blocks.** `next dev` writes managed blocks into `AGENTS.md`, and in the `monorepo` Layout an extra untracked file in the web Target. aokit turns them off with `agentRules: false` and `experimental.agentUpgrade: false`, and owns the docs pointer itself ([ADR 0034](0034-agent-context-budget-and-docs-pointers.md)) (revised 2026-12-31).
 
 ## Consequences
 

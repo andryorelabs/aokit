@@ -92,6 +92,9 @@ Every Markdown file under `docs/` has a row here; a test fails when one is missi
 | [adr/0031-capability-guards-and-answers-in-op-values.md](adr/0031-capability-guards-and-answers-in-op-values.md)                         | 0031. Capability guards and Answers in Op values                                                      |
 | [adr/0032-trunk-is-a-shared-module-answer.md](adr/0032-trunk-is-a-shared-module-answer.md)                                               | 0032. Trunk is a shared Module Answer                                                                 |
 | [adr/0033-next-request-pipeline-extension-points.md](adr/0033-next-request-pipeline-extension-points.md)                                 | 0033. Next request pipeline Extension points                                                          |
+| [adr/0034-agent-context-budget-and-docs-pointers.md](adr/0034-agent-context-budget-and-docs-pointers.md)                                 | 0034. Agent files have a context budget and point to installed docs                                   |
+| [adr/0035-test-layers-are-named-by-file-suffix.md](adr/0035-test-layers-are-named-by-file-suffix.md)                                     | 0035. Test layers are named by file suffix                                                            |
+| [adr/0036-root-scripts-are-composed-from-module-scripts.md](adr/0036-root-scripts-are-composed-from-module-scripts.md)                   | 0036. `check`, `fix` and `ci:local` are composed from Module scripts                                  |
 
 ## Brand
 
