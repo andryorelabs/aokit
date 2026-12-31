@@ -21,6 +21,12 @@ export default defineModule({
       target: "root",
       ownership: "managed",
     },
+    {
+      from: "files/scripts.tsconfig.json",
+      to: "scripts/tsconfig.json",
+      target: "root",
+      ownership: "seed",
+    },
   ],
   deps: {
     devDependencies: {
@@ -35,7 +41,7 @@ export default defineModule({
       file: "AGENTS.md",
       region: "agents",
       content:
-        "\n## husky\n\nHusky runs the Git hooks in `.husky/`, installed by the `prepare` script.\n\n`pre-push` refuses pushes to `{{trunk}}` or `main` and badly named branches, then runs `typecheck` and `format:check` where those scripts exist. Its rules are in `scripts/pre-push.ts`.\n",
+        "\n## husky\n\nHusky runs the Git hooks in `.husky/`, installed by the `prepare` script.\n\n`pre-push` refuses pushes to `main` or the trunk (`{{trunk}}`) and badly named branches, then runs `typecheck` and `format:check` where those scripts exist. Its rules are in `scripts/pre-push.ts`.\n",
     },
     {
       op: "mergeJson",

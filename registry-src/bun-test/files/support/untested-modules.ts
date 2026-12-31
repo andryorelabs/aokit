@@ -32,7 +32,7 @@ function transpilerFor(path: string): Bun.Transpiler {
 }
 
 function isSourceModule(root: string, path: string): boolean {
-  if (!/(?:^|\/)src\//.test(path) || /(?:^|\/)tests\//.test(path)) return false;
+  if (!/(?:^|\/)src\//.test(path) || /(?:^|\/)(?:tests|generated)\//.test(path)) return false;
   if (testPattern.test(path) || path.endsWith(".d.ts")) return false;
   const code = transpilerFor(path).transformSync(readFileSync(join(root, path), "utf8"));
   return code.trim() !== "";
