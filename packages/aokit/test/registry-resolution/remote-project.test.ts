@@ -21,6 +21,7 @@ import {
   served,
   snapshotTree,
   temporaryDirectory,
+  registryCopyTimeoutMs,
 } from "./support.ts";
 
 afterEach(cleanUp);
@@ -125,49 +126,58 @@ test("a broken newer version of a locked remote Module never fails doctor or rem
   expect(removed).toMatchObject({ ok: true });
 });
 
-test("add resolves a remote Module's requires from the same remote Registry", async () => {
-  const context = await isolatedContext();
-  const server = served(await namedRegistryCopy("acme"));
-  const project = await createRemoteProject(context, server, "oxc");
-  const added = await runCommand(addCommand, context, {
-    ...lifecycleDefaults,
-    directory: project,
-    modules: ["coolify"],
-  });
-  expect(added).toMatchObject({ ok: true, data: { added: ["coolify"], pulledIn: ["docker"] } });
-  const lockfile = await readLockfileJson(project);
-  expect(lockfile.modules.coolify?.registry).toBe("acme");
-  expect(lockfile.modules.docker?.registry).toBe("acme");
-});
-
-test("a kept offline index never moves the Project to a Release it does not record", async () => {
-  const context = await isolatedContext();
-  const server = served(await namedRegistryCopy("acme"));
-  const project = await createRemoteProject(context, server, "oxc");
-  const release: string = (await readLockfileJson(project)).registries.acme?.release ?? "";
-  await server.stop();
-  const forgedRelease = "2099.1.0";
-  const currentCatalog = keptCopy(context, `${server.url}/catalog/${release}.json`);
-  const forgedCatalog = keptCopy(context, `${server.url}/catalog/${forgedRelease}.json`);
-  const catalog = parseJsonRecord(await readFile(currentCatalog, "utf8"));
-  catalog.release = forgedRelease;
-  const forgedText = `${JSON.stringify(catalog, null, 2)}\n`;
-  await writeFile(forgedCatalog, forgedText, "utf8");
-  await editJson(keptCopy(context, `${server.url}/index.json`), (index) => {
-    const releases: unknown = index.releases;
-    if (typeof releases !== "object" || releases === null) throw new Error("index lacks releases");
-    index.release = forgedRelease;
-    Reflect.set(releases, forgedRelease, {
-      path: `catalog/${forgedRelease}.json`,
-      integrity: computeIntegrity(forgedText),
+test(
+  "add resolves a remote Module's requires from the same remote Registry",
+  async () => {
+    const context = await isolatedContext();
+    const server = served(await namedRegistryCopy("acme"));
+    const project = await createRemoteProject(context, server, "oxc");
+    const added = await runCommand(addCommand, context, {
+      ...lifecycleDefaults,
+      directory: project,
+      modules: ["coolify"],
     });
-  });
-  const before = await snapshotTree(project);
-  const updated = await runCommand(updateCommand, context, {
-    ...lifecycleDefaults,
-    directory: project,
-  });
-  expect(updated).toMatchObject({ ok: false, error: { code: "REGISTRY_INTEGRITY_MISMATCH" } });
-  expect(JSON.stringify(updated)).toContain(forgedRelease);
-  expect(await snapshotTree(project)).toEqual(before);
-});
+    expect(added).toMatchObject({ ok: true, data: { added: ["coolify"], pulledIn: ["docker"] } });
+    const lockfile = await readLockfileJson(project);
+    expect(lockfile.modules.coolify?.registry).toBe("acme");
+    expect(lockfile.modules.docker?.registry).toBe("acme");
+  },
+  registryCopyTimeoutMs,
+);
+
+test(
+  "a kept offline index never moves the Project to a Release it does not record",
+  async () => {
+    const context = await isolatedContext();
+    const server = served(await namedRegistryCopy("acme"));
+    const project = await createRemoteProject(context, server, "oxc");
+    const release: string = (await readLockfileJson(project)).registries.acme?.release ?? "";
+    await server.stop();
+    const forgedRelease = "2099.1.0";
+    const currentCatalog = keptCopy(context, `${server.url}/catalog/${release}.json`);
+    const forgedCatalog = keptCopy(context, `${server.url}/catalog/${forgedRelease}.json`);
+    const catalog = parseJsonRecord(await readFile(currentCatalog, "utf8"));
+    catalog.release = forgedRelease;
+    const forgedText = `${JSON.stringify(catalog, null, 2)}\n`;
+    await writeFile(forgedCatalog, forgedText, "utf8");
+    await editJson(keptCopy(context, `${server.url}/index.json`), (index) => {
+      const releases: unknown = index.releases;
+      if (typeof releases !== "object" || releases === null)
+        throw new Error("index lacks releases");
+      index.release = forgedRelease;
+      Reflect.set(releases, forgedRelease, {
+        path: `catalog/${forgedRelease}.json`,
+        integrity: computeIntegrity(forgedText),
+      });
+    });
+    const before = await snapshotTree(project);
+    const updated = await runCommand(updateCommand, context, {
+      ...lifecycleDefaults,
+      directory: project,
+    });
+    expect(updated).toMatchObject({ ok: false, error: { code: "REGISTRY_INTEGRITY_MISMATCH" } });
+    expect(JSON.stringify(updated)).toContain(forgedRelease);
+    expect(await snapshotTree(project)).toEqual(before);
+  },
+  registryCopyTimeoutMs,
+);

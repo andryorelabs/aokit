@@ -139,7 +139,7 @@ describe("the managed coverage gate", () => {
     ...Object.keys(covered).map((_, i) => `test("${i}", () => expect(covered${i}()).toBe(${i}));`),
   ].join("\n");
   const scaffold = {
-    "bunfig.toml": managed("bunfig.toml"),
+    "bunfig.toml": managed("bunfig.template.toml"),
     "tests/setup.ts": managed("setup.ts"),
     "tests/covered.test.ts": coveredTest,
     ...covered,

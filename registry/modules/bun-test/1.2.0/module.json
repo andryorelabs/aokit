@@ -25,7 +25,7 @@
       "to": "tests/tsconfig.json"
     },
     {
-      "from": "files/bunfig.toml",
+      "from": "files/bunfig.template.toml",
       "ownership": "managed",
       "target": "root",
       "to": "bunfig.toml"

@@ -300,7 +300,7 @@
         },
         "1.2.0": {
           "files": {
-            "files/bunfig.toml": "sha256-5fb0d3e15aa579c507bb3b2172354845e6f894342a7a0aaeff09616f4f5d6c34",
+            "files/bunfig.template.toml": "sha256-5fb0d3e15aa579c507bb3b2172354845e6f894342a7a0aaeff09616f4f5d6c34",
             "files/coverage-exemptions.ts": "sha256-3dc8d65e145d52177811cc1d6c8163352126a5f8ec9f7b40e0c1726fe5b6b162",
             "files/setup.ts": "sha256-3d4884c04db8b5c55265e36d8e1e1d3c682db5e2c933979a2c3cf1a8a81b477e",
             "files/smoke.test.ts": "sha256-acc3f4c8eeb5aaf58cbf6f937f63da74d210224ccbe34753bbe7b74006c88ec8",
@@ -308,7 +308,7 @@
             "files/tsconfig.json": "sha256-1890f13b76a18447b85a5e670c6079c2fbcf330d5ec5d32ee3750475817cdbfa",
             "files/untested-modules.ts": "sha256-e30a2acdf56538b87368af2dd95c6017312987b50881065768bad8e8235a28a2"
           },
-          "integrity": "sha256-e26684960b0a154d31ca2370c6652238fb39ca644c306352ac36d150c18484d7",
+          "integrity": "sha256-75d65e0a8e106d5c7d05728424fec1b29603a442d4c3deb19d15bd655bcd0b00",
           "manifest": "modules/bun-test/1.2.0/module.json",
           "provides": ["test-runner", "test-runner:bun"],
           "schemaVersion": 1
