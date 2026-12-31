@@ -1,0 +1,51 @@
+{
+  "$schema": "https://aokit.andryore.dev/schema/module/v1.json",
+  "conflicts": [],
+  "deps": {
+    "devDependencies": {
+      "lint-staged": {
+        "range": "catalog"
+      }
+    }
+  },
+  "description": "Runs linters and formatters on staged files only.",
+  "env": [],
+  "extensionPoints": [],
+  "files": [
+    {
+      "from": "files/pre-commit",
+      "ownership": "managed",
+      "target": "root",
+      "to": ".husky/pre-commit"
+    },
+    {
+      "from": "files/lintstagedrc.json",
+      "ownership": "managed",
+      "target": "root",
+      "to": ".lintstagedrc.json"
+    }
+  ],
+  "migrations": [],
+  "name": "lint-staged",
+  "ops": [
+    {
+      "content": "\n## lint-staged\n\n- The pre-commit hook formats and lints staged files only. When it fails, fix the reported file, `git add` it and commit again.\n",
+      "file": "AGENTS.md",
+      "op": "appendRegion",
+      "region": "agents",
+      "target": "root"
+    }
+  ],
+  "override": [],
+  "provides": [
+    {
+      "capability": "staged-checks",
+      "cardinality": {
+        "max": 1
+      }
+    }
+  ],
+  "requires": ["git-hooks", "lint", "format"],
+  "schemaVersion": 1,
+  "version": "1.0.3"
+}

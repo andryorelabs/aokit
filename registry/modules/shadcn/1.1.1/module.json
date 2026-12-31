@@ -1,0 +1,207 @@
+{
+  "$schema": "https://aokit.andryore.dev/schema/module/v1.json",
+  "conflicts": [],
+  "deps": {
+    "dependencies": {
+      "class-variance-authority": {
+        "range": "catalog"
+      },
+      "clsx": {
+        "range": "catalog"
+      },
+      "lucide-react": {
+        "range": "catalog"
+      },
+      "react": {
+        "range": "catalog"
+      },
+      "sonner": {
+        "range": "catalog"
+      },
+      "tailwind-merge": {
+        "range": "catalog"
+      }
+    },
+    "devDependencies": {
+      "@types/react": {
+        "range": "catalog"
+      },
+      "shadcn": {
+        "range": "catalog",
+        "target": "web"
+      },
+      "tw-animate-css": {
+        "range": "catalog",
+        "target": "web"
+      }
+    }
+  },
+  "description": "shadcn/ui component setup and configuration.",
+  "env": [],
+  "extensionPoints": [],
+  "files": [
+    {
+      "from": "files/components.json",
+      "ownership": "managed",
+      "target": "web",
+      "to": "components.json",
+      "unless": ["web:app-router"]
+    },
+    {
+      "from": "files/components.rsc.json",
+      "ownership": "managed",
+      "target": "web",
+      "to": "components.json",
+      "when": ["web:app-router"]
+    },
+    {
+      "from": "files/lib/utils.ts",
+      "ownership": "seed",
+      "target": "shared-ui",
+      "to": "lib/utils.ts"
+    },
+    {
+      "from": "files/ui/sonner.tsx",
+      "ownership": "seed",
+      "target": "shared-ui",
+      "to": "ui/sonner.tsx"
+    },
+    {
+      "from": "files/skill/SKILL.md",
+      "ownership": "managed",
+      "target": "root",
+      "to": ".claude/skills/shadcn/SKILL.md"
+    }
+  ],
+  "migrations": [],
+  "name": "shadcn",
+  "ops": [
+    {
+      "content": "\n## shadcn\n\n- Add items with `aokit add @shadcn/<item>`, not the shadcn CLI: aokit adapts and tracks them.\n- Change colors through the CSS variables in `src/styles.css`, never by hardcoding them in components.\n",
+      "file": "AGENTS.md",
+      "op": "appendRegion",
+      "region": "agents",
+      "target": "root"
+    },
+    {
+      "extensionPoint": "styles.theme",
+      "op": "addCssAtRule",
+      "params": "\"tw-animate-css\"",
+      "range": "^1",
+      "rule": "import"
+    },
+    {
+      "extensionPoint": "styles.theme",
+      "op": "addCssAtRule",
+      "params": "\"shadcn/tailwind.css\"",
+      "range": "^1",
+      "rule": "import"
+    },
+    {
+      "file": "src/styles.css",
+      "op": "addCssAtRule",
+      "params": "dark (&:is(.dark *))",
+      "rule": "custom-variant",
+      "target": "web"
+    },
+    {
+      "file": "src/styles.css",
+      "group": "light",
+      "op": "addCssVariables",
+      "target": "web",
+      "variables": {
+        "--accent": "oklch(0.97 0 0)",
+        "--accent-foreground": "oklch(0.205 0 0)",
+        "--background": "oklch(1 0 0)",
+        "--border": "oklch(0.922 0 0)",
+        "--card": "oklch(1 0 0)",
+        "--card-foreground": "oklch(0.145 0 0)",
+        "--chart-1": "oklch(0.646 0.222 41.116)",
+        "--chart-2": "oklch(0.6 0.118 184.704)",
+        "--chart-3": "oklch(0.398 0.07 227.392)",
+        "--chart-4": "oklch(0.828 0.189 84.429)",
+        "--chart-5": "oklch(0.769 0.188 70.08)",
+        "--destructive": "oklch(0.577 0.245 27.325)",
+        "--foreground": "oklch(0.145 0 0)",
+        "--input": "oklch(0.922 0 0)",
+        "--muted": "oklch(0.97 0 0)",
+        "--muted-foreground": "oklch(0.556 0 0)",
+        "--popover": "oklch(1 0 0)",
+        "--popover-foreground": "oklch(0.145 0 0)",
+        "--primary": "oklch(0.205 0 0)",
+        "--primary-foreground": "oklch(0.985 0 0)",
+        "--radius": "0.625rem",
+        "--ring": "oklch(0.708 0 0)",
+        "--secondary": "oklch(0.97 0 0)",
+        "--secondary-foreground": "oklch(0.205 0 0)",
+        "--sidebar": "oklch(0.985 0 0)",
+        "--sidebar-accent": "oklch(0.97 0 0)",
+        "--sidebar-accent-foreground": "oklch(0.205 0 0)",
+        "--sidebar-border": "oklch(0.922 0 0)",
+        "--sidebar-foreground": "oklch(0.145 0 0)",
+        "--sidebar-primary": "oklch(0.205 0 0)",
+        "--sidebar-primary-foreground": "oklch(0.985 0 0)",
+        "--sidebar-ring": "oklch(0.708 0 0)"
+      }
+    },
+    {
+      "file": "src/styles.css",
+      "group": "dark",
+      "op": "addCssVariables",
+      "target": "web",
+      "variables": {
+        "--accent": "oklch(0.269 0 0)",
+        "--accent-foreground": "oklch(0.985 0 0)",
+        "--background": "oklch(0.145 0 0)",
+        "--border": "oklch(1 0 0 / 10%)",
+        "--card": "oklch(0.205 0 0)",
+        "--card-foreground": "oklch(0.985 0 0)",
+        "--chart-1": "oklch(0.488 0.243 264.376)",
+        "--chart-2": "oklch(0.696 0.17 162.48)",
+        "--chart-3": "oklch(0.769 0.188 70.08)",
+        "--chart-4": "oklch(0.627 0.265 303.9)",
+        "--chart-5": "oklch(0.645 0.246 16.439)",
+        "--destructive": "oklch(0.704 0.191 22.216)",
+        "--foreground": "oklch(0.985 0 0)",
+        "--input": "oklch(1 0 0 / 15%)",
+        "--muted": "oklch(0.269 0 0)",
+        "--muted-foreground": "oklch(0.708 0 0)",
+        "--popover": "oklch(0.205 0 0)",
+        "--popover-foreground": "oklch(0.985 0 0)",
+        "--primary": "oklch(0.922 0 0)",
+        "--primary-foreground": "oklch(0.205 0 0)",
+        "--ring": "oklch(0.556 0 0)",
+        "--secondary": "oklch(0.269 0 0)",
+        "--secondary-foreground": "oklch(0.985 0 0)",
+        "--sidebar": "oklch(0.205 0 0)",
+        "--sidebar-accent": "oklch(0.269 0 0)",
+        "--sidebar-accent-foreground": "oklch(0.985 0 0)",
+        "--sidebar-border": "oklch(1 0 0 / 10%)",
+        "--sidebar-foreground": "oklch(0.985 0 0)",
+        "--sidebar-primary": "oklch(0.488 0.243 264.376)",
+        "--sidebar-primary-foreground": "oklch(0.985 0 0)",
+        "--sidebar-ring": "oklch(0.556 0 0)"
+      }
+    },
+    {
+      "body": "--color-background: var(--background);\n--color-foreground: var(--foreground);\n--color-card: var(--card);\n--color-card-foreground: var(--card-foreground);\n--color-popover: var(--popover);\n--color-popover-foreground: var(--popover-foreground);\n--color-primary: var(--primary);\n--color-primary-foreground: var(--primary-foreground);\n--color-secondary: var(--secondary);\n--color-secondary-foreground: var(--secondary-foreground);\n--color-muted: var(--muted);\n--color-muted-foreground: var(--muted-foreground);\n--color-accent: var(--accent);\n--color-accent-foreground: var(--accent-foreground);\n--color-destructive: var(--destructive);\n--color-border: var(--border);\n--color-input: var(--input);\n--color-ring: var(--ring);\n--color-chart-1: var(--chart-1);\n--color-chart-2: var(--chart-2);\n--color-chart-3: var(--chart-3);\n--color-chart-4: var(--chart-4);\n--color-chart-5: var(--chart-5);\n--color-sidebar: var(--sidebar);\n--color-sidebar-foreground: var(--sidebar-foreground);\n--color-sidebar-primary: var(--sidebar-primary);\n--color-sidebar-primary-foreground: var(--sidebar-primary-foreground);\n--color-sidebar-accent: var(--sidebar-accent);\n--color-sidebar-accent-foreground: var(--sidebar-accent-foreground);\n--color-sidebar-border: var(--sidebar-border);\n--color-sidebar-ring: var(--sidebar-ring);\n--radius-sm: calc(var(--radius) * 0.6);\n--radius-md: calc(var(--radius) * 0.8);\n--radius-lg: var(--radius);\n--radius-xl: calc(var(--radius) * 1.4);\n--radius-2xl: calc(var(--radius) * 1.8);\n--radius-3xl: calc(var(--radius) * 2.2);\n--radius-4xl: calc(var(--radius) * 2.6);\n",
+      "file": "src/styles.css",
+      "op": "addCssAtRule",
+      "params": "inline",
+      "rule": "theme",
+      "target": "web"
+    }
+  ],
+  "override": [],
+  "provides": [
+    {
+      "capability": "ui:components",
+      "cardinality": {
+        "max": 1
+      }
+    }
+  ],
+  "requires": ["ui:primitives", "styling", "web:react", "ext:styles.theme@^1"],
+  "schemaVersion": 1,
+  "version": "1.1.1"
+}

@@ -1,0 +1,45 @@
+{
+  "$schema": "https://aokit.andryore.dev/schema/module/v1.json",
+  "conflicts": [],
+  "deps": {
+    "dependencies": {
+      "hono": {
+        "range": "catalog"
+      }
+    }
+  },
+  "description": "Typed Hono RPC client shared with the frontend.",
+  "env": [],
+  "extensionPoints": [],
+  "files": [
+    {
+      "from": "files/client.ts.txt",
+      "ownership": "seed",
+      "target": "api-client",
+      "to": "client.ts"
+    }
+  ],
+  "migrations": [],
+  "name": "hono-rpc",
+  "ops": [
+    {
+      "content": "\n## hono-rpc\n\n- Call the Hono server with `createApiClient(baseUrl)` from the api-client Target, so requests and responses stay typed by the server's `AppType`.\n",
+      "file": "AGENTS.md",
+      "op": "appendRegion",
+      "region": "agents",
+      "target": "root"
+    }
+  ],
+  "override": [],
+  "provides": [
+    {
+      "capability": "api:rpc",
+      "cardinality": {
+        "max": 1
+      }
+    }
+  ],
+  "requires": ["ext:server.routes@^1"],
+  "schemaVersion": 1,
+  "version": "1.0.3"
+}

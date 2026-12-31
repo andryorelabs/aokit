@@ -1,0 +1,85 @@
+{
+  "$schema": "https://aokit.andryore.dev/schema/module/v1.json",
+  "conflicts": [],
+  "deps": {
+    "dependencies": {
+      "resend": {
+        "range": "catalog"
+      },
+      "server-only": {
+        "range": "catalog"
+      }
+    },
+    "devDependencies": {
+      "@types/node": {
+        "range": "catalog"
+      }
+    }
+  },
+  "description": "Send transactional emails with Resend.",
+  "env": [
+    {
+      "example": "capture",
+      "key": "EMAIL_TRANSPORT",
+      "schema": "z.enum([\"resend\", \"noop\", \"capture\"]).default(\"resend\")",
+      "scope": "root"
+    },
+    {
+      "example": "",
+      "key": "EMAIL_CAPTURE_PATH",
+      "schema": "z.string().optional()",
+      "scope": "root"
+    },
+    {
+      "example": "",
+      "key": "RESEND_API_KEY",
+      "schema": "z.string().optional()",
+      "scope": "root"
+    }
+  ],
+  "extensionPoints": [],
+  "files": [
+    {
+      "from": "files/send-email-core.ts",
+      "ownership": "managed",
+      "target": "emails",
+      "to": "send-email-core.ts"
+    },
+    {
+      "from": "files/send-email.ts",
+      "ownership": "managed",
+      "target": "emails",
+      "to": "send-email.ts"
+    }
+  ],
+  "migrations": [],
+  "name": "resend",
+  "ops": [
+    {
+      "content": ".emails.jsonl\n",
+      "file": ".gitignore",
+      "op": "appendRegion",
+      "region": "resend",
+      "target": "root"
+    },
+    {
+      "content": "\n## resend\n\n- Send with `sendEmail({ from, to, subject, html, text })`: app code imports `send-email.ts` (server only), scripts and tests `send-email-core.ts`.\n- `EMAIL_TRANSPORT`: `capture` (set in `.env`) appends to `EMAIL_CAPTURE_PATH` (default `.emails.jsonl`), `noop` discards, unset sends.\n- Production: set `EMAIL_TRANSPORT=resend` and `RESEND_API_KEY`. The standalone server needs an absolute capture path.\n- Upgrading from 1.x: `createResendClient` and `client.ts` are gone; call `sendEmail(message)`, which reads the key.\n",
+      "file": "AGENTS.md",
+      "op": "appendRegion",
+      "region": "agents",
+      "target": "root"
+    }
+  ],
+  "override": [],
+  "provides": [
+    {
+      "capability": "email:send",
+      "cardinality": {
+        "max": 1
+      }
+    }
+  ],
+  "requires": [],
+  "schemaVersion": 1,
+  "version": "2.0.1"
+}

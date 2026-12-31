@@ -15,6 +15,7 @@ import {
   served,
   snapshotTree,
   temporaryDirectory,
+  registryCopyTimeoutMs,
 } from "./support.ts";
 
 afterEach(cleanUp);
@@ -61,57 +62,65 @@ async function createFromGithub(adapters: RegistryAdapters, trust: string[]) {
   return { directory, context, result };
 }
 
-test("create --registry github:…#ref without --trust fails with REGISTRY_UNTRUSTED", async () => {
-  const { adapters } = await githubFixture();
-  const { result } = await createFromGithub(adapters, []);
-  const error: unknown = await result.catch((thrown: unknown) => thrown);
-  expect(error).toMatchObject({ code: "REGISTRY_UNTRUSTED" });
-});
+test(
+  "create --registry github:…#ref without --trust fails with REGISTRY_UNTRUSTED",
+  async () => {
+    const { adapters } = await githubFixture();
+    const { result } = await createFromGithub(adapters, []);
+    const error: unknown = await result.catch((thrown: unknown) => thrown);
+    expect(error).toMatchObject({ code: "REGISTRY_UNTRUSTED" });
+  },
+  registryCopyTimeoutMs,
+);
 
-test("a github: Pin is recorded, a plain update never re-resolves it, update --registry moves it", async () => {
-  const { adapters, git } = await githubFixture();
-  const { directory, context, result } = await createFromGithub(adapters, ["github:acme/mods"]);
-  await result;
-  const created = await readLockfileJson(directory);
-  expect(created.registries.acme).toMatchObject({
-    source: `github:acme/mods#${v1}`,
-    trusted: true,
-  });
-  expect(git.calls).toEqual(["v1"]);
+test(
+  "a github: Pin is recorded, a plain update never re-resolves it, update --registry moves it",
+  async () => {
+    const { adapters, git } = await githubFixture();
+    const { directory, context, result } = await createFromGithub(adapters, ["github:acme/mods"]);
+    await result;
+    const created = await readLockfileJson(directory);
+    expect(created.registries.acme).toMatchObject({
+      source: `github:acme/mods#${v1}`,
+      trusted: true,
+    });
+    expect(git.calls).toEqual(["v1"]);
 
-  const update = {
-    dir: directory,
-    allowDirty: true,
-    dryRun: false,
-    diff: false,
-    yes: true,
-    install: false,
-    cliVersion,
-    adapters: { ...adapters, env: context.env },
-  };
-  const plain = await runUpdate(update);
-  expect(plain.pins).toEqual([]);
-  expect(git.calls).toEqual(["v1"]);
-  expect((await readLockfileJson(directory)).registries.acme?.source).toBe(
-    `github:acme/mods#${v1}`,
-  );
+    const update = {
+      dir: directory,
+      allowDirty: true,
+      dryRun: false,
+      diff: false,
+      yes: true,
+      install: false,
+      cliVersion,
+      adapters: { ...adapters, env: context.env },
+    };
+    const plain = await runUpdate(update);
+    expect(plain.pins).toEqual([]);
+    expect(git.calls).toEqual(["v1"]);
+    expect((await readLockfileJson(directory)).registries.acme?.source).toBe(
+      `github:acme/mods#${v1}`,
+    );
 
-  const planned = await runUpdate({ ...update, dryRun: true, registry: "github:acme/mods#v2" });
-  expect(planned.pins).toEqual([
-    { registry: "acme", from: `github:acme/mods#${v1}`, to: `github:acme/mods#${v2}` },
-  ]);
-  expect((await readLockfileJson(directory)).registries.acme?.source).toBe(
-    `github:acme/mods#${v1}`,
-  );
+    const planned = await runUpdate({ ...update, dryRun: true, registry: "github:acme/mods#v2" });
+    expect(planned.pins).toEqual([
+      { registry: "acme", from: `github:acme/mods#${v1}`, to: `github:acme/mods#${v2}` },
+    ]);
+    expect((await readLockfileJson(directory)).registries.acme?.source).toBe(
+      `github:acme/mods#${v1}`,
+    );
 
-  const moved = await runUpdate({ ...update, registry: "github:acme/mods#v2" });
-  expect(moved.applied).toBe(true);
-  expect(moved.pins).toEqual(planned.pins);
-  expect((await readLockfileJson(directory)).registries.acme).toMatchObject({
-    source: `github:acme/mods#${v2}`,
-    trusted: true,
-  });
-});
+    const moved = await runUpdate({ ...update, registry: "github:acme/mods#v2" });
+    expect(moved.applied).toBe(true);
+    expect(moved.pins).toEqual(planned.pins);
+    expect((await readLockfileJson(directory)).registries.acme).toMatchObject({
+      source: `github:acme/mods#${v2}`,
+      trusted: true,
+    });
+  },
+  registryCopyTimeoutMs,
+);
 
 /** The parsed `add` input with every default. */
 function addInput(directory: string, modules: string[], registry: string) {

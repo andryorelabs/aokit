@@ -1,0 +1,68 @@
+{
+  "$schema": "https://aokit.andryore.dev/schema/module/v1.json",
+  "conflicts": [],
+  "description": "Dockerfile that serves a static build from a minimal web server container.",
+  "env": [],
+  "extensionPoints": [],
+  "files": [
+    {
+      "from": "files/Dockerfile",
+      "ownership": "managed",
+      "target": "root",
+      "to": "Dockerfile"
+    },
+    {
+      "from": "files/dockerignore",
+      "ownership": "managed",
+      "target": "root",
+      "to": ".dockerignore"
+    },
+    {
+      "from": "files/nginx.spa.conf",
+      "ownership": "managed",
+      "target": "root",
+      "to": "nginx.conf",
+      "when": ["web:spa"]
+    },
+    {
+      "from": "files/nginx.static.conf",
+      "ownership": "managed",
+      "target": "root",
+      "to": "nginx.conf",
+      "unless": ["web:spa"]
+    },
+    {
+      "from": "files/docker-entrypoint.sh",
+      "ownership": "managed",
+      "target": "root",
+      "to": "docker-entrypoint.sh"
+    }
+  ],
+  "migrations": [],
+  "name": "docker-static",
+  "ops": [
+    {
+      "content": "\n## docker-static\n\n- The image builds with Bun and serves only `dist/` through nginx on port 8080.\n- `nginx.conf` sets a `'self'` Content-Security-Policy: allow a new external origin in every block that declares it.\n",
+      "file": "AGENTS.md",
+      "op": "appendRegion",
+      "region": "agents",
+      "target": "root"
+    }
+  ],
+  "override": [],
+  "provides": [
+    {
+      "capability": "deploy",
+      "cardinality": "many"
+    },
+    {
+      "capability": "container",
+      "cardinality": {
+        "max": 1
+      }
+    }
+  ],
+  "requires": ["web:static"],
+  "schemaVersion": 1,
+  "version": "1.0.3"
+}

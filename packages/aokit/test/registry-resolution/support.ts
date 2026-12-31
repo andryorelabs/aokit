@@ -23,6 +23,12 @@ const savedEnvironment = {
   XDG_CONFIG_HOME: process.env.XDG_CONFIG_HOME,
 };
 
+/**
+ * Timeout of the tests that copy the whole bundled Registry and then run several commands against
+ * it. The copy grows with every Release and passes the 5 s default on Windows runners.
+ */
+export const registryCopyTimeoutMs = 15_000;
+
 /** A fresh directory removed by {@link cleanUp}. */
 export async function temporaryDirectory(prefix = "aokit-resolution-"): Promise<string> {
   const path = await mkdtemp(join(tmpdir(), prefix));

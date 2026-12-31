@@ -1,0 +1,99 @@
+{
+  "$schema": "https://aokit.andryore.dev/schema/module/v1.json",
+  "conflicts": [],
+  "deps": {
+    "dependencies": {
+      "react": {
+        "range": "catalog"
+      },
+      "react-email": {
+        "range": "catalog"
+      }
+    },
+    "devDependencies": {
+      "@types/react": {
+        "range": "catalog"
+      }
+    }
+  },
+  "description": "React Email templates for transactional emails.",
+  "env": [],
+  "extensionPoints": [],
+  "files": [
+    {
+      "from": "files/welcome.tsx",
+      "ownership": "seed",
+      "target": "emails",
+      "to": "welcome.tsx"
+    },
+    {
+      "from": "files/_shared/email-theme.ts",
+      "ownership": "seed",
+      "target": "emails",
+      "to": "_shared/email-theme.ts"
+    },
+    {
+      "from": "files/_shared/email-tailwind.tsx",
+      "ownership": "managed",
+      "target": "emails",
+      "to": "_shared/email-tailwind.tsx"
+    },
+    {
+      "from": "files/render-email.ts",
+      "ownership": "managed",
+      "target": "emails",
+      "to": "render-email.ts"
+    }
+  ],
+  "migrations": [],
+  "name": "react-email",
+  "ops": [
+    {
+      "content": "\n## react-email\n\n- `bun run email:dev` previews templates, `email:build` builds the preview app, `email:export` writes static HTML.\n- Wrap every template in `EmailTailwind` (`_shared/email-tailwind.tsx`); colors and fonts go in `_shared/email-theme.ts`.\n- `renderEmail(element)` returns both the HTML and the plain text.\n- Upgrading from 1.x: updates never rewrite your templates, so import the components from `react-email` in each.\n",
+      "file": "AGENTS.md",
+      "op": "appendRegion",
+      "region": "agents",
+      "target": "root"
+    },
+    {
+      "file": "package.json",
+      "op": "mergeJson",
+      "target": "root",
+      "value": {
+        "scripts": {
+          "email:build": "bun run --cwd {{target:emails}} email build --dir .",
+          "email:dev": "bun run --cwd {{target:emails}} email dev --dir .",
+          "email:export": "bun run --cwd {{target:emails}} email export --dir ."
+        }
+      }
+    },
+    {
+      "element": "\"@react-email/render\"",
+      "extensionPoint": "next.transpile-packages",
+      "op": "addToArray",
+      "range": "^1",
+      "target": "web",
+      "when": ["web:app-router"]
+    },
+    {
+      "element": "\"prettier\"",
+      "extensionPoint": "next.transpile-packages",
+      "op": "addToArray",
+      "range": "^1",
+      "target": "web",
+      "when": ["web:app-router"]
+    }
+  ],
+  "override": [],
+  "provides": [
+    {
+      "capability": "email:templates",
+      "cardinality": {
+        "max": 1
+      }
+    }
+  ],
+  "requires": [],
+  "schemaVersion": 1,
+  "version": "2.0.1"
+}

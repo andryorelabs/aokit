@@ -11,7 +11,7 @@ export default defineModule({
   files: [
     { from: "files/smoke.test.ts", to: "tests/smoke.test.ts", target: "root", ownership: "seed" },
     { from: "files/tsconfig.json", to: "tests/tsconfig.json", target: "root", ownership: "seed" },
-    { from: "files/bunfig.toml", to: "bunfig.toml", target: "root", ownership: "managed" },
+    { from: "files/bunfig.template.toml", to: "bunfig.toml", target: "root", ownership: "managed" },
     { from: "files/setup.ts", to: "tests/setup.ts", target: "root", ownership: "seed" },
     {
       from: "files/coverage-exemptions.ts",

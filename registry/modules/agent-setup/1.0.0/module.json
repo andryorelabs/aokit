@@ -1,0 +1,140 @@
+{
+  "$schema": "https://aokit.andryore.dev/schema/module/v1.json",
+  "answers": {
+    "trunk": {
+      "choices": ["main", "develop"],
+      "default": "main",
+      "message": "Trunk branch that pull requests target",
+      "type": "select"
+    }
+  },
+  "conflicts": [],
+  "deps": {
+    "devDependencies": {
+      "@types/bun": {
+        "range": "catalog",
+        "target": "root"
+      }
+    }
+  },
+  "description": "Claude Code deny rules for secrets and trunk pushes, and a guard for `rm`.",
+  "env": [],
+  "extensionPoints": [],
+  "files": [
+    {
+      "from": "files/scripts/delete-guard.ts",
+      "ownership": "managed",
+      "target": "root",
+      "to": "scripts/agents/delete-guard.ts"
+    },
+    {
+      "from": "files/scripts/lint-agents.ts",
+      "ownership": "managed",
+      "target": "root",
+      "to": "scripts/agents/lint-agents.ts"
+    },
+    {
+      "from": "files/scripts.tsconfig.json",
+      "ownership": "seed",
+      "target": "root",
+      "to": "scripts/agents/tsconfig.json"
+    }
+  ],
+  "migrations": [],
+  "name": "agent-setup",
+  "ops": [
+    {
+      "content": "\n## agent-setup\n\n`.claude/settings.json` denies reading `.env` files (not `.env.example`) and pushing to `main` or the trunk (`{{trunk}}`). A hook asks before any `rm` that is not a plain list of literal paths inside the Project or the temp directory.\n\nThese rules reduce mistakes. They are not a security boundary: the same action written another way is not caught.\n\n`bun run lint:agents` fails when `CLAUDE.md` holds more than `@AGENTS.md` or a registered hook script is missing.\n",
+      "file": "AGENTS.md",
+      "op": "appendRegion",
+      "region": "agents",
+      "target": "root"
+    },
+    {
+      "file": ".claude/settings.json",
+      "op": "mergeJson",
+      "target": "root",
+      "value": {
+        "hooks": {
+          "PreToolUse": [
+            {
+              "hooks": [
+                {
+                  "command": "bun \"$CLAUDE_PROJECT_DIR/scripts/agents/delete-guard.ts\"",
+                  "if": "Bash(rm *)",
+                  "type": "command"
+                }
+              ],
+              "matcher": "Bash"
+            }
+          ]
+        },
+        "permissions": {
+          "deny": [
+            "Read(.env)",
+            "Read(.env.*)",
+            "Read(!.env.example)",
+            "Bash(git push * main)",
+            "Bash(git push * main *)",
+            "Bash(git push *+main)",
+            "Bash(git push *+main *)",
+            "Bash(git push *:main)",
+            "Bash(git push *:main *)",
+            "Bash(git push */heads/main)",
+            "Bash(git push */heads/main *)"
+          ]
+        }
+      }
+    },
+    {
+      "file": ".claude/settings.json",
+      "op": "mergeJson",
+      "target": "root",
+      "value": {
+        "permissions": {
+          "deny": [
+            "Bash(git push * {{trunk}})",
+            "Bash(git push * {{trunk}} *)",
+            "Bash(git push *+{{trunk}})",
+            "Bash(git push *+{{trunk}} *)",
+            "Bash(git push *:{{trunk}})",
+            "Bash(git push *:{{trunk}} *)",
+            "Bash(git push */heads/{{trunk}})",
+            "Bash(git push */heads/{{trunk}} *)"
+          ]
+        }
+      }
+    },
+    {
+      "file": "package.json",
+      "op": "mergeJson",
+      "target": "root",
+      "value": {
+        "scripts": {
+          "lint:agents": "bun scripts/agents/lint-agents.ts"
+        }
+      }
+    },
+    {
+      "file": "knip.json",
+      "op": "mergeJson",
+      "target": "root",
+      "value": {
+        "ignore": ["scripts/agents/delete-guard.ts"]
+      },
+      "when": ["unused-code"]
+    }
+  ],
+  "override": [],
+  "provides": [
+    {
+      "capability": "agent:claude-setup",
+      "cardinality": {
+        "max": 1
+      }
+    }
+  ],
+  "requires": [],
+  "schemaVersion": 1,
+  "version": "1.0.0"
+}

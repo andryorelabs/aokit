@@ -1,9 +1,9 @@
 {
   "$schema": "https://aokit.andryore.dev/schema/registry/v1.json",
-  "minCliVersion": "0.4.0",
+  "minCliVersion": "0.5.0",
   "modules": {
     "adr-docs": {
-      "latest": "1.1.0",
+      "latest": "1.2.0",
       "versions": {
         "1.0.0": {
           "files": {
@@ -29,11 +29,62 @@
           "manifest": "modules/adr-docs/1.1.0/module.json",
           "provides": ["docs:adr"],
           "schemaVersion": 1
+        },
+        "1.2.0": {
+          "files": {
+            "files/GLOSSARY.md": "sha256-722e7432df8d8175ac3802320d7bad6556735881f5b157a33c633cbda3afd107",
+            "files/adr/README.md": "sha256-408e3136f2eb922278f6801f28472c333cc01fab6e7517ad439daf6de8fb46a7",
+            "files/adr/template.md": "sha256-2b8ab93a9759e6fdce9a567889fe4e4a2c68317f7034a0f0d58b858fd36b6cd7",
+            "files/docs/README.md": "sha256-a5ba57418651a4da59b22af8283950ee6c4480d93f79ba3dcfe12d082cbc2883",
+            "files/scripts.tsconfig.json": "sha256-06a52836b585f7deb48f2978b57ae6b2f114b868704ad94f78a0a3e70c4cf63b",
+            "files/scripts/docs-index.ts": "sha256-371151724bd57d0cc8616b7c421c3585baddc7424bb610c6cf78a6b9c10d15bd",
+            "files/skill/add-adr.md": "sha256-16b5a8fdb9439327db7d4910162fab7e1af69cac54f133ad71dde055fa30dcf9",
+            "files/test/bun.ts": "sha256-51497d7122b50c8b5be33ce0bb9638fe1e0e9a89680716c6782f15bf45f5ee36",
+            "files/test/support/adr-problems.ts": "sha256-649a077d6673aadb23ab396d362cd62e0243b9fd47ce040cfe3970dbbde011cf",
+            "files/test/support/vitest.tsconfig.json": "sha256-1a588a5481099925ab91254c424fff7526fcaf00db038479370a208d8fea9f6e",
+            "files/test/vitest.ts": "sha256-3e64011aa5f8361f5eac51736fd0f4864c436101d608c41822b172c1698bffb2",
+            "renames.json": "sha256-bdc41d96f75974048f341c21ad6fc356a2cfb494dde47863f79514f938a7e132"
+          },
+          "integrity": "sha256-1d3f9c7e65a3dba79feee23d5e7cccfeea6e3c73d6bcce585751f89708b673e2",
+          "manifest": "modules/adr-docs/1.2.0/module.json",
+          "provides": ["docs:adr"],
+          "schemaVersion": 1
+        }
+      }
+    },
+    "agent-hooks": {
+      "latest": "1.0.0",
+      "versions": {
+        "1.0.0": {
+          "files": {
+            "files/scripts/format-on-edit.ts": "sha256-f5cce6a4617a48a6eea07ac4d13baf74a0af3cfb8d972440c1e3d71b558ef8d0",
+            "files/scripts/typecheck-on-stop.ts": "sha256-71fc7673d6ad8cd597684badfe11bceda3152605d234e04f51af1a8581bf5f53"
+          },
+          "integrity": "sha256-ad07828aac4314e27ea5ea3fa1fbda535a968aa2dfb1af637a88c290ef3286ee",
+          "manifest": "modules/agent-hooks/1.0.0/module.json",
+          "provides": [],
+          "schemaVersion": 1
+        }
+      }
+    },
+    "agent-setup": {
+      "latest": "1.0.0",
+      "versions": {
+        "1.0.0": {
+          "files": {
+            "files/scripts.tsconfig.json": "sha256-06a52836b585f7deb48f2978b57ae6b2f114b868704ad94f78a0a3e70c4cf63b",
+            "files/scripts/delete-guard.ts": "sha256-6cfd823ec49728c31e7dff21d4090c12d170fca820babfecfc4b932422c32809",
+            "files/scripts/lint-agents.ts": "sha256-3f9ea6cc2fcdf4a3a67fc7638a2eb58e1aff808ccc80e3a43b7cfd6f43ca91a2"
+          },
+          "integrity": "sha256-50e4a7e77ce4edc4d52e43d18b0b09ffd9e348349f354f9b251c272afa5bb8ba",
+          "manifest": "modules/agent-setup/1.0.0/module.json",
+          "provides": ["agent:claude-setup"],
+          "schemaVersion": 1
         }
       }
     },
     "astro": {
-      "latest": "1.2.0",
+      "latest": "1.2.1",
       "versions": {
         "1.0.0": {
           "files": {
@@ -82,6 +133,24 @@
           "manifest": "modules/astro/1.2.0/module.json",
           "provides": ["web", "web:react", "web:static"],
           "schemaVersion": 1
+        },
+        "1.2.1": {
+          "files": {
+            "files/Counter.tsx": "sha256-e3c6c0cdf31bdb47d7aab9f9ef8d76b65d01dbb6522cbbac88d3e225a67d7641",
+            "files/Layout.astro": "sha256-7dfbe98038c549cc09daff664d1344da45d1946a3ad590b02b5cbc1df1026b4f",
+            "files/astro.config.ts": "sha256-e12676d443173f37aedf50bc4577cc9b5b87424074a4399b462c1b234a9ff957",
+            "files/index.astro": "sha256-b0e2c48ac21a54b4ba6aff6b01404c2788413e0142a3cb23817f41175a951def",
+            "files/skill/SKILL.md": "sha256-d9a2ef14672d0a79ac6a6a5826b95742abaf24d9032219b8ba08897cfa7dccf8",
+            "files/styles.ts": "sha256-af5190c07c2984aa14d3399121618cf3fb9e13342023f4d839cfb164c6708c8e",
+            "files/tsconfig.check.json": "sha256-42dea2e0ac3bd384159cb66b1a617e802025b9eae56130ebe5e549388f4ec128",
+            "files/tsconfig.json": "sha256-511a6c1f29a836ab2d0e669ce9fd86a5a4a3d1231f8e31c9dcc18480573da1c2",
+            "files/version-test/bun.ts": "sha256-70b630fc06174540c49853263f6e000ecdaf8871bed901a52e311a7e85d565b1",
+            "files/version-test/vitest.ts": "sha256-a1413eb67153a07fd9fc59ad4101756a89fd89774e51e18ba57661985ec294e0"
+          },
+          "integrity": "sha256-82a747806347982db9351b815100bade1a30d45fde7abe43d894139cfe977258",
+          "manifest": "modules/astro/1.2.1/module.json",
+          "provides": ["web", "web:react", "web:static"],
+          "schemaVersion": 1
         }
       }
     },
@@ -109,7 +178,7 @@
       }
     },
     "base-ui": {
-      "latest": "1.0.1",
+      "latest": "1.0.2",
       "versions": {
         "1.0.0": {
           "files": {
@@ -128,11 +197,20 @@
           "manifest": "modules/base-ui/1.0.1/module.json",
           "provides": ["ui:primitives"],
           "schemaVersion": 1
+        },
+        "1.0.2": {
+          "files": {
+            "files/button.tsx": "sha256-4954b508d4fd7e81253572fd46cbe59acfdf66fb298b0ae4828b7fae01ab6303"
+          },
+          "integrity": "sha256-99ffc8a822987fa3e76b4f0e8d5c9c606a618218e9390d207f25c67d0c3aca8a",
+          "manifest": "modules/base-ui/1.0.2/module.json",
+          "provides": ["ui:primitives"],
+          "schemaVersion": 1
         }
       }
     },
     "better-auth": {
-      "latest": "2.0.0",
+      "latest": "2.0.1",
       "versions": {
         "1.0.0": {
           "files": {
@@ -172,11 +250,26 @@
           "manifest": "modules/better-auth/2.0.0/module.json",
           "provides": ["auth"],
           "schemaVersion": 1
+        },
+        "2.0.1": {
+          "files": {
+            "files/auth-client.ts.txt": "sha256-49410e6d7125fecc577c14c431a20ecc64c8d4afb62d80ba05d4a27c62d0d71a",
+            "files/auth-core.ts.txt": "sha256-4e50e68a96eb7bfafc161017b0f636091eda7ec706a031b058229275efeccf0b",
+            "files/auth-gate.ts.txt": "sha256-d463988a367834ccdb3a27236218dea66fcf344d7dcf33768b899c8313e56867",
+            "files/auth.ts.txt": "sha256-c885c7660277eea330fab1e3366e03e152902b000b5fb06b6c75a68f1259dcc6",
+            "files/route.ts.txt": "sha256-c82063aec18a62d4b2beb16189d524a3ea1e9d3268cbcecb2e3c33ff383c9ad1",
+            "files/skill/SKILL.md": "sha256-689cc6e2f9089369200f7e596b1b9cd4ef0a43b6285dcd4cb01c0abeb1c0b369",
+            "renames.json": "sha256-26a64520f280dc28b5cceeef7f3acb2d023f410973a83c33b244ba7a602192dc"
+          },
+          "integrity": "sha256-4ce4e14154ae1a6c4d2a722e98c134890ab2493e46a78fb99f49b09165b1b6b1",
+          "manifest": "modules/better-auth/2.0.1/module.json",
+          "provides": ["auth"],
+          "schemaVersion": 1
         }
       }
     },
     "bun-test": {
-      "latest": "1.1.0",
+      "latest": "1.2.0",
       "versions": {
         "1.0.0": {
           "files": {
@@ -204,11 +297,38 @@
           "manifest": "modules/bun-test/1.1.0/module.json",
           "provides": ["test-runner", "test-runner:bun"],
           "schemaVersion": 1
+        },
+        "1.2.0": {
+          "files": {
+            "files/bunfig.template.toml": "sha256-5fb0d3e15aa579c507bb3b2172354845e6f894342a7a0aaeff09616f4f5d6c34",
+            "files/coverage-exemptions.ts": "sha256-3dc8d65e145d52177811cc1d6c8163352126a5f8ec9f7b40e0c1726fe5b6b162",
+            "files/setup.ts": "sha256-3d4884c04db8b5c55265e36d8e1e1d3c682db5e2c933979a2c3cf1a8a81b477e",
+            "files/smoke.test.ts": "sha256-acc3f4c8eeb5aaf58cbf6f937f63da74d210224ccbe34753bbe7b74006c88ec8",
+            "files/support/untested-modules.ts": "sha256-6fc73a1f93e6e5734d2b4d04ab31de186cf42cc817cb49dc8c1f4a4c4907725c",
+            "files/tsconfig.json": "sha256-1890f13b76a18447b85a5e670c6079c2fbcf330d5ec5d32ee3750475817cdbfa",
+            "files/untested-modules.ts": "sha256-e30a2acdf56538b87368af2dd95c6017312987b50881065768bad8e8235a28a2"
+          },
+          "integrity": "sha256-75d65e0a8e106d5c7d05728424fec1b29603a442d4c3deb19d15bd655bcd0b00",
+          "manifest": "modules/bun-test/1.2.0/module.json",
+          "provides": ["test-runner", "test-runner:bun"],
+          "schemaVersion": 1
+        }
+      }
+    },
+    "codex": {
+      "latest": "1.0.0",
+      "versions": {
+        "1.0.0": {
+          "files": {},
+          "integrity": "sha256-a4911b8f1ddf3c8b321753498080dfdb317d6cb3812de2fefedca1cfec478188",
+          "manifest": "modules/codex/1.0.0/module.json",
+          "provides": ["agent:codex"],
+          "schemaVersion": 1
         }
       }
     },
     "commitlint": {
-      "latest": "1.0.1",
+      "latest": "1.1.0",
       "versions": {
         "1.0.0": {
           "files": {
@@ -229,11 +349,22 @@
           "manifest": "modules/commitlint/1.0.1/module.json",
           "provides": ["commit-lint"],
           "schemaVersion": 1
+        },
+        "1.1.0": {
+          "files": {
+            "files/commit-msg": "sha256-2c5083aaab5e7e580c83a32d55ce496b01b3af4a951e8b0effcf493ec681344e",
+            "files/commitlint.config.mjs": "sha256-101001638e174a3b7e9b426ae05db040fa10d04c85d3b01924d9193be16ca27e",
+            "files/scripts/lint-commits.ts": "sha256-588126d2a7366a929adae8587dbab3c48ece7b248115272ac2e5ef9dcf6b4e94"
+          },
+          "integrity": "sha256-4be79673ae288818ca879bbc5daf348dfa663e95a27ba6c0af3abfec8b19b059",
+          "manifest": "modules/commitlint/1.1.0/module.json",
+          "provides": ["commit-lint"],
+          "schemaVersion": 1
         }
       }
     },
     "coolify": {
-      "latest": "1.2.0",
+      "latest": "1.2.1",
       "versions": {
         "1.0.0": {
           "files": {
@@ -272,11 +403,22 @@
           "manifest": "modules/coolify/1.2.0/module.json",
           "provides": ["deploy"],
           "schemaVersion": 1
+        },
+        "1.2.1": {
+          "files": {
+            "files/docker-compose.coolify.encrypted.yaml": "sha256-c2c39c4a81188307ecf94668cd1d0142754f908532745f2491f2dcda0aa28488",
+            "files/docker-compose.coolify.yaml": "sha256-caacafc18d5a2e32af00dba1e396efb7894ee95f1822ed038e82a6b78024ef49",
+            "files/scripts/coolify-deploy-and-wait.ts": "sha256-619adff3e4bc443831195915b393f5f420471600e876fea27cd5a4abcebad1ad"
+          },
+          "integrity": "sha256-7ecc1e9b74c4db2047fe1e0ea868015dda1ee6e49fed995546c8a5a8fdb894e4",
+          "manifest": "modules/coolify/1.2.1/module.json",
+          "provides": ["deploy"],
+          "schemaVersion": 1
         }
       }
     },
     "docker": {
-      "latest": "2.0.0",
+      "latest": "2.0.1",
       "versions": {
         "1.0.0": {
           "files": {
@@ -335,11 +477,28 @@
           "manifest": "modules/docker/2.0.0/module.json",
           "provides": ["deploy", "container"],
           "schemaVersion": 1
+        },
+        "2.0.1": {
+          "files": {
+            "files/Dockerfile": "sha256-3d0459ecae80d1898d662a242e86d2102adcf6cb4f9f8c12ced4a3b7f91e6942",
+            "files/Dockerfile.ssr": "sha256-53067bbff9bdc5132cbfc1b4f253e56e811ba1926bced28cb605b6d75b389035",
+            "files/docker/check-env.sh": "sha256-d712794ba6b313ea2e1f0f121d86beda18dc54ffa2b6dada8df7a97f8daf1900",
+            "files/docker/entrypoint.d/10-migrate.sh": "sha256-6beaf97712da93090c40b69c0b1442139543e6e0dfce9adffec28fe06c97f2cd",
+            "files/docker/entrypoint.sh": "sha256-96d49abf34d1a5da0e9bb7c7b62e39110d5ac25bba67d82a1dd86a181bb98ea2",
+            "files/docker/with-env.encrypted.sh": "sha256-46b815388d0753572e3396f80e0cd4e91194277c60ffda4ee1ec6d10018c24c0",
+            "files/docker/with-env.plain.sh": "sha256-d097ea4c278c2ccdb921db51a7f6052af8841a00928faa570fcdb0cf9fc897f4",
+            "files/dockerignore": "sha256-254d0c5a139b4a2667fc7f82194528b4c0704ae4ebb91b35bfacbe9c8437eecc",
+            "files/dockerignore.encrypted": "sha256-d4feb1076028069ead9fc35432ebec5c814d793bd51a4038e5532ec5826d928a"
+          },
+          "integrity": "sha256-ed12ea9477a6d1a637fad9a4da47974b2709c44559c71e741eaeb54c8b98c5cc",
+          "manifest": "modules/docker/2.0.1/module.json",
+          "provides": ["deploy", "container"],
+          "schemaVersion": 1
         }
       }
     },
     "docker-static": {
-      "latest": "1.0.2",
+      "latest": "1.0.3",
       "versions": {
         "1.0.0": {
           "files": {
@@ -377,11 +536,24 @@
           "manifest": "modules/docker-static/1.0.2/module.json",
           "provides": ["deploy", "container"],
           "schemaVersion": 1
+        },
+        "1.0.3": {
+          "files": {
+            "files/Dockerfile": "sha256-4359464fd7852f10d4f6d1e99ad9728354e6938d896e4ff8ff31d14cac659265",
+            "files/docker-entrypoint.sh": "sha256-3a1cf4473940d8539a04d37eb1cd921abff2270193cd03dcab72a9ff752b63e5",
+            "files/dockerignore": "sha256-daab31af682c4ec243655e69459abd6b832a2a9028961782f20d8f429ede19db",
+            "files/nginx.spa.conf": "sha256-bad82dd18764b7a9cf2c2429bfd57308d19514a4f441e283dabed2630bd592bb",
+            "files/nginx.static.conf": "sha256-c62f2f16c2b9584b22ef734c583382e791b00387b11d13a2be7afc9732532e8a"
+          },
+          "integrity": "sha256-8950371791b1061c891635c6a861d8f4fd9117993986cea9696ec6a386fdf2e5",
+          "manifest": "modules/docker-static/1.0.3/module.json",
+          "provides": ["deploy", "container"],
+          "schemaVersion": 1
         }
       }
     },
     "dotenvx": {
-      "latest": "1.1.0",
+      "latest": "1.1.1",
       "versions": {
         "1.0.0": {
           "files": {
@@ -410,11 +582,40 @@
           "manifest": "modules/dotenvx/1.1.0/module.json",
           "provides": ["env:encryption"],
           "schemaVersion": 1
+        },
+        "1.1.1": {
+          "files": {
+            "files/env.example": "sha256-9212e989fdde1f3abd6940337b9bf594b02e89a2f0bd43e95435b8261467421c",
+            "files/env.production": "sha256-62112445a6fb7a87754c53de8b91d9a4e4b4568e63c5f5a4a6278a5036d05693"
+          },
+          "integrity": "sha256-9dd8e1e6e49c3b3cda0e390644739598f8eb4446a76bbb737a53c98be005948e",
+          "manifest": "modules/dotenvx/1.1.1/module.json",
+          "provides": ["env:encryption"],
+          "schemaVersion": 1
+        }
+      }
+    },
+    "emet": {
+      "latest": "1.0.0",
+      "versions": {
+        "1.0.0": {
+          "files": {
+            "files/docs/codebase.md": "sha256-e99de5023f8963e2e5b6cd7040115cd5f568e6dd3084fda492a73b1d0023c209",
+            "files/docs/domain.md": "sha256-2602486177272f2f67ae0d392e035a86cc89c09cc8900210b4e420c1f59e8745",
+            "files/docs/emet.md": "sha256-357101bc54d83bfd293350f93366f4acdf9c86f02b6c0da28a26f33d85abaf99",
+            "files/docs/issue-tracker.md": "sha256-4347ff150a5f2e18c70daf7f1647c786bea250d2e5ef5c0994238a83b48fa23e",
+            "files/docs/triage-labels.md": "sha256-c44a0446b4848e6bac53089521c9f90f6e8b8d9b4a3eca6472ba52462fe4b14d",
+            "files/emet.config.json": "sha256-99da5c6aea219120d5c8371689ebb7565e6c0ab4a7dfa80fd3c032530f68a688"
+          },
+          "integrity": "sha256-4b15ae0932514eac7b94392e686299ac178bd2324ce690524e8096d6ed62a490",
+          "manifest": "modules/emet/1.0.0/module.json",
+          "provides": ["agent:emet"],
+          "schemaVersion": 1
         }
       }
     },
     "eslint": {
-      "latest": "1.1.2",
+      "latest": "1.1.3",
       "versions": {
         "1.0.0": {
           "files": {
@@ -442,11 +643,20 @@
           "manifest": "modules/eslint/1.1.2/module.json",
           "provides": ["lint:companion"],
           "schemaVersion": 1
+        },
+        "1.1.3": {
+          "files": {
+            "files/eslint.config.mjs.txt": "sha256-a8dff0a439442d90c8b7c56242c87983d5965f0ba403ace0f3606cdbbe8a9085"
+          },
+          "integrity": "sha256-c08045197d2b43953114971bc6cde1d7a77353980611d832a5edc5bdf8b67fa6",
+          "manifest": "modules/eslint/1.1.3/module.json",
+          "provides": ["lint:companion"],
+          "schemaVersion": 1
         }
       }
     },
     "eslint-react": {
-      "latest": "1.0.1",
+      "latest": "1.0.2",
       "versions": {
         "1.0.0": {
           "files": {},
@@ -461,11 +671,18 @@
           "manifest": "modules/eslint-react/1.0.1/module.json",
           "provides": [],
           "schemaVersion": 1
+        },
+        "1.0.2": {
+          "files": {},
+          "integrity": "sha256-3beea924ddb0cecc34c902e0d8001fa6377748388ceb18ce77f126478e398d83",
+          "manifest": "modules/eslint-react/1.0.2/module.json",
+          "provides": [],
+          "schemaVersion": 1
         }
       }
     },
     "fontsource": {
-      "latest": "1.0.1",
+      "latest": "1.0.2",
       "versions": {
         "1.0.0": {
           "files": {},
@@ -480,11 +697,18 @@
           "manifest": "modules/fontsource/1.0.1/module.json",
           "provides": [],
           "schemaVersion": 1
+        },
+        "1.0.2": {
+          "files": {},
+          "integrity": "sha256-e6d3646d88d242eef4c4937fcd4df00a3602f3b370e50fbf674ef3cb42e7acd1",
+          "manifest": "modules/fontsource/1.0.2/module.json",
+          "provides": [],
+          "schemaVersion": 1
         }
       }
     },
     "github-ci": {
-      "latest": "1.2.0",
+      "latest": "1.3.0",
       "versions": {
         "1.0.0": {
           "files": {
@@ -544,11 +768,31 @@
           "manifest": "modules/github-ci/1.2.0/module.json",
           "provides": ["ci"],
           "schemaVersion": 1
+        },
+        "1.3.0": {
+          "files": {
+            "files/bug_report.yml": "sha256-5bf7a28816061efdd88e1fa705d4337e70c3029e972b72213fa42f8798ac79f3",
+            "files/feature_request.yml": "sha256-d25636609c6e7dea2dc8c6935887cf6bb70e22823aa24b222d9d7b523c5876fb",
+            "files/issue-config.yml": "sha256-1f103c6a9dd07cd13a9a6f17ace6b813f47747eb9cb7e00488cb2073caaf91bb",
+            "files/labels.yml": "sha256-90f15ca24ae6c23e9fe155c5859c79c68fff20e07addb0bec97f93899594d7c0",
+            "files/pull_request_template.md": "sha256-5a11634156f49c6a97f40b379f38f43054d002e07dc94f3d01e42a4da207e299",
+            "files/workflows/ci.yml": "sha256-cf36c4b2ddd8bc333643487f748d1994704713b018e6546371ad4b6e15c413db",
+            "files/workflows/codeql.yml": "sha256-3cd3deb7f163b3b10f558ff85b0888cc60be178520ffdc7896f3e56514b179b3",
+            "files/workflows/labels.yml": "sha256-97ccdc99135f649e4bf088febd058dfda3c0d79e31a0f49f34cd142bfc8001b8",
+            "files/workflows/lint-docs.yml": "sha256-f1d9b5d4823a160122c4f584efb536c310ed7373a0e188c668aee5e01f5f93d5",
+            "files/workflows/lint-pr.yml": "sha256-405a1262f1c3a1065d42e882952c21c47e9d296139ed6df1676fe60a287ac762",
+            "files/workflows/lint-workflows.yml": "sha256-f2530d4bfd6f99ea67ed838957b2d70d58e9919f3a9e72761a72003fd69273bb",
+            "files/workflows/scorecard.yml": "sha256-38489cffbe52c5a5a297f988e44a89d3ed67baa7d6bd6418e272d7008690c541"
+          },
+          "integrity": "sha256-d8351d6356b8eaf9ff9527df8a88e7b41ae75df7b878170c26ce3b78365f937d",
+          "manifest": "modules/github-ci/1.3.0/module.json",
+          "provides": ["ci"],
+          "schemaVersion": 1
         }
       }
     },
     "hono": {
-      "latest": "1.3.0",
+      "latest": "1.3.1",
       "versions": {
         "1.0.0": {
           "files": {
@@ -598,11 +842,21 @@
           "manifest": "modules/hono/1.3.0/module.json",
           "provides": ["server", "api:http"],
           "schemaVersion": 1
+        },
+        "1.3.1": {
+          "files": {
+            "files/app.ts": "sha256-77b4667bb2bddded75bb9ef95caf009955094c22e3b96190745bb0c413ea8352",
+            "files/hono-add-route.SKILL.md": "sha256-91fc606842a26d6cec7b43e500f357a9257fa57bb4a9ffa5eef6968ceb44ea44"
+          },
+          "integrity": "sha256-bec7d145c52e9451fb61ddba30284a034d68e4c1e6dea2ab4609d022156a3eac",
+          "manifest": "modules/hono/1.3.1/module.json",
+          "provides": ["server", "api:http"],
+          "schemaVersion": 1
         }
       }
     },
     "hono-rpc": {
-      "latest": "1.0.2",
+      "latest": "1.0.3",
       "versions": {
         "1.0.0": {
           "files": {
@@ -630,11 +884,20 @@
           "manifest": "modules/hono-rpc/1.0.2/module.json",
           "provides": ["api:rpc"],
           "schemaVersion": 1
+        },
+        "1.0.3": {
+          "files": {
+            "files/client.ts.txt": "sha256-000b5a4cddb237fced1de58c34463d5ac86604f98063f4f70c51092210dc23cf"
+          },
+          "integrity": "sha256-18e7d16c8267ec5f115c9e997dd5c24e27d19cbaa35bf4ef0566af4799cdc911",
+          "manifest": "modules/hono-rpc/1.0.3/module.json",
+          "provides": ["api:rpc"],
+          "schemaVersion": 1
         }
       }
     },
     "hono-zod-validator": {
-      "latest": "1.0.1",
+      "latest": "1.0.2",
       "versions": {
         "1.0.0": {
           "files": {},
@@ -649,11 +912,18 @@
           "manifest": "modules/hono-zod-validator/1.0.1/module.json",
           "provides": [],
           "schemaVersion": 1
+        },
+        "1.0.2": {
+          "files": {},
+          "integrity": "sha256-abcd34ccf59f40d58108476600e4e9ce28029ba2a1778e6b194b81925c2f5cc1",
+          "manifest": "modules/hono-zod-validator/1.0.2/module.json",
+          "provides": [],
+          "schemaVersion": 1
         }
       }
     },
     "husky": {
-      "latest": "1.0.1",
+      "latest": "1.1.0",
       "versions": {
         "1.0.0": {
           "files": {},
@@ -668,11 +938,22 @@
           "manifest": "modules/husky/1.0.1/module.json",
           "provides": ["git-hooks"],
           "schemaVersion": 1
+        },
+        "1.1.0": {
+          "files": {
+            "files/pre-push": "sha256-47b70310fd62e53235eca3825fb0bb507e3735da1741f18844c8b6bb50fc6320",
+            "files/scripts.tsconfig.json": "sha256-06a52836b585f7deb48f2978b57ae6b2f114b868704ad94f78a0a3e70c4cf63b",
+            "files/scripts/pre-push.ts": "sha256-4cfe18f545c20ffcbb2f840e76666b045737542f444d1677590ea5c4584dec7d"
+          },
+          "integrity": "sha256-04b5fb6e6d0f1076b58c0f2825ffd8af9ebf1642b169446fccdeb8be30d680c9",
+          "manifest": "modules/husky/1.1.0/module.json",
+          "provides": ["git-hooks"],
+          "schemaVersion": 1
         }
       }
     },
     "knip": {
-      "latest": "1.2.0",
+      "latest": "1.2.1",
       "versions": {
         "1.0.0": {
           "files": {
@@ -709,11 +990,20 @@
           "manifest": "modules/knip/1.2.0/module.json",
           "provides": ["unused-code"],
           "schemaVersion": 1
+        },
+        "1.2.1": {
+          "files": {
+            "files/knip.json": "sha256-0007d9d0dc2b69ab9338b08e4b294f76d8bb72c6118a3ead5f5b9b3aea42d590"
+          },
+          "integrity": "sha256-4aba8b7652cbc763eb41398d23126bae365cbda4914ab3a6cc76d9cf784f4850",
+          "manifest": "modules/knip/1.2.1/module.json",
+          "provides": ["unused-code"],
+          "schemaVersion": 1
         }
       }
     },
     "lint-staged": {
-      "latest": "1.0.2",
+      "latest": "1.0.3",
       "versions": {
         "1.0.0": {
           "files": {
@@ -744,11 +1034,21 @@
           "manifest": "modules/lint-staged/1.0.2/module.json",
           "provides": ["staged-checks"],
           "schemaVersion": 1
+        },
+        "1.0.3": {
+          "files": {
+            "files/lintstagedrc.json": "sha256-123d06d7d33d7c00724a17a21245168778bc23bcd36441450cceaea2a4f75947",
+            "files/pre-commit": "sha256-96b14f999846fb0f24baa82b02648f669f4b31a1bb9628f4b8df331785736327"
+          },
+          "integrity": "sha256-9c545c4963937445d8205d138c1e8df7e512c4f414aafdf59e12a933c283a6b8",
+          "manifest": "modules/lint-staged/1.0.3/module.json",
+          "provides": ["staged-checks"],
+          "schemaVersion": 1
         }
       }
     },
     "msw": {
-      "latest": "1.0.2",
+      "latest": "1.0.3",
       "versions": {
         "1.0.0": {
           "files": {
@@ -780,6 +1080,17 @@
           },
           "integrity": "sha256-9a7a37683c20a916d3daee2caca32987732052a5ae11ef775a2df5b59f2fbfcd",
           "manifest": "modules/msw/1.0.2/module.json",
+          "provides": [],
+          "schemaVersion": 1
+        },
+        "1.0.3": {
+          "files": {
+            "files/handlers.ts": "sha256-53ebc4a00793d59a4ea5ff163656ed9ed927f2b8f3a82e0f98b5cacfc17b0add",
+            "files/server.ts": "sha256-7f9159a6f98ca7b7fdc01347a4c7e0571962046691a5acd21d97b171b450219e",
+            "files/vitest.setup.ts": "sha256-aace4f07d028b1f01bf56903de3a39cc15178c43cdaba4298d314f029c4e8ef3"
+          },
+          "integrity": "sha256-48ab50bbb942bada798dd49c12211aba404e1044a6fb790b80e295ecc10d7139",
+          "manifest": "modules/msw/1.0.3/module.json",
           "provides": [],
           "schemaVersion": 1
         }
@@ -865,7 +1176,7 @@
       }
     },
     "next-intl": {
-      "latest": "1.2.0",
+      "latest": "1.2.1",
       "versions": {
         "1.0.0": {
           "files": {
@@ -922,11 +1233,25 @@
           "manifest": "modules/next-intl/1.2.0/module.json",
           "provides": ["i18n"],
           "schemaVersion": 1
+        },
+        "1.2.1": {
+          "files": {
+            "files/src/app/layout.tsx.txt": "sha256-14da07858bcde9e948d98b702aad729e94b37b383764d3f3d0d2100774271ce3",
+            "files/src/i18n/locale-step.ts.txt": "sha256-0f92b95fe48588e73c77d626c5cde44f9361433d20c47f9926ba0d84a27e5e77",
+            "files/src/i18n/messages.ts": "sha256-ea57618b6551110b51112a0e8533ce7c2470213f3542513a3cb68fc501f09419",
+            "files/src/i18n/request.ts": "sha256-cb1ab51ec7dfc10eae017cc8d4c5557423eca4356bc926dc16bb6fd97a03dd7d",
+            "files/src/i18n/routing.ts": "sha256-61678f78f208c7f874013d6cab6cf1744a3913dba434ad4ed92148f6095e525d",
+            "files/src/messages/en.json": "sha256-8ec71743382494c6060a8dffc1b9169e85b4a83a37f88cb73335a1fcb6325dc9"
+          },
+          "integrity": "sha256-2425de61f61c7876733bb7c2e65db7830807f675f29ea1c3e35c8bab2de670cf",
+          "manifest": "modules/next-intl/1.2.1/module.json",
+          "provides": ["i18n"],
+          "schemaVersion": 1
         }
       }
     },
     "next-themes": {
-      "latest": "1.0.2",
+      "latest": "1.0.3",
       "versions": {
         "1.0.0": {
           "files": {
@@ -954,11 +1279,20 @@
           "manifest": "modules/next-themes/1.0.2/module.json",
           "provides": [],
           "schemaVersion": 1
+        },
+        "1.0.3": {
+          "files": {
+            "files/src/theme/provider.tsx": "sha256-03235ddfd1d8598477d3c24e0fb13a6dc877822fa7960442d95a3e0337c07d08"
+          },
+          "integrity": "sha256-3d40c9cf392ce3c8fd9172285a04da016cf26ef2391c5e2475149ec03b3d8b1f",
+          "manifest": "modules/next-themes/1.0.3/module.json",
+          "provides": [],
+          "schemaVersion": 1
         }
       }
     },
     "nuqs-next": {
-      "latest": "1.0.1",
+      "latest": "1.0.2",
       "versions": {
         "1.0.0": {
           "files": {},
@@ -973,11 +1307,18 @@
           "manifest": "modules/nuqs-next/1.0.1/module.json",
           "provides": ["url-state"],
           "schemaVersion": 1
+        },
+        "1.0.2": {
+          "files": {},
+          "integrity": "sha256-d12516970efd1b01117c36e273aaf3728e6adcd8aff2a9de912468ac59ecd255",
+          "manifest": "modules/nuqs-next/1.0.2/module.json",
+          "provides": ["url-state"],
+          "schemaVersion": 1
         }
       }
     },
     "nuqs-vite": {
-      "latest": "1.0.1",
+      "latest": "1.0.2",
       "versions": {
         "1.0.0": {
           "files": {},
@@ -992,11 +1333,18 @@
           "manifest": "modules/nuqs-vite/1.0.1/module.json",
           "provides": ["url-state"],
           "schemaVersion": 1
+        },
+        "1.0.2": {
+          "files": {},
+          "integrity": "sha256-4e22ddf9036237f69a411165d59b6b9d342fc7ffb3b4f2b8db50837b80fdf73f",
+          "manifest": "modules/nuqs-vite/1.0.2/module.json",
+          "provides": ["url-state"],
+          "schemaVersion": 1
         }
       }
     },
     "oxc": {
-      "latest": "1.4.0",
+      "latest": "1.5.0",
       "versions": {
         "1.0.0": {
           "files": {
@@ -1059,6 +1407,17 @@
           "manifest": "modules/oxc/1.4.0/module.json",
           "provides": ["lint", "format"],
           "schemaVersion": 1
+        },
+        "1.5.0": {
+          "files": {
+            "files/oxfmtrc.json": "sha256-963976705ebcc974775cc279516e6911e9b56754cedb3950f70a1dfab2e8f94f",
+            "files/oxlint-plugin.ts": "sha256-f84ea03be21714b1ec4f8f862e93aae46c92c155f4f2aecddf5513db4ba9dc5a",
+            "files/oxlintrc.json": "sha256-fd1ffe7654f407d01b8178e2d1b42eeb2bf3dfcae5a06f48e519e37cf809eb85"
+          },
+          "integrity": "sha256-a016d49250bd9bcd2ce096f9f7c6d9c91018f8d1e178cd1ae01840d8c991f6c8",
+          "manifest": "modules/oxc/1.5.0/module.json",
+          "provides": ["lint", "format"],
+          "schemaVersion": 1
         }
       }
     },
@@ -1100,7 +1459,7 @@
       }
     },
     "postgres-compose": {
-      "latest": "1.1.0",
+      "latest": "1.1.1",
       "versions": {
         "1.0.0": {
           "files": {
@@ -1128,11 +1487,20 @@
           "manifest": "modules/postgres-compose/1.1.0/module.json",
           "provides": ["db:postgres"],
           "schemaVersion": 1
+        },
+        "1.1.1": {
+          "files": {
+            "files/compose.yml": "sha256-e89cef32f8df172e91fbe4c41657943470f93cbcba0313c4ddb8726c91743cd5"
+          },
+          "integrity": "sha256-5d9692d6f1e3879058bd274c98b63fedf71d8183c3817912a83722ad351e05cc",
+          "manifest": "modules/postgres-compose/1.1.1/module.json",
+          "provides": ["db:postgres"],
+          "schemaVersion": 1
         }
       }
     },
     "posthog": {
-      "latest": "2.0.0",
+      "latest": "2.0.1",
       "versions": {
         "1.0.0": {
           "files": {
@@ -1175,6 +1543,20 @@
           },
           "integrity": "sha256-efd88a759c38e5022b3aa207f0b23f04004c0eacf410ddab92a399e7f49df6d4",
           "manifest": "modules/posthog/2.0.0/module.json",
+          "provides": ["analytics"],
+          "schemaVersion": 1
+        },
+        "2.0.1": {
+          "files": {
+            "files/src/analytics/distinct-id.ts": "sha256-919e5c4b100185d0d1228d0478b4734f4bc57787ff4ca07b58984fa74918c681",
+            "files/src/analytics/request-error.ts": "sha256-bfe73ff22f69c55c9de5d5600b4ad14fef28b95cb23ffd443cf064817fd10ebd",
+            "files/src/analytics/rewrites.ts": "sha256-6345fab9750ddc563d39a7f16f03a254ccb259376f283e1ebc06a5081f717095",
+            "files/src/analytics/source-maps.ts": "sha256-d50d6118ba2cc2302eccbcb28a25dc4e29e0612d7ccfcbf30add6916b6bb753e",
+            "files/src/instrumentation-client.ts": "sha256-9d8e9d1b8182f2ddbb2b33eca7b4bcdcb58e80002e0868e0f3425549b5b68300",
+            "files/src/server/posthog.ts": "sha256-fa19fc4c018a20ebd69ac8a34d5fe9ba69c89e6ea613f02b11f519cfd083dd90"
+          },
+          "integrity": "sha256-15cc7587d648bf64104431dc769ef30022af61108c0c6462f4c53ab74c6b15f3",
+          "manifest": "modules/posthog/2.0.1/module.json",
           "provides": ["analytics"],
           "schemaVersion": 1
         }
@@ -1225,7 +1607,7 @@
       }
     },
     "react-email": {
-      "latest": "2.0.0",
+      "latest": "2.0.1",
       "versions": {
         "1.0.0": {
           "files": {
@@ -1256,11 +1638,23 @@
           "manifest": "modules/react-email/2.0.0/module.json",
           "provides": ["email:templates"],
           "schemaVersion": 1
+        },
+        "2.0.1": {
+          "files": {
+            "files/_shared/email-tailwind.tsx": "sha256-690945b21756d2a7cb981eee815d85f761ccc335a8a347f58049188bcc41e008",
+            "files/_shared/email-theme.ts": "sha256-72c516fde9142b7ee5e9d882cb241db389c44b614f05a3d7c3fbde1b96231ed7",
+            "files/render-email.ts": "sha256-eb4be1eddf7013db9c432e9cf9e0b9a2ce75c7bb1298b6dd5c9f146770d53524",
+            "files/welcome.tsx": "sha256-4d499aced010196b2c379c765ed46d37b959839b46093e8b520dcbf956da27b3"
+          },
+          "integrity": "sha256-224d106533644003f2af1f4bc1dbc50d7d881d88b39d4355f9a527453a891ed7",
+          "manifest": "modules/react-email/2.0.1/module.json",
+          "provides": ["email:templates"],
+          "schemaVersion": 1
         }
       }
     },
     "release-skills": {
-      "latest": "1.1.0",
+      "latest": "1.2.0",
       "versions": {
         "1.0.0": {
           "files": {
@@ -1280,11 +1674,23 @@
           "manifest": "modules/release-skills/1.1.0/module.json",
           "provides": ["docs:release"],
           "schemaVersion": 1
+        },
+        "1.2.0": {
+          "files": {
+            "files/CHANGELOG.md": "sha256-0e067a9d9ea5c00beddf56aa2a0fc0dd3ba47f2186a52ca63180719fca80d9ce",
+            "files/cut-release.md": "sha256-725a4abb9a7f214dd5fc5165ebbd05574d6e1e1fbd3d99124f76921a87b4b86a",
+            "files/how-to/README.md": "sha256-e2b0012f9b90c4f1899a8a8c103f6790b933d6adba834d7e2f7550ae1903ac5d",
+            "files/how-to/cut-a-release.md": "sha256-f5b0fdf5fa656a291f376f9fdde860ff5c140eccee452b8aa1c7bc7222e9faa8"
+          },
+          "integrity": "sha256-57c612bf707473270aac9e1fd25a0709cb118f5e17e4c61dcd9ff9b31d9dd4cc",
+          "manifest": "modules/release-skills/1.2.0/module.json",
+          "provides": ["docs:release"],
+          "schemaVersion": 1
         }
       }
     },
     "renovate": {
-      "latest": "1.1.0",
+      "latest": "1.2.0",
       "versions": {
         "1.0.0": {
           "files": {
@@ -1312,11 +1718,20 @@
           "manifest": "modules/renovate/1.1.0/module.json",
           "provides": ["dep-updates"],
           "schemaVersion": 1
+        },
+        "1.2.0": {
+          "files": {
+            "files/renovate.json": "sha256-c09f8bdd02c4e75a797e69b2e40c580e8d50dc51d0f8719497d51b3dcc1d43a5"
+          },
+          "integrity": "sha256-37719f3238ff63db3ea43e6eb3f021b9b979bb4b297a5fbeb7f021c58d4b8fb6",
+          "manifest": "modules/renovate/1.2.0/module.json",
+          "provides": ["dep-updates"],
+          "schemaVersion": 1
         }
       }
     },
     "repo-docs": {
-      "latest": "1.1.0",
+      "latest": "1.1.1",
       "versions": {
         "1.0.0": {
           "files": {
@@ -1359,11 +1774,25 @@
           "manifest": "modules/repo-docs/1.1.0/module.json",
           "provides": ["repo-docs"],
           "schemaVersion": 1
+        },
+        "1.1.1": {
+          "files": {
+            "files/CODEOWNERS": "sha256-aa527b2612972ab4c95b8dd42edd2956f8fec4d8950d3ec04374b59d9a8ae2bf",
+            "files/CODE_OF_CONDUCT.md": "sha256-49053a89f29c1948486d9f3fa8cbdff8e30f212af1dcfb43d1611a8ab4721ba6",
+            "files/CONTRIBUTING.md": "sha256-6a971852069f5e04f162f7ebbfbe30bbddab40b320b452b5017722bc5dddc3a5",
+            "files/GOVERNANCE.md": "sha256-2f7806d4144bdcf8e365467da087249aa30e512664d9d196a2408a729d6cbdb1",
+            "files/editorconfig": "sha256-6d6796f174b736bcd7a68999e30d2f19a3719ad92355dcc0cfdfce8a66864553",
+            "files/git-blame-ignore-revs": "sha256-9a9008901c3dae7820476cf2130e491386abe0efc4d1a8df84402d769475f9d3"
+          },
+          "integrity": "sha256-68555bbc91e5a4ecb15e454726eac06c173998e6ee99f1322fdc4ad683d76a5e",
+          "manifest": "modules/repo-docs/1.1.1/module.json",
+          "provides": ["repo-docs"],
+          "schemaVersion": 1
         }
       }
     },
     "resend": {
-      "latest": "2.0.0",
+      "latest": "2.0.1",
       "versions": {
         "1.0.0": {
           "files": {
@@ -1392,11 +1821,21 @@
           "manifest": "modules/resend/2.0.0/module.json",
           "provides": ["email:send"],
           "schemaVersion": 1
+        },
+        "2.0.1": {
+          "files": {
+            "files/send-email-core.ts": "sha256-d368b5b5a68eeb406d2b17bc9f037f6eff6fd7f0bf313d92073bfc0fb624c734",
+            "files/send-email.ts": "sha256-9c750835c55804ded770f5fc6e83834157f6672400a0d1dfcb5eb64f13193a48"
+          },
+          "integrity": "sha256-7c053f0a49a5357455787c8fadf6cd2b6cae045a6827472cfe3cd4d2bfeab66a",
+          "manifest": "modules/resend/2.0.1/module.json",
+          "provides": ["email:send"],
+          "schemaVersion": 1
         }
       }
     },
     "shadcn": {
-      "latest": "1.1.0",
+      "latest": "1.1.1",
       "versions": {
         "1.0.0": {
           "files": {
@@ -1434,11 +1873,24 @@
           "manifest": "modules/shadcn/1.1.0/module.json",
           "provides": ["ui:components"],
           "schemaVersion": 1
+        },
+        "1.1.1": {
+          "files": {
+            "files/components.json": "sha256-bda2d48c34a1164d858ed708b0c0b4d385ee1afa1d17ff90636496f6136de866",
+            "files/components.rsc.json": "sha256-90b69ea5166fa1aa416ac01cf2573caf96168fe840c272bd13d01c6a90133791",
+            "files/lib/utils.ts": "sha256-53f3d3d070f0a9082934da25b875f9499855c2b0693868dd28be8c23d8730f68",
+            "files/skill/SKILL.md": "sha256-4cdb1c3fa17a5427881fdbf2d0c8802675dadeea496f483da0147c69e1b02f9f",
+            "files/ui/sonner.tsx": "sha256-431f6fe05110e0710c1fd7d3cce209a8f4b7122988589506e4e8b6d9747dad97"
+          },
+          "integrity": "sha256-a341bd5ca655ed79f759937c3f0482465ff4a993b97cbfd64b62ae69eb9054c5",
+          "manifest": "modules/shadcn/1.1.1/module.json",
+          "provides": ["ui:components"],
+          "schemaVersion": 1
         }
       }
     },
     "shadcn-lint": {
-      "latest": "1.0.1",
+      "latest": "1.0.2",
       "versions": {
         "1.0.0": {
           "files": {
@@ -1457,11 +1909,20 @@
           "manifest": "modules/shadcn-lint/1.0.1/module.json",
           "provides": [],
           "schemaVersion": 1
+        },
+        "1.0.2": {
+          "files": {
+            "files/oxlintrc.shadcn.json": "sha256-d1674acf2682742159238edcb91aecb60e79d60c94f282e2e82afbb08b0601fb"
+          },
+          "integrity": "sha256-a8ff4b32ac7cb346d4c64429daaa4c8d744c6244955ecce07b20fade693913fa",
+          "manifest": "modules/shadcn-lint/1.0.2/module.json",
+          "provides": [],
+          "schemaVersion": 1
         }
       }
     },
     "starlight": {
-      "latest": "1.0.1",
+      "latest": "1.0.2",
       "versions": {
         "1.0.0": {
           "files": {
@@ -1486,11 +1947,23 @@
           "manifest": "modules/starlight/1.0.1/module.json",
           "provides": ["docs-site"],
           "schemaVersion": 1
+        },
+        "1.0.2": {
+          "files": {
+            "files/content.config.ts": "sha256-6821dfe329b42956c9cb7bbfe9fde583909c15453f216b726fce130e265781ac",
+            "files/example.mdx": "sha256-adcac4d10352fd0e7e495029cc43b6a4230875d14953c2a93183611c308cbf32",
+            "files/index.astro": "sha256-5697004320439127e476878b49a71994c268aedb99657e96efdb568dec29065e",
+            "files/skill/SKILL.md": "sha256-61a5b516408deac9041209bdbceff5194ba48ec315f84d552073a0def621bb19"
+          },
+          "integrity": "sha256-65af369a5eb2516e6a5d1ffbcdeb9774e7fef79981f239a760ca40b719e0e270",
+          "manifest": "modules/starlight/1.0.2/module.json",
+          "provides": ["docs-site"],
+          "schemaVersion": 1
         }
       }
     },
     "t3-env": {
-      "latest": "1.1.0",
+      "latest": "1.1.1",
       "versions": {
         "1.0.0": {
           "files": {
@@ -1522,11 +1995,24 @@
           "manifest": "modules/t3-env/1.1.0/module.json",
           "provides": ["env:validation"],
           "schemaVersion": 1
+        },
+        "1.1.1": {
+          "files": {
+            "files/env-meta.d.ts.txt": "sha256-70c823ae39a67b39003e7d4d147cf3adf2f58dfe0e620b153a7ae3f005f621c7",
+            "files/env.astro.ts.txt": "sha256-25faec03c9e9ea3749c4821a1d21dbdd3300cc52cdd1acd376e64966adbf0a82",
+            "files/env.next.ts.txt": "sha256-c94b3f9e2382a917c677cdbd605c686ba22662d9bc5325293b52ca4a8b31e7ce",
+            "files/env.server.ts.txt": "sha256-ffb585c1aa2cfa4a066152f9e3b059490c3e1ad514661c8328cf61baed6d0221",
+            "files/env.vite.ts.txt": "sha256-d177ecb8dc006445779adad46b66dc09404382b90d4fb2aef4a9861a8b2a9d68"
+          },
+          "integrity": "sha256-1010d5a6c5260c03e21b9d6faafa3b07df726bd736effdf5a55649688a9bae22",
+          "manifest": "modules/t3-env/1.1.1/module.json",
+          "provides": ["env:validation"],
+          "schemaVersion": 1
         }
       }
     },
     "tailwind4": {
-      "latest": "2.0.1",
+      "latest": "2.0.2",
       "versions": {
         "1.0.0": {
           "files": {
@@ -1569,11 +2055,22 @@
           "manifest": "modules/tailwind4/2.0.1/module.json",
           "provides": ["styling"],
           "schemaVersion": 1
+        },
+        "2.0.2": {
+          "files": {
+            "files/postcss.config.mjs": "sha256-5b0bc4c78be977cd81f947fb5563aaa7cc6d451e6f1c53a3260b7656a7144d20",
+            "files/styles.css": "sha256-4650ea7cbc07104a2fc7e53d850b98eab8310ce4e0bae5a5f7d5da99b1dc8145",
+            "migrations/remove-tailwind-provider.after.js": "sha256-53fd85676be4011b07701b27f0d2064abd3e9127cc7a88750fede3ad4a36ec55"
+          },
+          "integrity": "sha256-c9935805e0768540f3602e30c07fd54dc386dfa66332774d87d3a3bc44947c40",
+          "manifest": "modules/tailwind4/2.0.2/module.json",
+          "provides": ["styling"],
+          "schemaVersion": 1
         }
       }
     },
     "tanstack-form": {
-      "latest": "1.0.1",
+      "latest": "1.0.2",
       "versions": {
         "1.0.0": {
           "files": {
@@ -1592,11 +2089,20 @@
           "manifest": "modules/tanstack-form/1.0.1/module.json",
           "provides": ["forms"],
           "schemaVersion": 1
+        },
+        "1.0.2": {
+          "files": {
+            "files/example-form.ts.txt": "sha256-e92fd3003a7036756c7b8cc585bebc306aa6c5a0a925988f9f7835095980636c"
+          },
+          "integrity": "sha256-fb23e4fed8edb9a4b6e3b0020af22696641a5144655fdb81935080819a3bf9c2",
+          "manifest": "modules/tanstack-form/1.0.2/module.json",
+          "provides": ["forms"],
+          "schemaVersion": 1
         }
       }
     },
     "tanstack-router": {
-      "latest": "1.0.1",
+      "latest": "1.0.2",
       "versions": {
         "1.0.0": {
           "files": {
@@ -1623,11 +2129,24 @@
           "manifest": "modules/tanstack-router/1.0.1/module.json",
           "provides": ["routing"],
           "schemaVersion": 1
+        },
+        "1.0.2": {
+          "files": {
+            "files/index.tsx.txt": "sha256-a7a935afe0c9f53f8a72fc4cae0ea91bfbb68e0ca18caa69c381860d571f0816",
+            "files/root.tsx.txt": "sha256-a5977a246f99e51b6b825629e56bd560eda2a72521ed4eff8e88a47ce15651c1",
+            "files/routeTree.gen.ts.txt": "sha256-31b9e97caa294e3a42781d9cf39d1e28553c276cb0d849acf742650161b12386",
+            "files/router.tsx.txt": "sha256-66c0af835d101f28e5ae3833babe8ff92cce145fee16a4bfc155de1615e8f9a5",
+            "files/skill/SKILL.md": "sha256-2c4203b2527778ec828f1fa96ac870b85f77420e2e4304734d698f8457d1d7bf"
+          },
+          "integrity": "sha256-0eb1e217021128315f01c0863fb4f71bc28d32390dfe37f5d47fd66154856d1d",
+          "manifest": "modules/tanstack-router/1.0.2/module.json",
+          "provides": ["routing"],
+          "schemaVersion": 1
         }
       }
     },
     "tanstack-table": {
-      "latest": "1.0.1",
+      "latest": "1.0.2",
       "versions": {
         "1.0.0": {
           "files": {
@@ -1646,11 +2165,20 @@
           "manifest": "modules/tanstack-table/1.0.1/module.json",
           "provides": ["data-table"],
           "schemaVersion": 1
+        },
+        "1.0.2": {
+          "files": {
+            "files/example-table.tsx": "sha256-10ce0f7c48ba90f9542f473c4a12c43786e28c8099cd976b7bda48e620a5b288"
+          },
+          "integrity": "sha256-eac0bbb6989cc1b75d11fb28f174cd94aad445b55e15650b2acb26e6a424cd76",
+          "manifest": "modules/tanstack-table/1.0.2/module.json",
+          "provides": ["data-table"],
+          "schemaVersion": 1
         }
       }
     },
     "tanstack-virtual": {
-      "latest": "1.0.1",
+      "latest": "1.0.2",
       "versions": {
         "1.0.0": {
           "files": {
@@ -1669,11 +2197,20 @@
           "manifest": "modules/tanstack-virtual/1.0.1/module.json",
           "provides": ["virtualization"],
           "schemaVersion": 1
+        },
+        "1.0.2": {
+          "files": {
+            "files/virtualized-list.ts": "sha256-5cc4f019fc322957b8ae907d683a47a6ffd93fd67eeff63ef5951a746eca1d97"
+          },
+          "integrity": "sha256-c91732c5b555bcd6751d0acc482aedd85d19699df87f2c01cbac57440a35e623",
+          "manifest": "modules/tanstack-virtual/1.0.2/module.json",
+          "provides": ["virtualization"],
+          "schemaVersion": 1
         }
       }
     },
     "trigger-dev": {
-      "latest": "1.1.0",
+      "latest": "1.1.1",
       "versions": {
         "1.0.0": {
           "files": {
@@ -1709,11 +2246,24 @@
           "manifest": "modules/trigger-dev/1.1.0/module.json",
           "provides": ["jobs"],
           "schemaVersion": 1
+        },
+        "1.1.1": {
+          "files": {
+            "files/env.trigger-empty": "sha256-e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "files/skill/SKILL.md": "sha256-054d3b8093167f17e963ef19609341b11ebab09168a0996b47677ae59f58f211",
+            "files/src/trigger/hello-world.ts": "sha256-20dce9fedda8b30b0368572d21dc0388343522ecc1fa6186d3d54ba4aa4029c0",
+            "files/src/trigger/init.ts.txt": "sha256-65eaea0e5e2b5746f170a0545d94738e021992d889314013868fc9d250b51953",
+            "files/trigger.config.ts": "sha256-59a30855ea5d60aaeb389e56659fccc905de11139d75c84a1d231f0afb4ec97e"
+          },
+          "integrity": "sha256-dc11348ee7ec43b62f3c24245d8255a317f51425918818b5c42f787f0c6b689e",
+          "manifest": "modules/trigger-dev/1.1.1/module.json",
+          "provides": ["jobs"],
+          "schemaVersion": 1
         }
       }
     },
     "tsdown": {
-      "latest": "1.1.2",
+      "latest": "1.1.3",
       "versions": {
         "1.0.0": {
           "files": {
@@ -1753,11 +2303,24 @@
           "manifest": "modules/tsdown/1.1.2/module.json",
           "provides": ["library"],
           "schemaVersion": 1
+        },
+        "1.1.3": {
+          "files": {
+            "files/cli.ts": "sha256-b3ee54df56ee318bd7e2152e712a331472923ead6a0ca73f5843b6e073de7223",
+            "files/index.ts": "sha256-7b396c0d00b49d78e751111818a90fddd6e2af10aa2f7837b469576f204dfa85",
+            "files/skill/SKILL.md": "sha256-803c81e19a1cfd7a0bd7bcc132076b22893e6d5e91a01559f2d292609109265d",
+            "files/tsconfig.lib.json": "sha256-63935e7250e45a110ca0b8c48e2a5c958b8ffd909274c4805593b188c5c1c82d",
+            "files/tsdown.config.ts": "sha256-e17ab163ebefe37a14c6c3f3f8af3d4526ba93677cc2ec2b9e69359f536b10b1"
+          },
+          "integrity": "sha256-9345d954a71376034d44e637ebbf721d6da930c26dde1e654485211004c700e9",
+          "manifest": "modules/tsdown/1.1.3/module.json",
+          "provides": ["library"],
+          "schemaVersion": 1
         }
       }
     },
     "turborepo": {
-      "latest": "1.0.1",
+      "latest": "1.0.2",
       "versions": {
         "1.0.0": {
           "files": {
@@ -1776,11 +2339,20 @@
           "manifest": "modules/turborepo/1.0.1/module.json",
           "provides": ["task-runner"],
           "schemaVersion": 1
+        },
+        "1.0.2": {
+          "files": {
+            "files/turbo.json": "sha256-71c4cd3c081d5266d5317e033acb8800a022aa6b553ab2b1254ca51ab07967e0"
+          },
+          "integrity": "sha256-a2b2c25aac497f11930115b984ef716247fdbd095d7e24ffcbbca3578b1d9ef5",
+          "manifest": "modules/turborepo/1.0.2/module.json",
+          "provides": ["task-runner"],
+          "schemaVersion": 1
         }
       }
     },
     "vite-react": {
-      "latest": "1.5.0",
+      "latest": "1.5.1",
       "versions": {
         "1.0.0": {
           "files": {
@@ -1877,11 +2449,29 @@
           "manifest": "modules/vite-react/1.5.0/module.json",
           "provides": ["web", "web:spa", "web:react", "web:static"],
           "schemaVersion": 1
+        },
+        "1.5.1": {
+          "files": {
+            "files/index.html": "sha256-3dbcf875b7dfb41c393c51e420eeb0daa1801b8518a8aef92a38e2a11a587346",
+            "files/main.tsx": "sha256-c79466b24d10629e81b7f48b1d18995bcf644132752225b3624f7f7117a64e5f",
+            "files/providers.tsx": "sha256-a5207472b22927d10554b10bb95a4c43f01f4880872c32c0956626e5ca7e15eb",
+            "files/router.tsx": "sha256-8f27867d153c38b0401dba9aefb5fc5c8e298e2a115d13bbbc138b5bb97b1a44",
+            "files/tsconfig.json": "sha256-3af94e731aaad2740ee1bca5c2f91417ec878ea12f3a22fbbd3653fd47027b00",
+            "files/version-test/bun.ts": "sha256-70b630fc06174540c49853263f6e000ecdaf8871bed901a52e311a7e85d565b1",
+            "files/version-test/vitest.ts": "sha256-a1413eb67153a07fd9fc59ad4101756a89fd89774e51e18ba57661985ec294e0",
+            "files/vite.config.ts": "sha256-0ba7556833003183eb6208815e082b78f2a5386c5bade8d0554c5e0a16e73357",
+            "migrations/routes-to-router.after.js": "sha256-21686764f847f8d1635c362c02697b0a9a72ba66123d43082057e6e868b12659",
+            "renames.json": "sha256-7d44a3900ddedea62e22ada0961f54908379c0e3cf195cf1f092412aa9cde67f"
+          },
+          "integrity": "sha256-4ccc188e226a8905b4779423ad7d121a65e78ea55782d5b77cf9fff79162c560",
+          "manifest": "modules/vite-react/1.5.1/module.json",
+          "provides": ["web", "web:spa", "web:react", "web:static"],
+          "schemaVersion": 1
         }
       }
     },
     "vitest": {
-      "latest": "1.1.1",
+      "latest": "1.1.2",
       "versions": {
         "1.0.0": {
           "files": {
@@ -1912,11 +2502,21 @@
           "manifest": "modules/vitest/1.1.1/module.json",
           "provides": ["test-runner", "test-runner:vitest"],
           "schemaVersion": 1
+        },
+        "1.1.2": {
+          "files": {
+            "files/smoke.test.ts": "sha256-e8b8d969271b560bb92db20d5f7f09b212ba57ccc5d31da963e1a65d3ced646b",
+            "files/vitest.config.ts": "sha256-2b680975f914c950e430b809ec3714a299e4afe3b89889a3bb15d167a6804142"
+          },
+          "integrity": "sha256-4175d8ad4e7014f2cca0f7240439aee7a35ddb6f2d5a4bd7cd003a9640517807",
+          "manifest": "modules/vitest/1.1.2/module.json",
+          "provides": ["test-runner", "test-runner:vitest"],
+          "schemaVersion": 1
         }
       }
     },
     "vitest-react": {
-      "latest": "1.0.1",
+      "latest": "1.0.2",
       "versions": {
         "1.0.0": {
           "files": {
@@ -1939,11 +2539,22 @@
           "manifest": "modules/vitest-react/1.0.1/module.json",
           "provides": [],
           "schemaVersion": 1
+        },
+        "1.0.2": {
+          "files": {
+            "files/greeting.browser-test.tsx": "sha256-5b24d3f0b13d184e5b06c84d0ad7eba5073e3e681ee22d07147faf38e09dec1a",
+            "files/greeting.dom-test.tsx": "sha256-41f4fecc7ceab970657dc5d31918cd885953069de14ae023e1710079514971fb",
+            "files/vitest.react.config.ts": "sha256-8ce5c8622a786340af92b143b6591b1d8ade54ca7a43b2576c3ec8daf65ad08d"
+          },
+          "integrity": "sha256-ed462a18ebfaf9b035e904666fe1b41b18bfc9b2e9d4b4a4ac3349dc87d51051",
+          "manifest": "modules/vitest-react/1.0.2/module.json",
+          "provides": [],
+          "schemaVersion": 1
         }
       }
     },
     "wxt": {
-      "latest": "1.2.0",
+      "latest": "1.2.1",
       "versions": {
         "1.0.0": {
           "files": {
@@ -1995,11 +2606,32 @@
           "manifest": "modules/wxt/1.2.0/module.json",
           "provides": ["extension"],
           "schemaVersion": 1
+        },
+        "1.2.1": {
+          "files": {
+            "files/entrypoints/background.ts": "sha256-d053c57206c1c1824db6603d1ec61d567b756b809d338c0a7980389969ee85f5",
+            "files/entrypoints/popup/App.tsx": "sha256-aa8df392b3c6c60e5f24227a106940c8180da8b692d84eae1b1f431566a9840d",
+            "files/entrypoints/popup/index.html": "sha256-294459ac1a440cde3f121b5d98b1f301f43b35767ca8f33ae75e02da8808ebf1",
+            "files/entrypoints/popup/main.tsx": "sha256-74e7bf1fc38d1094acc69c870d3c028628954fe9ed9cc6f3190caadb1e28870c",
+            "files/entrypoints/popup/main.web.tsx": "sha256-952c074877f46344e7edbb56b2c8a1745b037a258a01441afad96d850f34d613",
+            "files/entrypoints/popup/providers.tsx": "sha256-a5207472b22927d10554b10bb95a4c43f01f4880872c32c0956626e5ca7e15eb",
+            "files/extension.tsconfig.json": "sha256-7d9373b51ed25fdf57f53e41d1627b6389139a9d4414a343347c196661fbf39a",
+            "files/skill/SKILL.md": "sha256-b42dc5e7ecc41a67756f51609cf843e616b645dd6a8fd580a6dfbb563f2ac497",
+            "files/src/css.d.ts": "sha256-35d26ea66c86da9701e4f4b467913481ffeae910761cea34c775c5dacb7f8eaa",
+            "files/src/styles.ts": "sha256-9ba76bbbccdd5fdbe8ea89b35e21a25f071c8b668e82b6c9dbdf412d1b5d64eb",
+            "files/tests/typescript.bun.ts": "sha256-7dff3f87936bb15919eb6d472ab5d56c5ea3c922d89b8c2dea08d228da1f01d9",
+            "files/tests/typescript.vitest.ts": "sha256-a9a071716069af82e0ece32183ffb48234435a752ac1d25ae0bde2e6854d6ecb",
+            "files/wxt.config.ts": "sha256-133234e82606daafe7ac5685cda026a91736d6fe7a7e873f149c533930139bf2"
+          },
+          "integrity": "sha256-d768c5e22a328f15a5bb2b900ef8e913b890429fd9c5da66990ad6d6436d19e0",
+          "manifest": "modules/wxt/1.2.1/module.json",
+          "provides": ["extension"],
+          "schemaVersion": 1
         }
       }
     },
     "wxt-web": {
-      "latest": "1.0.0",
+      "latest": "1.0.1",
       "versions": {
         "1.0.0": {
           "files": {},
@@ -2007,12 +2639,19 @@
           "manifest": "modules/wxt-web/1.0.0/module.json",
           "provides": ["web", "web:react", "web:extension"],
           "schemaVersion": 1
+        },
+        "1.0.1": {
+          "files": {},
+          "integrity": "sha256-6883573e837bf8425317cf3e22976812bca5707dbd9207b87a838cfc76e8fbd0",
+          "manifest": "modules/wxt-web/1.0.1/module.json",
+          "provides": ["web", "web:react", "web:extension"],
+          "schemaVersion": 1
         }
       }
     }
   },
   "name": "official",
-  "release": "2026.12.4",
+  "release": "2026.12.5",
   "releases": {
     "2026.11.0": {
       "integrity": "sha256-311a21c45fe4c05a051c42696b855036cb52ee3bd83b435ff53c4c2461256730",
@@ -2045,6 +2684,10 @@
     "2026.12.4": {
       "integrity": "sha256-f19a5711f0860cc6a05d13d6bed10e17411a436f44cd1fe2a8fad0e59c8214bf",
       "path": "catalog/2026.12.4.json"
+    },
+    "2026.12.5": {
+      "integrity": "sha256-41d3d9255e367bd544ef52a780e8a4d2544d6a2df9780b48b8555a968fd78d56",
+      "path": "catalog/2026.12.5.json"
     }
   },
   "schemaVersion": 1

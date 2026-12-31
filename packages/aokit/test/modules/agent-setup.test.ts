@@ -298,7 +298,6 @@ async function publish(registry: string, version: string, extraDeny?: string): P
     join(source, "agent-setup/module.ts"),
     `export default ${JSON.stringify(manifest)};\n`,
   );
-  await rm(join(source, "agent-setup/catalog.json"));
   const catalogPath = join(source, "catalog/2026.11.0.json");
   const catalog = catalogSchema.parse(await Bun.file(catalogPath).json());
   catalog.dependencies["@types/bun"] = "^1.4.4";

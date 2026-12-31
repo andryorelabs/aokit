@@ -1,0 +1,50 @@
+{
+  "$schema": "https://aokit.andryore.dev/schema/module/v1.json",
+  "conflicts": [],
+  "deps": {
+    "devDependencies": {
+      "msw": {
+        "range": "catalog"
+      }
+    }
+  },
+  "description": "API mocking for tests and development with Mock Service Worker.",
+  "env": [],
+  "extensionPoints": [],
+  "files": [
+    {
+      "from": "files/handlers.ts",
+      "ownership": "seed",
+      "target": "root",
+      "to": "src/mocks/handlers.ts"
+    },
+    {
+      "from": "files/server.ts",
+      "ownership": "seed",
+      "target": "root",
+      "to": "src/mocks/server.ts"
+    },
+    {
+      "from": "files/vitest.setup.ts",
+      "ownership": "seed",
+      "target": "root",
+      "to": "src/mocks/vitest.setup.ts"
+    }
+  ],
+  "migrations": [],
+  "name": "msw",
+  "ops": [
+    {
+      "content": "\n## msw\n\n- Add request handlers to `src/mocks/handlers.ts`.\n- Mocks apply only when `src/mocks/vitest.setup.ts` is in `setupFiles` of your Vitest config.\n",
+      "file": "AGENTS.md",
+      "op": "appendRegion",
+      "region": "agents",
+      "target": "root"
+    }
+  ],
+  "override": [],
+  "provides": [],
+  "requires": ["test-runner:vitest"],
+  "schemaVersion": 1,
+  "version": "1.0.3"
+}
