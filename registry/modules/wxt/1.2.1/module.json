@@ -1,0 +1,260 @@
+{
+  "$schema": "https://aokit.andryore.dev/schema/module/v1.json",
+  "conflicts": [],
+  "deps": {
+    "dependencies": {
+      "@wxt-dev/module-react": {
+        "range": "catalog"
+      },
+      "react": {
+        "range": "catalog"
+      },
+      "react-dom": {
+        "range": "catalog"
+      },
+      "wxt": {
+        "range": "catalog"
+      }
+    },
+    "devDependencies": {
+      "@types/node": {
+        "range": "catalog",
+        "target": "root",
+        "when": ["test-runner:vitest"]
+      },
+      "@types/react": {
+        "range": "catalog"
+      },
+      "@types/react-dom": {
+        "range": "catalog"
+      },
+      "typescript": {
+        "range": "npm:@typescript/typescript6@6.0.2"
+      },
+      "typescript7": {
+        "pinGroup": "typescript7",
+        "range": "catalog",
+        "target": "root"
+      }
+    }
+  },
+  "description": "Browser extension built with WXT and React.",
+  "env": [],
+  "extensionPoints": [],
+  "files": [
+    {
+      "from": "files/wxt.config.ts",
+      "ownership": "seed",
+      "target": "extension",
+      "to": "wxt.config.ts",
+      "unless": ["web:extension"]
+    },
+    {
+      "from": "files/wxt.config.ts",
+      "ownership": "seed",
+      "target": "web",
+      "to": "wxt.config.ts",
+      "when": ["web:extension"]
+    },
+    {
+      "from": "files/extension.tsconfig.json",
+      "ownership": "seed",
+      "target": "extension",
+      "to": "tsconfig.json",
+      "unless": ["web:extension"]
+    },
+    {
+      "from": "files/extension.tsconfig.json",
+      "ownership": "seed",
+      "target": "web",
+      "to": "tsconfig.json",
+      "when": ["web:extension"]
+    },
+    {
+      "from": "files/entrypoints/background.ts",
+      "ownership": "seed",
+      "target": "extension",
+      "to": "entrypoints/background.ts",
+      "unless": ["web:extension"]
+    },
+    {
+      "from": "files/entrypoints/background.ts",
+      "ownership": "seed",
+      "target": "web",
+      "to": "entrypoints/background.ts",
+      "when": ["web:extension"]
+    },
+    {
+      "from": "files/entrypoints/popup/index.html",
+      "ownership": "seed",
+      "target": "extension",
+      "to": "entrypoints/popup/index.html",
+      "unless": ["web:extension"]
+    },
+    {
+      "from": "files/entrypoints/popup/index.html",
+      "ownership": "seed",
+      "target": "web",
+      "to": "entrypoints/popup/index.html",
+      "when": ["web:extension"]
+    },
+    {
+      "from": "files/entrypoints/popup/App.tsx",
+      "ownership": "seed",
+      "target": "extension",
+      "to": "entrypoints/popup/App.tsx",
+      "unless": ["web:extension"]
+    },
+    {
+      "from": "files/entrypoints/popup/App.tsx",
+      "ownership": "seed",
+      "target": "web",
+      "to": "entrypoints/popup/App.tsx",
+      "when": ["web:extension"]
+    },
+    {
+      "from": "files/entrypoints/popup/main.tsx",
+      "ownership": "managed",
+      "target": "extension",
+      "to": "entrypoints/popup/main.tsx",
+      "unless": ["web:extension"]
+    },
+    {
+      "from": "files/entrypoints/popup/main.web.tsx",
+      "ownership": "managed",
+      "target": "web",
+      "to": "entrypoints/popup/main.tsx",
+      "when": ["web:extension"]
+    },
+    {
+      "from": "files/entrypoints/popup/providers.tsx",
+      "ownership": "managed",
+      "target": "web",
+      "to": "entrypoints/popup/providers.tsx",
+      "when": ["web:extension"]
+    },
+    {
+      "from": "files/src/styles.ts",
+      "ownership": "managed",
+      "target": "web",
+      "to": "src/styles.ts",
+      "when": ["web:extension"]
+    },
+    {
+      "from": "files/src/css.d.ts",
+      "ownership": "seed",
+      "target": "web",
+      "to": "src/css.d.ts",
+      "when": ["web:extension"]
+    },
+    {
+      "from": "files/tests/typescript.bun.ts",
+      "ownership": "seed",
+      "target": "root",
+      "to": "tests/wxt-typescript.test.ts",
+      "when": ["test-runner:bun"]
+    },
+    {
+      "from": "files/tests/typescript.vitest.ts",
+      "ownership": "seed",
+      "target": "root",
+      "to": "tests/wxt-typescript.test.ts",
+      "when": ["test-runner:vitest"]
+    },
+    {
+      "from": "files/skill/SKILL.md",
+      "ownership": "managed",
+      "target": "root",
+      "to": ".claude/skills/wxt/SKILL.md"
+    }
+  ],
+  "migrations": [],
+  "name": "wxt",
+  "ops": [
+    {
+      "content": "\n## wxt\n\n- `bun run ext:dev` launches a browser with the extension and hot reload.\n- `bun run ext:build` builds into `.output/` and `bun run ext:zip` packages it for a store.\n- `bun run ext:typecheck` typechecks the extension with TypeScript 7.\n- Set the manifest name and permissions in `wxt.config.ts`, never in a hand-written `manifest.json`.\n",
+      "file": "AGENTS.md",
+      "op": "appendRegion",
+      "region": "agents",
+      "target": "root"
+    },
+    {
+      "content": "node_modules\n.output\n.wxt\n*.tsbuildinfo\n",
+      "file": ".gitignore",
+      "op": "appendRegion",
+      "region": "wxt",
+      "target": "root"
+    },
+    {
+      "file": "package.json",
+      "op": "mergeJson",
+      "target": "root",
+      "unless": ["web:extension"],
+      "value": {
+        "scripts": {
+          "ext:build": "bun run --cwd {{target:extension}} wxt build",
+          "ext:dev": "bun run --cwd {{target:extension}} wxt",
+          "ext:typecheck": "bun node_modules/typescript7/bin/tsc --noEmit -p {{target:extension}}/tsconfig.json",
+          "ext:zip": "bun run --cwd {{target:extension}} wxt zip"
+        }
+      }
+    },
+    {
+      "file": "package.json",
+      "op": "mergeJson",
+      "target": "root",
+      "value": {
+        "scripts": {
+          "ext:build": "bun run --cwd {{target:web}} wxt build",
+          "ext:dev": "bun run --cwd {{target:web}} wxt",
+          "ext:typecheck": "bun node_modules/typescript7/bin/tsc --noEmit -p {{target:web}}/tsconfig.json",
+          "ext:zip": "bun run --cwd {{target:web}} wxt zip"
+        }
+      },
+      "when": ["web:extension"]
+    },
+    {
+      "file": "package.json",
+      "op": "mergeJson",
+      "target": "root",
+      "unless": ["web"],
+      "value": {
+        "scripts": {
+          "typecheck": "bun node_modules/typescript7/bin/tsc --noEmit -p {{target:extension}}/tsconfig.json"
+        }
+      }
+    },
+    {
+      "file": "package.json",
+      "op": "mergeJson",
+      "target": "root",
+      "value": {
+        "scripts": {
+          "typecheck": "bun node_modules/typescript7/bin/tsc --noEmit -p {{target:web}}/tsconfig.json"
+        }
+      },
+      "when": ["web:extension"]
+    },
+    {
+      "file": "knip.json",
+      "op": "mergeJson",
+      "target": "root",
+      "value": {
+        "ignoreDependencies": ["typescript7"]
+      },
+      "when": ["unused-code"]
+    }
+  ],
+  "override": [],
+  "provides": [
+    {
+      "capability": "extension",
+      "cardinality": {
+        "max": 1
+      }
+    }
+  ],
+  "requires": [],
+  "schemaVersion": 1,
+  "version": "1.2.1"
+}

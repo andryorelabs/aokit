@@ -1,0 +1,76 @@
+{
+  "$schema": "https://aokit.andryore.dev/schema/module/v1.json",
+  "conflicts": [],
+  "description": "Claude Code hooks: format edited files and typecheck before the agent stops.",
+  "env": [],
+  "extensionPoints": [],
+  "files": [
+    {
+      "from": "files/scripts/format-on-edit.ts",
+      "ownership": "managed",
+      "target": "root",
+      "to": "scripts/agents/format-on-edit.ts"
+    },
+    {
+      "from": "files/scripts/typecheck-on-stop.ts",
+      "ownership": "managed",
+      "target": "root",
+      "to": "scripts/agents/typecheck-on-stop.ts"
+    }
+  ],
+  "migrations": [],
+  "name": "agent-hooks",
+  "ops": [
+    {
+      "content": "\n## agent-hooks\n\nHooks in `.claude/settings.json` format each edited file with Oxfmt, when installed, and run the `typecheck` and `*:typecheck` scripts before the agent stops, when a TypeScript file has uncommitted changes. A failure returns the agent to work once.\n",
+      "file": "AGENTS.md",
+      "op": "appendRegion",
+      "region": "agents",
+      "target": "root"
+    },
+    {
+      "file": ".claude/settings.json",
+      "op": "mergeJson",
+      "target": "root",
+      "value": {
+        "hooks": {
+          "PostToolUse": [
+            {
+              "hooks": [
+                {
+                  "command": "bun \"$CLAUDE_PROJECT_DIR/scripts/agents/format-on-edit.ts\"",
+                  "type": "command"
+                }
+              ],
+              "matcher": "Edit|Write"
+            }
+          ],
+          "Stop": [
+            {
+              "hooks": [
+                {
+                  "command": "bun \"$CLAUDE_PROJECT_DIR/scripts/agents/typecheck-on-stop.ts\"",
+                  "type": "command"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "file": "knip.json",
+      "op": "mergeJson",
+      "target": "root",
+      "value": {
+        "ignore": ["scripts/agents/format-on-edit.ts", "scripts/agents/typecheck-on-stop.ts"]
+      },
+      "when": ["unused-code"]
+    }
+  ],
+  "override": [],
+  "provides": [],
+  "requires": ["agent:claude-setup"],
+  "schemaVersion": 1,
+  "version": "1.0.0"
+}

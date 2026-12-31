@@ -29,7 +29,7 @@ const officialRegistryName = "official";
 /**
  * The lowest CLI version able to read this Release.
  */
-const officialMinCliVersion = "0.4.0";
+const officialMinCliVersion = "0.5.0";
 
 const catalogDirectory = "catalog";
 const moduleSourceFile = "module.ts";

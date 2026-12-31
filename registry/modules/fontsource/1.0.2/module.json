@@ -1,0 +1,50 @@
+{
+  "$schema": "https://aokit.andryore.dev/schema/module/v1.json",
+  "conflicts": [],
+  "deps": {
+    "dependencies": {
+      "@fontsource-variable/geist": {
+        "range": "catalog"
+      },
+      "@fontsource-variable/geist-mono": {
+        "range": "catalog"
+      }
+    }
+  },
+  "description": "Self-hosted fonts through Fontsource packages.",
+  "env": [],
+  "extensionPoints": [],
+  "files": [],
+  "migrations": [],
+  "name": "fontsource",
+  "ops": [
+    {
+      "content": "\n## fontsource\n\n- Use the self-hosted fonts in CSS as `\"Geist Variable\"` and `\"Geist Mono Variable\"`.\n- For another family, add its `@fontsource-variable/*` package and import it by hand.\n",
+      "file": "AGENTS.md",
+      "op": "appendRegion",
+      "region": "agents",
+      "target": "root"
+    },
+    {
+      "extensionPoint": "web.styles",
+      "from": "@fontsource-variable/geist",
+      "op": "addImport",
+      "range": "^1",
+      "sideEffect": true,
+      "target": "web"
+    },
+    {
+      "extensionPoint": "web.styles",
+      "from": "@fontsource-variable/geist-mono",
+      "op": "addImport",
+      "range": "^1",
+      "sideEffect": true,
+      "target": "web"
+    }
+  ],
+  "override": [],
+  "provides": [],
+  "requires": ["ext:web.styles@^1"],
+  "schemaVersion": 1,
+  "version": "1.0.2"
+}

@@ -1,0 +1,83 @@
+{
+  "$schema": "https://aokit.andryore.dev/schema/module/v1.json",
+  "conflicts": [],
+  "deps": {
+    "dependencies": {
+      "@astrojs/starlight": {
+        "range": "catalog"
+      }
+    }
+  },
+  "description": "Documentation site built with Astro Starlight.",
+  "env": [],
+  "extensionPoints": [],
+  "files": [
+    {
+      "from": "files/content.config.ts",
+      "ownership": "managed",
+      "target": "web",
+      "to": "src/content.config.ts"
+    },
+    {
+      "from": "files/index.astro",
+      "ownership": "seed",
+      "target": "web",
+      "to": "src/pages/index.astro"
+    },
+    {
+      "from": "files/example.mdx",
+      "ownership": "seed",
+      "target": "web",
+      "to": "src/content/docs/guides/example.mdx"
+    },
+    {
+      "from": "files/skill/SKILL.md",
+      "ownership": "managed",
+      "target": "root",
+      "to": ".claude/skills/starlight-docs/SKILL.md"
+    }
+  ],
+  "migrations": [],
+  "name": "starlight",
+  "ops": [
+    {
+      "content": "\n## starlight\n\n- Write docs as Markdown or MDX in `src/content/docs/`; every page needs a `title` in frontmatter.\n- Set the site title and sidebar in the Starlight options in `astro.config.ts`.\n- The landing page `src/pages/index.astro` takes precedence over a `src/content/docs/index.mdx` splash page.\n",
+      "file": "AGENTS.md",
+      "op": "appendRegion",
+      "region": "agents",
+      "target": "root"
+    },
+    {
+      "default": "starlight",
+      "extensionPoint": "astro.integrations",
+      "from": "@astrojs/starlight",
+      "op": "addImport",
+      "range": "^1",
+      "target": "web"
+    },
+    {
+      "element": "starlight({ title: \"Docs\" })",
+      "extensionPoint": "astro.integrations",
+      "op": "addToArray",
+      "range": "^1",
+      "target": "web"
+    }
+  ],
+  "override": [
+    {
+      "file": "web:src/pages/index.astro",
+      "reason": "the docs landing replaces the Astro starter home page"
+    }
+  ],
+  "provides": [
+    {
+      "capability": "docs-site",
+      "cardinality": {
+        "max": 1
+      }
+    }
+  ],
+  "requires": ["ext:astro.integrations@^1"],
+  "schemaVersion": 1,
+  "version": "1.0.2"
+}

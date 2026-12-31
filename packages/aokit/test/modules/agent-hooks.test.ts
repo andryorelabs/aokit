@@ -357,7 +357,6 @@ async function publishRegistry(): Promise<string> {
   await Promise.all(
     Object.entries(manifests).map(async ([module, manifest]) => {
       await cp(join(registrySources, module), join(source, module), { recursive: true });
-      await rm(join(source, module, "catalog.json"));
       await writeFile(
         join(source, module, "module.ts"),
         `export default ${JSON.stringify(manifest)};\n`,

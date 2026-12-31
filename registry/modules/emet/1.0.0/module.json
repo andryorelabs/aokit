@@ -1,0 +1,102 @@
+{
+  "$schema": "https://aokit.andryore.dev/schema/module/v1.json",
+  "answers": {
+    "ticketPrefix": {
+      "default": "APP",
+      "message": "Ticket id prefix, such as APP in APP-12",
+      "type": "string"
+    },
+    "tracker": {
+      "choices": ["linear", "github"],
+      "default": "github",
+      "message": "Issue tracker that emet works with",
+      "type": "select"
+    },
+    "trunk": {
+      "choices": ["main", "develop"],
+      "default": "main",
+      "message": "Trunk branch that pull requests target",
+      "type": "select"
+    }
+  },
+  "conflicts": [],
+  "description": "Config and agent docs for the emet pipeline, set up for the Project's tracker.",
+  "env": [],
+  "extensionPoints": [],
+  "files": [
+    {
+      "from": "files/emet.config.json",
+      "ownership": "seed",
+      "target": "root",
+      "to": "emet.config.json"
+    },
+    {
+      "from": "files/docs/codebase.md",
+      "ownership": "seed",
+      "target": "root",
+      "to": "docs/agents/codebase.md"
+    },
+    {
+      "from": "files/docs/domain.md",
+      "ownership": "seed",
+      "target": "root",
+      "to": "docs/agents/domain.md"
+    },
+    {
+      "from": "files/docs/emet.md",
+      "ownership": "seed",
+      "target": "root",
+      "to": "docs/agents/emet.md"
+    },
+    {
+      "from": "files/docs/issue-tracker.md",
+      "ownership": "seed",
+      "target": "root",
+      "to": "docs/agents/issue-tracker.md"
+    },
+    {
+      "from": "files/docs/triage-labels.md",
+      "ownership": "seed",
+      "target": "root",
+      "to": "docs/agents/triage-labels.md"
+    }
+  ],
+  "migrations": [],
+  "name": "emet",
+  "ops": [
+    {
+      "content": "\n## emet\n\n- The pipeline reads `emet.config.json`; read `docs/agents/emet.md` before a run.\n- Tickets live in {{tracker}}: follow `docs/agents/issue-tracker.md` and `docs/agents/triage-labels.md`.\n",
+      "file": "AGENTS.md",
+      "op": "appendRegion",
+      "region": "agents",
+      "target": "root"
+    },
+    {
+      "content": ".emet/\n.claude/worktrees/\n",
+      "file": ".gitignore",
+      "op": "appendRegion",
+      "region": "emet",
+      "target": "root"
+    },
+    {
+      "content": "\n- Agent docs: [emet](agents/emet.md), [issue tracker](agents/issue-tracker.md), [triage labels](agents/triage-labels.md), [domain](agents/domain.md) and [codebase map](agents/codebase.md).\n",
+      "extensionPoint": "docs.index",
+      "op": "appendRegion",
+      "range": "^1.0.0",
+      "region": "docs-index",
+      "when": ["docs:adr"]
+    }
+  ],
+  "override": [],
+  "provides": [
+    {
+      "capability": "agent:emet",
+      "cardinality": {
+        "max": 1
+      }
+    }
+  ],
+  "requires": [],
+  "schemaVersion": 1,
+  "version": "1.0.0"
+}

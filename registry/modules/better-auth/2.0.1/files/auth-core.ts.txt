@@ -1,0 +1,24 @@
+import { betterAuth, type BetterAuthPlugin } from "better-auth";
+import { prismaAdapter } from "better-auth/adapters/prisma";
+import { nextCookies } from "better-auth/next-js";
+
+import { prisma } from "{{import:db:database-core}}";
+
+/**
+ * The server plugins, in order. `as const` keeps the type of each one, so everything they add is
+ * typed.
+ */
+const plugins = [] as const satisfies readonly BetterAuthPlugin[];
+
+/**
+ * The server-side Better Auth instance, backed by the shared Prisma client and Postgres.
+ * `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL` come from the environment. `nextCookies` stays last,
+ * so it sees the cookies every other plugin sets.
+ */
+export const auth = betterAuth({
+  database: prismaAdapter(prisma, { provider: "postgresql" }),
+  plugins: [...plugins, nextCookies()],
+  secret: process.env.BETTER_AUTH_SECRET,
+  baseURL: process.env.BETTER_AUTH_URL,
+  emailAndPassword: { enabled: true },
+});

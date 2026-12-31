@@ -1,0 +1,82 @@
+{
+  "$schema": "https://aokit.andryore.dev/schema/module/v1.json",
+  "answers": {
+    "trunk": {
+      "choices": ["main", "develop"],
+      "default": "main",
+      "message": "Trunk branch that pull requests target",
+      "type": "select"
+    }
+  },
+  "conflicts": [],
+  "deps": {
+    "devDependencies": {
+      "@commitlint/cli": {
+        "range": "catalog"
+      },
+      "@commitlint/config-conventional": {
+        "range": "catalog"
+      },
+      "@types/bun": {
+        "range": "catalog",
+        "target": "root"
+      }
+    }
+  },
+  "description": "Conventional commit message linting with commitlint.",
+  "env": [],
+  "extensionPoints": [],
+  "files": [
+    {
+      "from": "files/commit-msg",
+      "ownership": "managed",
+      "target": "root",
+      "to": ".husky/commit-msg"
+    },
+    {
+      "from": "files/commitlint.config.mjs",
+      "ownership": "managed",
+      "target": "root",
+      "to": "commitlint.config.mjs"
+    },
+    {
+      "from": "files/scripts/lint-commits.ts",
+      "ownership": "managed",
+      "target": "root",
+      "to": "scripts/lint-commits.ts"
+    }
+  ],
+  "migrations": [],
+  "name": "commitlint",
+  "ops": [
+    {
+      "content": "\n## commitlint\n\nCommit messages follow Conventional Commits, and the `commit-msg` hook rejects others.\n\n`bun run lint:commits` checks the commits since the merge base with `origin/{{trunk}}`.\n",
+      "file": "AGENTS.md",
+      "op": "appendRegion",
+      "region": "agents",
+      "target": "root"
+    },
+    {
+      "file": "package.json",
+      "op": "mergeJson",
+      "target": "root",
+      "value": {
+        "scripts": {
+          "lint:commits": "bun scripts/lint-commits.ts {{trunk}}"
+        }
+      }
+    }
+  ],
+  "override": [],
+  "provides": [
+    {
+      "capability": "commit-lint",
+      "cardinality": {
+        "max": 1
+      }
+    }
+  ],
+  "requires": ["git-hooks"],
+  "schemaVersion": 1,
+  "version": "1.1.0"
+}

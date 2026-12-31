@@ -1,0 +1,45 @@
+{
+  "$schema": "https://aokit.andryore.dev/schema/module/v1.json",
+  "conflicts": [],
+  "deps": {
+    "dependencies": {
+      "@tanstack/react-virtual": {
+        "range": "catalog"
+      }
+    }
+  },
+  "description": "List and grid virtualization with TanStack Virtual.",
+  "env": [],
+  "extensionPoints": [],
+  "files": [
+    {
+      "from": "files/virtualized-list.ts",
+      "ownership": "seed",
+      "target": "web",
+      "to": "src/lib/virtualized-list.ts"
+    }
+  ],
+  "migrations": [],
+  "name": "tanstack-virtual",
+  "ops": [
+    {
+      "content": "\n## tanstack-virtual\n\n- Render long lists with `useVirtualizer` from `@tanstack/react-virtual`, which mounts only the visible rows.\n",
+      "file": "AGENTS.md",
+      "op": "appendRegion",
+      "region": "agents",
+      "target": "root"
+    }
+  ],
+  "override": [],
+  "provides": [
+    {
+      "capability": "virtualization",
+      "cardinality": {
+        "max": 1
+      }
+    }
+  ],
+  "requires": ["web:react"],
+  "schemaVersion": 1,
+  "version": "1.0.2"
+}

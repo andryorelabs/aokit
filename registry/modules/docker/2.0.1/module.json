@@ -1,0 +1,116 @@
+{
+  "$schema": "https://aokit.andryore.dev/schema/module/v1.json",
+  "conflicts": [],
+  "description": "Pinned, non-root container image that builds and runs the app.",
+  "env": [],
+  "extensionPoints": [],
+  "files": [
+    {
+      "from": "files/Dockerfile.ssr",
+      "ownership": "managed",
+      "target": "root",
+      "to": "Dockerfile",
+      "when": ["web:ssr"]
+    },
+    {
+      "from": "files/Dockerfile",
+      "ownership": "managed",
+      "target": "root",
+      "to": "Dockerfile",
+      "unless": ["web:ssr"]
+    },
+    {
+      "from": "files/dockerignore.encrypted",
+      "ownership": "managed",
+      "target": "root",
+      "to": ".dockerignore",
+      "when": ["env:encryption"]
+    },
+    {
+      "from": "files/dockerignore",
+      "ownership": "managed",
+      "target": "root",
+      "to": ".dockerignore",
+      "unless": ["env:encryption"]
+    },
+    {
+      "from": "files/docker/entrypoint.sh",
+      "ownership": "managed",
+      "target": "root",
+      "to": "docker/entrypoint.sh"
+    },
+    {
+      "from": "files/docker/check-env.sh",
+      "ownership": "managed",
+      "target": "root",
+      "to": "docker/check-env.sh",
+      "when": ["env:encryption"]
+    },
+    {
+      "from": "files/docker/with-env.encrypted.sh",
+      "ownership": "managed",
+      "target": "root",
+      "to": "docker/with-env.sh",
+      "when": ["env:encryption"]
+    },
+    {
+      "from": "files/docker/with-env.plain.sh",
+      "ownership": "managed",
+      "target": "root",
+      "to": "docker/with-env.sh",
+      "unless": ["env:encryption"]
+    },
+    {
+      "from": "files/docker/entrypoint.d/10-migrate.sh",
+      "ownership": "managed",
+      "target": "root",
+      "to": "docker/entrypoint.d/10-migrate.sh",
+      "when": ["orm:prisma"]
+    }
+  ],
+  "migrations": [],
+  "name": "docker",
+  "ops": [
+    {
+      "content": "\n## docker\n\n- `Dockerfile` pins image tags and digests, builds with `SKIP_ENV_VALIDATION=1`, serves `PORT` (3000) as `bun`.\n- `docker/entrypoint.sh` runs `docker/entrypoint.d/*.sh` (hooks; prisma: `docker/entrypoint.d/10-migrate.sh`), then `docker/with-env.sh`.\n- `.dockerignore` drops `.env` and `.env.keys`; no key in `ARG`, `ENV` or `--build-arg`.\n- dotenvx: run `bun run env:encrypt` or `docker/check-env.sh` fails the build; set `DOTENV_PRIVATE_KEY_PRODUCTION` at start. No dotenvx: pass env at start.\n- `NEXT_PUBLIC_*` inline at build: `docker build --secret id=DOTENV_PRIVATE_KEY_PRODUCTION .`, first with `--no-cache` (secrets don't bust cache); no dotenvx: `ARG`, `--build-arg`.\n",
+      "file": "AGENTS.md",
+      "op": "appendRegion",
+      "region": "agents",
+      "target": "root",
+      "when": ["web:ssr"]
+    },
+    {
+      "content": "\n## docker\n\n- `Dockerfile` pins image tags and digests, runs `build` with `SKIP_ENV_VALIDATION=1`, serves `PORT` (3000) as `bun`.\n- `docker/entrypoint.sh` runs `docker/entrypoint.d/*.sh` (hooks; prisma: `docker/entrypoint.d/10-migrate.sh`), then `docker/with-env.sh`.\n- `.dockerignore` drops `.env` and `.env.keys`; no key in `ARG`, `ENV` or `--build-arg`.\n- dotenvx: run `bun run env:encrypt` or `docker/check-env.sh` fails the build; set `DOTENV_PRIVATE_KEY_PRODUCTION` at start. No dotenvx: pass env at start.\n- `VITE_*`, `PUBLIC_*` inline at build: `docker build --secret id=DOTENV_PRIVATE_KEY_PRODUCTION .`, first with `--no-cache` (secrets don't bust cache); no dotenvx: `ARG`, `--build-arg`.\n",
+      "file": "AGENTS.md",
+      "op": "appendRegion",
+      "region": "agents",
+      "target": "root",
+      "unless": ["web:ssr"]
+    },
+    {
+      "expression": "\"standalone\"",
+      "extensionPoint": "next.config",
+      "key": "output",
+      "op": "registerAt",
+      "range": "^1",
+      "target": "web",
+      "when": ["web:ssr"]
+    }
+  ],
+  "override": [],
+  "provides": [
+    {
+      "capability": "deploy",
+      "cardinality": "many"
+    },
+    {
+      "capability": "container",
+      "cardinality": {
+        "max": 1
+      }
+    }
+  ],
+  "requires": [],
+  "schemaVersion": 1,
+  "version": "2.0.1"
+}

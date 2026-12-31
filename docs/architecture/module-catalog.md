@@ -168,6 +168,10 @@ Release `2026.12.3` publishes `wxt-web` 1.0.0 and the Pending version of every o
 
 Release `2026.12.4` publishes the Next.js stack Modules at parity: `better-auth`, `docker`, `posthog`, `react-email` and `resend` 2.0.0, `next` 1.3.0, `next-intl` and `coolify` 1.2.0, and `dotenvx`, `postgres-compose`, `prisma` and `trigger-dev` 1.1.0. Its Catalog, `registry-src/catalog/2026.12.4.json`, is `2026.12.3` plus `@posthog/nextjs-config`, `@trigger.dev/build`, `auth`, `posthog-node` and `server-only`; all Catalog fragments are deleted. It also raises `next` to `^16.5.3`, `better-auth` to `^1.7.32` (the same range as `auth`), `next-intl` to `^4.17.5`, `resend` to `^6.51.2`, `posthog-js` to `^1.467.13`, and `trigger.dev` and `@trigger.dev/sdk` to `^4.9.10` (the same range as `@trigger.dev/build`). Older CLIs order Modules differently, so the index requires CLI `0.4.0`.
 
+## Added in Release 2026.12.5
+
+Release `2026.12.5` publishes the agent base of spec AO-4180: the new `agent-hooks`, `agent-setup`, `codex` and `emet` Modules at 1.0.0, and a new minor or patch version of every Module the spec changed. Its Catalog, `registry-src/catalog/2026.12.5.json`, keeps the dependencies and pin groups of `2026.12.4`; all Catalog fragments are deleted. The composed root scripts and the skills mirror live in the Engine, so the index requires CLI `0.5.0`.
+
 ## Consistency checks
 
 Every row above should satisfy, and a reviewer can check mechanically:

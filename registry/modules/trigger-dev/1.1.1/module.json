@@ -1,0 +1,144 @@
+{
+  "$schema": "https://aokit.andryore.dev/schema/module/v1.json",
+  "conflicts": [],
+  "deps": {
+    "dependencies": {
+      "@trigger.dev/sdk": {
+        "range": "catalog"
+      }
+    },
+    "devDependencies": {
+      "@trigger.dev/build": {
+        "range": "catalog"
+      },
+      "trigger.dev": {
+        "range": "catalog"
+      }
+    }
+  },
+  "description": "Background jobs and scheduled tasks with Trigger.dev.",
+  "env": [
+    {
+      "example": "",
+      "key": "TRIGGER_SECRET_KEY",
+      "schema": "z.string().min(1)",
+      "scope": "jobs"
+    }
+  ],
+  "extensionPoints": [
+    {
+      "anchor": "buildExtensions",
+      "file": "trigger.config.ts",
+      "kind": "array",
+      "name": "jobs.build-extensions",
+      "target": "jobs",
+      "version": "1.0.0"
+    }
+  ],
+  "files": [
+    {
+      "from": "files/trigger.config.ts",
+      "ownership": "managed",
+      "target": "jobs",
+      "to": "trigger.config.ts"
+    },
+    {
+      "from": "files/src/trigger/hello-world.ts",
+      "ownership": "seed",
+      "target": "jobs",
+      "to": "src/trigger/hello-world.ts"
+    },
+    {
+      "from": "files/src/trigger/init.ts.txt",
+      "ownership": "managed",
+      "target": "jobs",
+      "to": "src/trigger/init.ts",
+      "when": ["orm:prisma"]
+    },
+    {
+      "from": "files/env.trigger-empty",
+      "ownership": "managed",
+      "target": "jobs",
+      "to": ".env.trigger-empty",
+      "when": ["env:encryption"]
+    },
+    {
+      "from": "files/skill/SKILL.md",
+      "ownership": "managed",
+      "target": "root",
+      "to": ".claude/skills/trigger-dev/SKILL.md"
+    }
+  ],
+  "migrations": [],
+  "name": "trigger-dev",
+  "ops": [
+    {
+      "content": "\n## trigger-dev\n\n- `bun run jobs:dev` connects a local worker; `bun run jobs:deploy` deploys the tasks.\n- Set `TRIGGER_SECRET_KEY` and `TRIGGER_PROJECT_REF` in `.env`; aokit never generates secrets.\n- Before writing Trigger.dev code, read `{{target:jobs}}/node_modules/trigger.dev/skills/`.\n",
+      "file": "AGENTS.md",
+      "op": "appendRegion",
+      "region": "agents",
+      "target": "root"
+    },
+    {
+      "content": "\nTrigger.dev and Prisma:\n- Import `prisma` in tasks from the module `src/trigger/init.ts` uses, so waiting runs disconnect it.\n- In the Trigger.dev environment variables set `DATABASE_URL` and a small `DATABASE_POOL_MAX`, such as 2: every run has its own pool.\n",
+      "file": "AGENTS.md",
+      "op": "appendRegion",
+      "region": "prisma",
+      "target": "root",
+      "when": ["orm:prisma"]
+    },
+    {
+      "extensionPoint": "jobs.build-extensions",
+      "from": "@trigger.dev/build/extensions/prisma",
+      "named": ["prismaExtension"],
+      "op": "addImport",
+      "range": "^1",
+      "target": "jobs",
+      "when": ["orm:prisma"]
+    },
+    {
+      "element": "prismaExtension({ mode: \"modern\" })",
+      "extensionPoint": "jobs.build-extensions",
+      "op": "addToArray",
+      "range": "^1",
+      "target": "jobs",
+      "when": ["orm:prisma"]
+    },
+    {
+      "file": "package.json",
+      "op": "mergeJson",
+      "target": "root",
+      "unless": ["env:encryption"],
+      "value": {
+        "scripts": {
+          "jobs:deploy": "bun run --cwd {{target:jobs}} trigger deploy",
+          "jobs:dev": "bun run --cwd {{target:jobs}} trigger dev"
+        }
+      }
+    },
+    {
+      "file": "package.json",
+      "op": "mergeJson",
+      "target": "root",
+      "value": {
+        "scripts": {
+          "jobs:deploy": "bun run env:run bun run --cwd {{target:jobs}} trigger deploy --env-file .env.trigger-empty",
+          "jobs:dev": "bun run env:run bun run --cwd {{target:jobs}} trigger dev --env-file .env.trigger-empty"
+        }
+      },
+      "when": ["env:encryption"]
+    }
+  ],
+  "override": [],
+  "provides": [
+    {
+      "capability": "jobs",
+      "cardinality": {
+        "max": 1
+      }
+    }
+  ],
+  "requires": [],
+  "schemaVersion": 1,
+  "version": "1.1.1"
+}
