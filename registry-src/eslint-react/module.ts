@@ -12,7 +12,7 @@ contributedConfigs.push(
 
 export default defineModule({
   name: "eslint-react",
-  version: "1.0.1",
+  version: "1.0.2",
   description: "React-specific ESLint rules from eslint-react.",
   requires: ["web:react", "ext:eslint.configs@^1"],
   deps: {
@@ -36,7 +36,7 @@ export default defineModule({
       file: "AGENTS.md",
       region: "agents",
       content:
-        "\n## eslint-react\n\nESLint React rules for the web Target: accessibility (`eslint-plugin-jsx-a11y`), hooks (`eslint-plugin-react-hooks`) and React best practices (`@eslint-react/eslint-plugin`).\n\nCommands:\n\n- `bun run lint:eslint`: run ESLint with these rules included.\n\nKey files:\n\n- `eslint.config.mjs`: the React configs are added through the `eslint.configs` Extension point.\n",
+        "\n## eslint-react\n\n- `bun run lint:eslint` also checks React accessibility, hooks and best practices.\n- Fix findings with `bun run lint:eslint --fix`, then fix the rest in the code and rerun.\n",
     },
   ],
 });

@@ -2,7 +2,7 @@ import { defineModule } from "@aokit/module";
 
 export default defineModule({
   name: "shadcn-lint",
-  version: "1.0.1",
+  version: "1.0.2",
   description: "Lint rules that keep shadcn/ui components consistent.",
   requires: ["ui:components", "lint"],
   files: [
@@ -25,7 +25,7 @@ export default defineModule({
       file: "AGENTS.md",
       region: "agents",
       content:
-        "\n## shadcn-lint\n\nshadcn design-system lint rules (`@shadcn/lint`), run through Oxlint as a JS plugin.\n\nCommands:\n\n- `bun run lint:shadcn`: flag raw colors, arbitrary values and inline styles in components.\n\nKey files:\n\n- `.oxlintrc.shadcn.json`: the `shadcn/*` rules, in the config Target.\n",
+        "\n## shadcn-lint\n\n- `bun run lint:shadcn` flags raw colors, arbitrary values and inline styles in components.\n- Fix a finding with theme tokens and utility classes, then rerun it.\n",
     },
     {
       op: "mergeJson",
