@@ -42,7 +42,7 @@ interface SourceComment extends RangedNode {
  * The part of the Oxlint rule context these rules use.
  */
 interface RuleContext {
-  readonly sourceCode: { getAllComments(): SourceComment[] };
+  readonly sourceCode: { readonly text: string; getAllComments(): SourceComment[] };
   report(descriptor: { node: RangedNode; messageId: string }): void;
 }
 
@@ -294,10 +294,224 @@ export const noBunTestOnly: BaselineRule = {
   },
 };
 
+const directivePattern =
+  /^\s*(?:oxlint|eslint)-(disable|enable)(-next-line|-line)?(?=\s|$)([\s\S]*)$/;
+
+/**
+ * One parsed `oxlint-` or `eslint-` disable or enable comment.
+ */
+interface LintDirective {
+  readonly action: "disable" | "enable";
+  readonly scope: "-next-line" | "-line" | "block";
+  readonly ruleNames: readonly string[];
+}
+
+/**
+ * Parses a comment as a lint directive, leaving out the ` -- <reason>` suffix.
+ */
+function parseDirective(comment: SourceComment): LintDirective | undefined {
+  const match = directivePattern.exec(comment.value);
+  if (match === null) {
+    return undefined;
+  }
+  const [, action, scope, rest = ""] = match;
+  const [list = ""] = rest.split(/(?:^|\s)--(?=\s|$)/);
+  return {
+    action: action === "enable" ? "enable" : "disable",
+    scope: scope === "-next-line" || scope === "-line" ? scope : "block",
+    ruleNames: list
+      .split(/[\s,]+/)
+      .filter((name) => name !== "")
+      .map((name) => name.replace(/^eslint\//, "")),
+  };
+}
+
+/**
+ * Where to report a directive that disables every rule. Oxlint drops a report
+ * that the directive itself covers: a `-line` directive covers its line up to
+ * the comment, so the report goes inside it, and the other forms cover what
+ * follows, so the report goes just before it.
+ */
+function uncoveredRange(comment: SourceComment, directive: LintDirective): [number, number] {
+  const [start, end] = comment.range;
+  return directive.scope === "-line" ? [start + 2, end] : [Math.max(0, start - 1), start];
+}
+
+/**
+ * Requires every disable directive to name the rules it turns off.
+ */
+export const noUnlimitedDisable: BaselineRule = {
+  meta: {
+    type: "problem",
+    docs: {
+      description: "Disallow lint disable directives that name no rule.",
+    },
+    messages: {
+      unlimited:
+        "This directive disables every rule. Name the rules after it, as in `oxlint-disable-next-line no-console -- <why this is safe>`.",
+    },
+    schema: [],
+  },
+  create(context) {
+    return {
+      Program() {
+        for (const comment of context.sourceCode.getAllComments()) {
+          const directive = parseDirective(comment);
+          if (directive?.action === "disable" && directive.ruleNames.length === 0) {
+            context.report({
+              node: { range: uncoveredRange(comment, directive) },
+              messageId: "unlimited",
+            });
+          }
+        }
+      },
+    };
+  },
+};
+
+/**
+ * Applies an enable directive to the rules that are disabled at that point and
+ * tells whether it matched them. A disable without rule names covers every name,
+ * and an enable without rule names closes every disable.
+ */
+function closeDisabledRules(ruleNames: readonly string[], disabled: Set<string>): boolean {
+  if (ruleNames.length === 0) {
+    const matched = disabled.size > 0;
+    disabled.clear();
+    return matched;
+  }
+  const matched = ruleNames.every((name) => disabled.has(name) || disabled.has(everyRule));
+  for (const name of ruleNames) {
+    disabled.delete(name);
+  }
+  return matched;
+}
+
+const everyRule = "*";
+
+/**
+ * Rejects an enable directive that has no matching disable before it.
+ */
+export const noUnusedEnable: BaselineRule = {
+  meta: {
+    type: "problem",
+    docs: {
+      description: "Disallow lint enable directives with no matching disable.",
+    },
+    messages: {
+      unused:
+        "No disable directive matches this enable. Remove it, or add the matching `oxlint-disable` before it.",
+    },
+    schema: [],
+  },
+  create(context) {
+    return {
+      Program() {
+        const disabled = new Set<string>();
+        for (const comment of context.sourceCode.getAllComments()) {
+          const directive = parseDirective(comment);
+          if (directive?.scope !== "block") {
+            continue;
+          }
+          if (directive.action === "disable") {
+            const names = directive.ruleNames.length === 0 ? [everyRule] : directive.ruleNames;
+            for (const name of names) {
+              disabled.add(name);
+            }
+          } else if (!closeDisabledRules(directive.ruleNames, disabled)) {
+            context.report({ node: comment, messageId: "unused" });
+          }
+        }
+      },
+    };
+  },
+};
+
+/**
+ * Prefixes of comments that tools read. They are exempt from
+ * `no-non-doc-comments` because removing them changes tool behavior.
+ */
+const toolDirectivePrefixes: readonly string[] = [
+  "oxlint-disable",
+  "oxlint-enable",
+  "eslint-disable",
+  "eslint-enable",
+  "eslint ",
+  "global ",
+  "globals ",
+  "@ts-expect-error",
+  "@ts-ignore",
+  "@ts-nocheck",
+  "@ts-check",
+  "istanbul ignore",
+  "c8 ignore",
+  "v8 ignore",
+  "oxfmt-ignore",
+  "prettier-ignore",
+  "#__PURE__",
+  "@__PURE__",
+  "#__NO_SIDE_EFFECTS__",
+  "@__NO_SIDE_EFFECTS__",
+];
+
+const tripleSlashDirectivePattern = /^\/\s*<(reference|amd-module|amd-dependency)\b/;
+
+/**
+ * A TSDoc block is a block comment opened with exactly `/**`.
+ */
+function isDocBlock(comment: SourceComment): boolean {
+  return (
+    comment.type === "Block" && comment.value.startsWith("*") && !comment.value.startsWith("**")
+  );
+}
+
+/**
+ * Whether the comment is read by a tool rather than by people.
+ */
+function isToolDirective(comment: SourceComment): boolean {
+  if (comment.type === "Line" && tripleSlashDirectivePattern.test(comment.value)) {
+    return true;
+  }
+  const directiveText = comment.value.trim();
+  return toolDirectivePrefixes.some((prefix) => directiveText.startsWith(prefix));
+}
+
+/**
+ * Allows only TSDoc blocks and tool directive comments.
+ */
+export const noNonDocComments: BaselineRule = {
+  meta: {
+    type: "suggestion",
+    docs: {
+      description: "Allow only TSDoc blocks and tool directive comments.",
+    },
+    messages: {
+      nonDocComment:
+        "Only TSDoc blocks on declarations and tool directives are allowed. Rename or extract instead of explaining inline.",
+    },
+    schema: [],
+  },
+  create(context) {
+    return {
+      Program() {
+        for (const comment of context.sourceCode.getAllComments()) {
+          if (comment.type === "Shebang" || isDocBlock(comment) || isToolDirective(comment)) {
+            continue;
+          }
+          context.report({ node: comment, messageId: "nonDocComment" });
+        }
+      },
+    };
+  },
+};
+
 /**
  * The baseline rules, keyed by the name they have under the `local` alias.
  */
 export const baselineLocalRules = {
+  "no-non-doc-comments": noNonDocComments,
+  "no-unlimited-disable": noUnlimitedDisable,
+  "no-unused-enable": noUnusedEnable,
   "require-description": requireDescription,
   "no-unawaited-async-matcher": noUnawaitedAsyncMatcher,
   "no-bun-test-only": noBunTestOnly,

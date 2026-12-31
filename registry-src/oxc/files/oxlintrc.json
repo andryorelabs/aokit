@@ -116,7 +116,10 @@
     "jsdoc/require-property-name": "error",
     "jsdoc/require-returns-description": "error",
     "unicorn/no-abusive-eslint-disable": "error",
-    "local/require-description": "error"
+    "local/require-description": "error",
+    "local/no-non-doc-comments": "error",
+    "local/no-unlimited-disable": "error",
+    "local/no-unused-enable": "error"
   },
   "overrides": [
     {
