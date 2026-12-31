@@ -6,6 +6,21 @@ The notes of each [GitHub Release](https://github.com/andryorelabs/aokit/release
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-31
+
+### Added
+
+- `check`, `fix` and `ci:local` are composed from the root scripts the Modules add, and `AGENTS.md` starts with the check command.
+- New optional Modules: `codex`, `agent-setup`, `agent-hooks` and `emet`.
+- Read-only MCP tools `doctor`, `check` and `diff`.
+- `oxc` reports plain comments and unexplained lint disables, `bun-test` has a per-file coverage gate, `adr-docs` checks ADRs and the docs index, and `husky` adds local commit linting and pre-push rules.
+
+### Changed
+
+- The script names `check`, `fix` and `ci:local` are reserved: a Module that writes one fails.
+- Regions have a line budget and no longer list key files.
+- `renovate` groups, caps and schedules dependency updates.
+
 ## [0.4.0] - 2026-12-30
 
 ### Added
@@ -81,7 +96,8 @@ The first release of the `aokit` CLI, `create-aokit` and `@aokit/module`.
 - An MCP server (`aokit mcp`, `aokit mcp init`) for Claude, Cursor, VS Code and Codex, and a shadcn Registry adapter.
 - Standalone binaries for Linux, macOS and Windows with checksums and build provenance attestations, and no telemetry.
 
-[Unreleased]: https://github.com/andryorelabs/aokit/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/andryorelabs/aokit/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/andryorelabs/aokit/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/andryorelabs/aokit/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/andryorelabs/aokit/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/andryorelabs/aokit/compare/v0.2.0...v0.3.0
