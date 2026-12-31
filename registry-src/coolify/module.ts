@@ -41,7 +41,7 @@ export default defineModule({
       file: "AGENTS.md",
       region: "agents",
       content:
-        "\n## coolify\n\n- `bun run deploy:coolify` (`scripts/coolify-deploy-and-wait.ts`) deploys the configured branch, not your checkout; exit 0 means finished.\n- Set `COOLIFY_API_TOKEN` (`read`, `deploy`), `COOLIFY_APP_UUID` and `COOLIFY_API_BASE_URL` (`…/api/v1`) in `.env`; turn auto-deploy off.\n- Add each server variable to `environment` in `docker-compose.coolify.yaml` as `NAME=${NAME}`, and its value in Coolify.\n- With dotenvx, first enable `Use Docker Build Secrets` (BuildKit) in Coolify, or the key shows in `docker history`.\n- Only then add `DOTENV_PRIVATE_KEY_PRODUCTION` for build and runtime; rotate it if it was ever a build argument.\n",
+        "\n## coolify\n\n- `bun run deploy:coolify` (`scripts/coolify-deploy-and-wait.ts`) deploys the configured branch, not your checkout; exit 0 means finished.\n- Set `COOLIFY_API_TOKEN` (`read`, `deploy`), `COOLIFY_APP_UUID` and `COOLIFY_API_BASE_URL` (`…/api/v1`) in `.env`; turn auto-deploy off.\n- Add each server variable to `environment` in `docker-compose.coolify.yaml` as `NAME=${NAME}`, and its value in Coolify.\n- With dotenvx, first enable `Use Docker Build Secrets` (BuildKit) in Coolify, or the key shows in `docker history`.\n- Only then add `DOTENV_PRIVATE_KEY_PRODUCTION` for build and runtime; if it was ever a build argument, replace it and the values it encrypts.\n",
     },
     {
       op: "mergeJson",

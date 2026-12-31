@@ -80,7 +80,7 @@ export default defineModule({
       region: "agents",
       when: "web:ssr",
       content:
-        "\n## docker\n\n- `Dockerfile` pins base images by tag and digest, builds with `SKIP_ENV_VALIDATION=1` and serves on `PORT` (3000) as `bun`.\n- `docker/entrypoint.sh` runs `docker/entrypoint.d/*.sh` (add hooks there; prisma: `docker/entrypoint.d/10-migrate.sh`), then `docker/with-env.sh`.\n- `.dockerignore` excludes `.env` and `.env.keys`; never pass a key with `ARG`, `ENV` or `--build-arg`.\n- dotenvx: run `bun run env:encrypt` or `docker/check-env.sh` fails the build; set `DOTENV_PRIVATE_KEY_PRODUCTION` at start. No dotenvx: pass env at start.\n- `NEXT_PUBLIC_*` are inlined at build: `docker build --secret id=DOTENV_PRIVATE_KEY_PRODUCTION .`; without dotenvx, `ARG` and `--build-arg`.\n",
+        "\n## docker\n\n- `Dockerfile` pins image tags and digests, builds with `SKIP_ENV_VALIDATION=1`, serves `PORT` (3000) as `bun`.\n- `docker/entrypoint.sh` runs `docker/entrypoint.d/*.sh` (hooks; prisma: `docker/entrypoint.d/10-migrate.sh`), then `docker/with-env.sh`.\n- `.dockerignore` drops `.env` and `.env.keys`; no key in `ARG`, `ENV` or `--build-arg`.\n- dotenvx: run `bun run env:encrypt` or `docker/check-env.sh` fails the build; set `DOTENV_PRIVATE_KEY_PRODUCTION` at start. No dotenvx: pass env at start.\n- `NEXT_PUBLIC_*` inline at build: `docker build --secret id=DOTENV_PRIVATE_KEY_PRODUCTION .`, first with `--no-cache` (secrets don't bust cache); no dotenvx: `ARG`, `--build-arg`.\n",
     },
     {
       op: "appendRegion",
@@ -89,7 +89,7 @@ export default defineModule({
       region: "agents",
       unless: "web:ssr",
       content:
-        "\n## docker\n\n- `Dockerfile` pins base images by tag and digest, runs `build` with `SKIP_ENV_VALIDATION=1` and serves on `PORT` (3000) as `bun`.\n- `docker/entrypoint.sh` runs `docker/entrypoint.d/*.sh` (add hooks there; prisma: `docker/entrypoint.d/10-migrate.sh`), then `docker/with-env.sh`.\n- `.dockerignore` excludes `.env` and `.env.keys`; never pass a key with `ARG`, `ENV` or `--build-arg`.\n- dotenvx: run `bun run env:encrypt` or `docker/check-env.sh` fails the build; set `DOTENV_PRIVATE_KEY_PRODUCTION` at start. No dotenvx: pass env at start.\n- `VITE_*`, `PUBLIC_*` are inlined at build: `docker build --secret id=DOTENV_PRIVATE_KEY_PRODUCTION .`; without dotenvx, `ARG` and `--build-arg`.\n",
+        "\n## docker\n\n- `Dockerfile` pins image tags and digests, runs `build` with `SKIP_ENV_VALIDATION=1`, serves `PORT` (3000) as `bun`.\n- `docker/entrypoint.sh` runs `docker/entrypoint.d/*.sh` (hooks; prisma: `docker/entrypoint.d/10-migrate.sh`), then `docker/with-env.sh`.\n- `.dockerignore` drops `.env` and `.env.keys`; no key in `ARG`, `ENV` or `--build-arg`.\n- dotenvx: run `bun run env:encrypt` or `docker/check-env.sh` fails the build; set `DOTENV_PRIVATE_KEY_PRODUCTION` at start. No dotenvx: pass env at start.\n- `VITE_*`, `PUBLIC_*` inline at build: `docker build --secret id=DOTENV_PRIVATE_KEY_PRODUCTION .`, first with `--no-cache` (secrets don't bust cache); no dotenvx: `ARG`, `--build-arg`.\n",
     },
     {
       op: "registerAt",
