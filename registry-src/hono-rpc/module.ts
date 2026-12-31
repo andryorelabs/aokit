@@ -2,7 +2,7 @@ import { defineModule } from "@aokit/module";
 
 export default defineModule({
   name: "hono-rpc",
-  version: "1.0.2",
+  version: "1.0.3",
   description: "Typed Hono RPC client shared with the frontend.",
   provides: [{ capability: "api:rpc", cardinality: { max: 1 } }],
   requires: ["ext:server.routes@^1"],
@@ -24,7 +24,7 @@ export default defineModule({
       file: "AGENTS.md",
       region: "agents",
       content:
-        "\n## hono-rpc\n\nHono RPC gives the api-client Target a typed client for the Hono server.\n\nKey files:\n\n- `client.ts` in the api-client directory: `createApiClient(baseUrl)` returns a `hono/client` client typed by the server's `AppType`; it re-exports `AppType`.\n",
+        "\n## hono-rpc\n\n- Call the Hono server with `createApiClient(baseUrl)` from the api-client Target, so requests and responses stay typed by the server's `AppType`.\n",
     },
   ],
 });

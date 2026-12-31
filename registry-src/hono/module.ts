@@ -2,7 +2,7 @@ import { defineModule } from "@aokit/module";
 
 export default defineModule({
   name: "hono",
-  version: "1.3.0",
+  version: "1.3.1",
   description: "Hono server with typed routes and middleware.",
   provides: [
     { capability: "server", cardinality: { max: 1 } },
@@ -28,7 +28,7 @@ export default defineModule({
       file: "AGENTS.md",
       region: "agents",
       content:
-        "\n## hono\n\nHono provides the HTTP server Target.\n\nCommands:\n\n- `bun run start`: start the server.\n\nKey files:\n\n- `src/app.ts`: the Hono app; add middleware and routes through its extension points. It exports `type AppType` for typed clients.\n\nSkills:\n\n- `.claude/skills/hono-add-route/SKILL.md`: how to add a route to this server.\n",
+        "\n## hono\n\n- `bun run start` starts the server.\n- Add routes and middleware through `server.routes` and `server.middleware` in `src/app.ts`.\n- `src/app.ts` must keep exporting `type AppType`; typed clients import it.\n- Chain route handlers onto `new Hono()`, or they are missing from `AppType`.\n",
     },
     {
       op: "mergeJson",

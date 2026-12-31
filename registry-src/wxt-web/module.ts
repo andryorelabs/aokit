@@ -2,7 +2,7 @@ import { defineModule } from "@aokit/module";
 
 export default defineModule({
   name: "wxt-web",
-  version: "1.0.0",
+  version: "1.0.1",
   description:
     "Makes the WXT extension the web base, so styling and UI Modules can be used in the popup.",
   provides: [
@@ -19,7 +19,7 @@ export default defineModule({
       file: "AGENTS.md",
       region: "agents",
       content:
-        "\n## wxt-web\n\nThe extension is the web Target of this Project; its popup loads the shared styles and providers.\n\nKey files:\n\n- `entrypoints/popup/providers.tsx`: wraps the popup in its providers; register new ones through `web.providers`.\n- `src/styles.ts`: the stylesheets other Modules register.\n",
+        "\n## wxt-web\n\n- The extension is the web Target of this Project.\n- Add popup providers to `entrypoints/popup/providers.tsx` and global stylesheets to `src/styles.ts`, not to the popup entry.\n",
     },
   ],
   extensionPoints: [
