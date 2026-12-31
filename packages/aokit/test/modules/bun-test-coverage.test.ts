@@ -29,7 +29,8 @@ const managed = (name: string): string => readFileSync(join(filesDirectory, name
 
 function runTests(root: string): { exitCode: number; output: string } {
   const run = Bun.spawnSync([process.execPath, "test"], { cwd: root });
-  return { exitCode: run.exitCode, output: run.stdout.toString() + run.stderr.toString() };
+  const output = run.stdout.toString() + run.stderr.toString();
+  return { exitCode: run.exitCode, output: output.replaceAll("\\", "/") };
 }
 
 describe("findUntestedModules", () => {

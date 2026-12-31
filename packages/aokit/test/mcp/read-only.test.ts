@@ -62,7 +62,8 @@ describe("the doctor tool", () => {
         byState: { modified: [".oxlintrc.json"] },
         removedStashes: [],
       });
-      expect(JSON.stringify(result.data?.problems)).toContain(relative(directory, leftover));
+      const escapedLeftover = JSON.stringify(relative(directory, leftover)).slice(1, -1);
+      expect(JSON.stringify(result.data?.problems)).toContain(escapedLeftover);
       expect(directoryHash(directory)).toBe(before);
     },
   );

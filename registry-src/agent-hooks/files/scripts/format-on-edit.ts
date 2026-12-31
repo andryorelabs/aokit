@@ -53,8 +53,8 @@ export function formatEdited(
     return 1;
   }
   const file = formatTarget(input, root);
-  const formatter = join(root, "node_modules", ".bin", "oxfmt");
-  if (file === undefined || !existsSync(formatter)) return 0;
+  const formatter = Bun.which("oxfmt", { PATH: join(root, "node_modules", ".bin") });
+  if (file === undefined || formatter === null) return 0;
   const { exitCode, stderr } = Bun.spawnSync([formatter, "--no-error-on-unmatched-pattern", file], {
     cwd: root,
     stdout: "ignore",

@@ -139,11 +139,30 @@ async function runHook(hook: Hook, payload: string) {
   return { exitCode, stderr };
 }
 
+/**
+ * Installs `script` as the Project's `oxfmt` through Bun, so `node_modules/.bin` gets the shim of
+ * the running platform: a link on POSIX, an executable on Windows.
+ */
+async function installFormatter(script: string): Promise<void> {
+  await write(
+    "vendor/oxfmt/package.json",
+    JSON.stringify({ name: "oxfmt", version: "0.0.0", bin: { oxfmt: "cli.js" } }),
+  );
+  await write("vendor/oxfmt/cli.js", `#!/usr/bin/env bun\n${script}\n`);
+  await write(
+    "package.json",
+    JSON.stringify({ devDependencies: { oxfmt: "file:./vendor/oxfmt" } }),
+  );
+  const install = Bun.spawnSync([process.execPath, "install"], { cwd: directory });
+  expect(install.exitCode).toBe(0);
+}
+
 /** A formatter that records the arguments it gets. */
 async function fakeFormatter(): Promise<string> {
   const log = join(directory, "formatter.log");
-  await write("node_modules/.bin/oxfmt", `#!/bin/sh\necho "$@" >> "${log}"\n`);
-  Bun.spawnSync(["chmod", "+x", join(directory, "node_modules/.bin/oxfmt")]);
+  await installFormatter(
+    `require("node:fs").appendFileSync(${JSON.stringify(log)}, process.argv.slice(2).join(" ") + "\\n");`,
+  );
   return log;
 }
 
@@ -168,8 +187,7 @@ describe("the format hook", () => {
   });
 
   test("reports a formatter failure without blocking", async () => {
-    await write("node_modules/.bin/oxfmt", "#!/bin/sh\necho broken >&2\nexit 2\n");
-    Bun.spawnSync(["chmod", "+x", join(directory, "node_modules/.bin/oxfmt")]);
+    await installFormatter('console.error("broken");\nprocess.exit(2);');
     const file = await write("src/a.ts", "");
     const result = await runHook(formatEdited, JSON.stringify(edited(file)));
     expect(result.exitCode).toBe(1);
