@@ -28,6 +28,13 @@ export default defineModule({
       when: "test-runner",
     },
     {
+      from: "files/test/support/vitest.tsconfig.json",
+      to: "tests/support/tsconfig.json",
+      target: "root",
+      ownership: "seed",
+      when: "test-runner:vitest",
+    },
+    {
       from: "files/test/bun.ts",
       to: "tests/adr-docs.test.ts",
       target: "root",

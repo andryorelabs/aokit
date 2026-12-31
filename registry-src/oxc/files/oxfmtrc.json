@@ -1,5 +1,5 @@
 {
-  "ignorePatterns": ["**/node_modules/**", "coverage/**", "dist/**"],
+  "ignorePatterns": ["**/node_modules/**", "coverage/**", "dist/**", "aokit.lock.json"],
   "sortImports": {
     "groups": ["builtin", "external", "internal", ["parent", "sibling", "index"], "unknown"],
     "internalPattern": ["@/"],

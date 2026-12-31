@@ -110,6 +110,15 @@ describe("readUntestedModulesInput", () => {
     expect(readUntestedModulesInput(root, {}).generatedFiles.size).toBe(0);
   });
 
+  test("skips generated directories that the lockfile does not record", () => {
+    const root = project({
+      "aokit.lock.json": JSON.stringify({ files: {} }),
+      "src/db/generated/client.ts": "export const client = 1;\n",
+      "src/db/index.ts": "export const db = 1;\n",
+    });
+    expect(readUntestedModulesInput(root, {}).modules).toEqual(["src/db/index.ts"]);
+  });
+
   test("rejects a lockfile without a files record", () => {
     const root = project({ "aokit.lock.json": "[]" });
     expect(() => readUntestedModulesInput(root, {})).toThrow("aokit.lock.json");

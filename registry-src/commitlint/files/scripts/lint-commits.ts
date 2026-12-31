@@ -59,6 +59,11 @@ export function lintCommits(
   return runCommitlint(["commitlint", "--from", range.from, "--to", "HEAD", "--verbose"]);
 }
 
+/** A process ended by a signal has no exit code; that is a failure. */
+function exitStatus(code: number | null): number {
+  return code ?? 1;
+}
+
 /** The real git and commitlint of the Project in `directory`. */
 export function processDependencies(directory = "."): LintCommitsDependencies {
   return {
@@ -68,14 +73,16 @@ export function processDependencies(directory = "."): LintCommitsDependencies {
         stdout: "pipe",
         stderr: "pipe",
       });
-      return { exitCode: result.exitCode, stdout: result.stdout.toString() };
+      return { exitCode: exitStatus(result.exitCode), stdout: result.stdout.toString() };
     },
     runCommitlint: (args) =>
-      Bun.spawnSync(["bun", "x", "--no-install", ...args], {
-        cwd: directory,
-        stdout: "inherit",
-        stderr: "inherit",
-      }).exitCode,
+      exitStatus(
+        Bun.spawnSync(["bun", "x", "--no-install", ...args], {
+          cwd: directory,
+          stdout: "inherit",
+          stderr: "inherit",
+        }).exitCode,
+      ),
     writeError: (message) => {
       process.stderr.write(message);
     },

@@ -79,6 +79,11 @@ async function packageScripts(directory: string): Promise<readonly string[]> {
   return typeof scripts === "object" && scripts !== null ? Object.keys(scripts) : [];
 }
 
+/** A process ended by a signal has no exit code; that is a failure. */
+function exitStatus(code: number | null): number {
+  return code ?? 1;
+}
+
 /** Runs each check the Project has and returns the first failing exit code, or 0. */
 async function runChecks(directory: string): Promise<number> {
   const available = await packageScripts(directory);
@@ -88,7 +93,7 @@ async function runChecks(directory: string): Promise<number> {
       stdout: "inherit",
       stderr: "inherit",
     });
-    if (exitCode !== 0) return exitCode;
+    if (exitCode !== 0) return exitStatus(exitCode);
   }
   return 0;
 }

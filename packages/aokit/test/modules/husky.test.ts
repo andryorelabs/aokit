@@ -31,7 +31,9 @@ test.each(["main", "develop"])(
     const { vfs } = built.plan;
     expect(String(vfs.read(".husky/pre-push"))).toBe(`bun scripts/pre-push.ts ${trunk}\n`);
     expect(vfs.has("scripts/pre-push.ts")).toBe(true);
-    expect(String(vfs.read("AGENTS.md"))).toContain(`pushes to \`${trunk}\``);
+    const agents = String(vfs.read("AGENTS.md"));
+    expect(agents).toContain(`the trunk (\`${trunk}\`)`);
+    expect(agents).not.toContain("`main` or `main`");
   },
 );
 
