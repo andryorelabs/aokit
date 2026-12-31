@@ -2,7 +2,7 @@ import { defineModule } from "@aokit/module";
 
 export default defineModule({
   name: "posthog",
-  version: "2.0.0",
+  version: "2.0.1",
   description: "Product analytics with PostHog.",
   provides: [{ capability: "analytics", cardinality: { max: 1 } }],
   requires: [
@@ -84,7 +84,7 @@ export default defineModule({
       file: "AGENTS.md",
       region: "agents",
       content:
-        "\n## posthog\n\nPostHog product analytics and error tracking for the Next web Target (Next only in v1). The browser talks to PostHog through `/ingest` on this origin, and nothing starts while `NEXT_PUBLIC_POSTHOG_KEY` is unset.\n\nKey files:\n\n- `src/instrumentation-client.ts`: initializes posthog-js with exception capture and masked personal data and inputs.\n- `src/analytics/rewrites.ts`: the `/ingest` rewrites to the host in `NEXT_PUBLIC_POSTHOG_HOST`.\n- `src/server/posthog.ts`: `getPostHogServer()`, the server client, or null without a key.\n- `src/analytics/request-error.ts`: captures server request errors with the distinct id from the PostHog cookie (`src/analytics/distinct-id.ts`).\n- `src/analytics/source-maps.ts`: uploads source maps during the build when `POSTHOG_API_KEY` and `POSTHOG_PROJECT_ID` are both set; a failed upload does not stop the build.\n",
+        "\n## posthog\n\n- Without `NEXT_PUBLIC_POSTHOG_KEY` nothing starts and `getPostHogServer()` returns null.\n- The browser reaches PostHog through `/ingest` on this origin, rewritten to `NEXT_PUBLIC_POSTHOG_HOST`.\n- Keep the masking of personal data and inputs in `src/instrumentation-client.ts`.\n- Source maps upload only with both `POSTHOG_API_KEY` and `POSTHOG_PROJECT_ID`; a failed upload does not stop the build.\n- Before writing PostHog code, read `node_modules/posthog-js/skills/`.\n",
     },
     {
       op: "registerAt",

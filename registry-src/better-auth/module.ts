@@ -65,7 +65,7 @@ model Verification {
 
 export default defineModule({
   name: "better-auth",
-  version: "2.0.0",
+  version: "2.0.1",
   description: "Better Auth authentication; needs Next (App Router) and Prisma.",
   provides: [{ capability: "auth", cardinality: { max: 1 } }],
   requires: [
@@ -147,7 +147,7 @@ export default defineModule({
       file: "AGENTS.md",
       region: "agents",
       content:
-        "\n## better-auth\n\nBetter Auth handles sign-in and sessions on the Next App Router Target, stored in Postgres through Prisma.\n\nKey files, in the web Target:\n\n- `src/server/auth-core.ts`: the server `auth` instance; add plugins and providers here. Jobs and scripts import it directly.\n- `src/server/auth.ts`: `auth`, `getSession()` and the `Session` type for Next server code; a client component that imports it fails the build.\n- `src/server/auth-gate.ts`: the proxy step that redirects visitors without a session cookie from `protectedPrefixes` to `/sign-in`. The list is empty by default.\n- `src/lib/auth-client.ts`: the browser `authClient`.\n- `src/app/api/auth/[...all]/route.ts`: the route handler for `/api/auth/*`.\n\nThe auth models live in the db Target (`{{target:db}}`), in `prisma/schema.prisma`, inside the `better-auth:schema` Region.\n\nThe gate is not authorization: every protected page, action and route handler must call `getSession()` and handle `null`.\n\nCommands:\n\n- `bun run auth:generate`: write the models the current config needs to `auth-review.prisma` in the web Target, for review. It never changes the schema.\n\nSet `BETTER_AUTH_SECRET` (32+ random characters) and `BETTER_AUTH_URL` in `.env`; aokit never generates secrets.\n\nUpgrading from 1.x: `src/lib/auth.ts` moved to `src/server/auth-core.ts` with your edits. Change your own imports of it to `src/server/auth`, or to `src/server/auth-core` in jobs and scripts.\n\nSkills:\n\n- `.claude/skills/better-auth/SKILL.md`: how to work on authentication.\n",
+        "\n## better-auth\n\n- The proxy gate is not authorization: every protected page, action and route handler must call `getSession()` and handle `null`.\n- `getSession()` comes from `src/server/auth`; jobs and scripts import `src/server/auth-core` instead.\n- `bun run auth:generate` writes `auth-review.prisma` for review only; copy changes into the `better-auth:schema` Region in `{{target:db}}`.\n- Set `BETTER_AUTH_SECRET` (32+ random characters) and `BETTER_AUTH_URL` in `.env`; aokit never generates secrets.\n- Upgrading from 1.x: `src/lib/auth.ts` is now `src/server/auth-core.ts`; update your imports.\n",
     },
     {
       op: "appendRegion",

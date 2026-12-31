@@ -2,7 +2,7 @@ import { defineModule } from "@aokit/module";
 
 export default defineModule({
   name: "shadcn",
-  version: "1.1.0",
+  version: "1.1.1",
   description: "shadcn/ui component setup and configuration.",
   provides: [{ capability: "ui:components", cardinality: { max: 1 } }],
   requires: ["ui:primitives", "styling", "web:react", "ext:styles.theme@^1"],
@@ -52,7 +52,7 @@ export default defineModule({
       file: "AGENTS.md",
       region: "agents",
       content:
-        "\n## shadcn\n\nshadcn components on Base UI provide `ui:components`; add items with `aokit add @shadcn/<item>`.\n\nKey files:\n\n- `components.json`: shadcn configuration for Base UI; its aliases match where `aokit add` places items.\n- `lib/utils.ts` (shared-ui Target): the `cn` helper.\n- `ui/sonner.tsx` (shared-ui Target): the toast host.\n- `src/styles.css`: the theme tokens as CSS variables.\n\nSkills:\n\n- `.claude/skills/shadcn/SKILL.md`: how to add and customize shadcn components.\n",
+        "\n## shadcn\n\n- Add items with `aokit add @shadcn/<item>`, not the shadcn CLI: aokit adapts and tracks them.\n- Change colors through the CSS variables in `src/styles.css`, never by hardcoding them in components.\n",
     },
     {
       op: "addCssAtRule",
