@@ -2,7 +2,7 @@ import { defineModule } from "@aokit/module";
 
 export default defineModule({
   name: "docker-static",
-  version: "1.0.2",
+  version: "1.0.3",
   description: "Dockerfile that serves a static build from a minimal web server container.",
   provides: [
     { capability: "deploy", cardinality: "many" },
@@ -40,7 +40,7 @@ export default defineModule({
       file: "AGENTS.md",
       region: "agents",
       content:
-        "\n## docker-static\n\nDocker serves the static web Target: a Bun build stage, then nginx.\n\nKey files:\n\n- `Dockerfile`: builds the site with Bun and copies `dist/` into nginx.\n- `nginx.conf`: the server block with security headers, asset caching and the handling of unknown URLs.\n- `docker-entrypoint.sh`: checks the build output and the nginx config at start.\n- `.dockerignore`: files kept out of the build context.\n\nIt provides `container`, so it cannot be selected together with `docker`.\n",
+        "\n## docker-static\n\n- The image builds with Bun and serves only `dist/` through nginx on port 8080.\n- `nginx.conf` sets a `'self'` Content-Security-Policy: allow a new external origin in every block that declares it.\n",
     },
   ],
 });

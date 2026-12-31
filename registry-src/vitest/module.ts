@@ -2,7 +2,7 @@ import { defineModule } from "@aokit/module";
 
 export default defineModule({
   name: "vitest",
-  version: "1.1.1",
+  version: "1.1.2",
   description: "Unit tests with Vitest.",
   provides: [
     { capability: "test-runner", cardinality: { max: 1 } },
@@ -25,7 +25,7 @@ export default defineModule({
       file: "AGENTS.md",
       region: "agents",
       content:
-        "\n## vitest\n\nVitest runs the unit tests.\n\nCommands:\n\n- `bun run test`: run the suite once.\n- `bun run test:coverage`: run the suite with V8 coverage.\n\nKey files:\n\n- `vitest.config.ts`: Vitest configuration, yours to edit.\n- `tests/smoke.test.ts`: a starter test, yours to replace.\n",
+        "\n## vitest\n\n- `bun run test` runs the unit tests once.\n- `bun run test:coverage` runs them with V8 coverage.\n",
     },
     {
       op: "mergeJson",
