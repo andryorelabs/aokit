@@ -8,7 +8,7 @@ Tracker: `{{tracker}}`, set as `tracker.kind` in [`emet.config.json`](../../emet
 - A ticket that waits on another records it as a blocking relation.
 - Comments on a ticket hold decisions and progress.
 - Labels follow [the triage labels](triage-labels.md).
-- The ticket prefix is `{{ticketPrefix}}`.
+- The ticket prefix is `{{ticketPrefix}}`. `ticket.idPattern` accepts any prefix; narrow it to reject ids from elsewhere.
 
 ## Operations
 

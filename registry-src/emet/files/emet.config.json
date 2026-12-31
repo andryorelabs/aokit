@@ -6,7 +6,7 @@
     "remote": "origin"
   },
   "ticket": {
-    "idPattern": "^({{ticketPrefix}}-|#)?\\d+$"
+    "idPattern": "^([A-Za-z][A-Za-z0-9]*-|#)?\\d+$"
   },
   "tracker": {
     "kind": "{{tracker}}"
@@ -15,7 +15,7 @@
     "bootstrap": ["bun install --frozen-lockfile"]
   },
   "commands": {
-    "selfCheck": ["bun run --if-present check", "bun run --if-present test"]
+    "selfCheck": ["bun run --if-present ci:local"]
   },
   "pr": {
     "autoMerge": false,
