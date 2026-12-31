@@ -23,6 +23,7 @@
     "build:binary": "bun tools/build-binary/main.ts",
     "brand:export": "bun tools/brand/brand-export.ts",
     "registry:build": "bun tools/registry-build/main.ts",
+    "check:regions": "bun tools/registry-build/region-budget-main.ts",
     "prepare": "husky",
     "lint:package": "bun tools/build-package/lint-main.ts",
     "lint:docs": "bun tools/lint-docs/main.ts",
