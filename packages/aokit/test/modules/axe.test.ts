@@ -16,7 +16,7 @@ test.each(["single", "monorepo"] as const)(
     if (!built.ok) throw new Error(built.error.message);
     const { vfs } = built.plan;
     expect(String(vfs.read("e2e/a11y.e2e.ts"))).toContain("@axe-core/playwright");
-    expect(String(vfs.read("e2e/smoke.e2e.ts"))).toContain("@playwright/test");
+    expect(String(vfs.read("e2e/smoke.e2e.ts"))).toContain("./fixtures");
     const manifest = packageSchema.parse(JSON.parse(String(vfs.read("package.json"))));
     expect(manifest.scripts["test:e2e"]).toBe("playwright test");
     expect(manifest.devDependencies["@axe-core/playwright"]).toBe("^4.14.0");

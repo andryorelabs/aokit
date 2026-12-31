@@ -2,7 +2,7 @@ import { defineModule } from "@aokit/module";
 
 export default defineModule({
   name: "playwright",
-  version: "1.1.0",
+  version: "1.2.0",
   description: "End-to-end browser tests with Playwright.",
   provides: [{ capability: "e2e", cardinality: { max: 1 } }],
   requires: ["web"],
@@ -29,7 +29,16 @@ export default defineModule({
       when: "web:static",
       unless: "web:spa",
     },
-    { from: "files/smoke.e2e.ts", to: "e2e/smoke.e2e.ts", target: "root", ownership: "seed" },
+    { from: "files/e2e/server.ts", to: "e2e/server.ts", target: "root", ownership: "managed" },
+    { from: "files/e2e/fixtures.ts", to: "e2e/fixtures.ts", target: "root", ownership: "managed" },
+    {
+      from: "files/e2e/browser-problems.ts",
+      to: "e2e/browser-problems.ts",
+      target: "root",
+      ownership: "managed",
+    },
+    { from: "files/e2e/allowlist.ts", to: "e2e/allowlist.ts", target: "root", ownership: "seed" },
+    { from: "files/e2e/smoke.e2e.ts", to: "e2e/smoke.e2e.ts", target: "root", ownership: "seed" },
   ],
   deps: {
     devDependencies: {
@@ -40,16 +49,33 @@ export default defineModule({
     {
       op: "appendRegion",
       target: "root",
+      file: ".gitignore",
+      region: "playwright",
+      content: "test-results\nplaywright-report\nblob-report\n",
+    },
+    {
+      op: "appendRegion",
+      target: "root",
       file: "AGENTS.md",
       region: "agents",
       content:
-        "\n## playwright\n\nPlaywright runs the end-to-end tests against the dev server.\n\nCommands:\n\n- `bun run test:e2e`: run every `e2e/*.e2e.ts` spec.\n\nKey files:\n\n- `playwright.config.ts`: browsers and the dev server on the web base's own port; set `PLAYWRIGHT_BASE_URL` to use another URL.\n- `e2e/smoke.e2e.ts`: a starter spec, yours to replace.\n",
+        "\n## playwright\n\n`bun run test:e2e` runs every `e2e/*.e2e.ts` spec; with `CI` set it tests the production build.\nImport `test` and `expect` from `e2e/fixtures.ts`, so browser errors fail the test.\nAllow a known one in `e2e/allowlist.ts`, with a reason.\n",
     },
     {
       op: "mergeJson",
       target: "root",
       file: "package.json",
       value: { scripts: { "test:e2e": "playwright test" } },
+    },
+  ],
+  extensionPoints: [
+    {
+      name: "e2e.server",
+      version: "1.0.0",
+      target: "root",
+      kind: "object",
+      anchor: "contributedServer",
+      file: "e2e/server.ts",
     },
   ],
 });
