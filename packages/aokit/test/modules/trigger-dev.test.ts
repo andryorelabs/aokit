@@ -147,6 +147,15 @@ describe("trigger-dev", () => {
     );
   });
 
+  test.each([
+    ["single", "./node_modules/trigger.dev/skills/"],
+    ["monorepo", "packages/jobs/node_modules/trigger.dev/skills/"],
+  ] as const)("says to read the shipped skills before writing code (%s)", async (layout, path) => {
+    expect(String((await build(layout)).read("AGENTS.md"))).toContain(
+      `Before writing Trigger.dev code, read \`${path}\`.`,
+    );
+  });
+
   test("provides jobs and declares no requirements", () => {
     expect(trigger.provides.map((entry) => entry.capability)).toEqual(["jobs"]);
     expect(trigger.requires).toEqual([]);

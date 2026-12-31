@@ -2,7 +2,7 @@ import { defineModule } from "@aokit/module";
 
 export default defineModule({
   name: "tanstack-router",
-  version: "1.0.1",
+  version: "1.0.2",
   description: "File-based type-safe routing with TanStack Router.",
   provides: [{ capability: "routing", cardinality: { max: 1 } }],
   requires: ["web:spa", "ext:vite.plugins@^1"],
@@ -44,7 +44,7 @@ export default defineModule({
       file: "AGENTS.md",
       region: "agents",
       content:
-        "\n## tanstack-router\n\nTanStack Router adds file-based routing to the web Target.\n\nKey files:\n\n- `src/routes/`: the route files, yours to edit; a file is a route.\n- `src/routeTree.gen.ts`: the generated route tree, never edited by hand.\n- `src/router.tsx`: creates the router; it overrides the vite-react route table.\n- `vite.config.ts`: registers the router plugin that generates the route tree.\n- `.claude/skills/tanstack-router/SKILL.md`: how to add and nest routes.\n\nBecause `src/router.tsx` is overridden, `web.routes` contributors no longer apply; none exist today, so add routes as files in `src/routes/`.\n",
+        "\n## tanstack-router\n\n- Add and nest routes as files in `src/routes/`.\n- Never edit `src/routeTree.gen.ts`; `bun run dev` and `bun run build` regenerate it. Commit it.\n- `web.routes` contributors no longer apply: the file-based router replaced the route table.\n",
     },
     {
       op: "addImport",

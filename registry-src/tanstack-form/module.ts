@@ -2,7 +2,7 @@ import { defineModule } from "@aokit/module";
 
 export default defineModule({
   name: "tanstack-form",
-  version: "1.0.1",
+  version: "1.0.2",
   description: "Type-safe forms with TanStack Form.",
   provides: [{ capability: "forms", cardinality: { max: 1 } }],
   requires: ["web:react"],
@@ -27,7 +27,7 @@ export default defineModule({
       file: "AGENTS.md",
       region: "agents",
       content:
-        "\n## tanstack-form\n\nTanStack Form manages form state, validated with Zod schemas.\n\nKey files:\n\n- `src/lib/example-form.ts`: a form hook validated by a Zod schema, yours to extend.\n",
+        "\n## tanstack-form\n\n- Build forms with TanStack Form and validate them with a Zod schema.\n",
     },
   ],
 });

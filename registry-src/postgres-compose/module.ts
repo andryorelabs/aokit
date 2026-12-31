@@ -2,7 +2,7 @@ import { defineModule } from "@aokit/module";
 
 export default defineModule({
   name: "postgres-compose",
-  version: "1.1.0",
+  version: "1.1.1",
   description: "Local PostgreSQL database through Docker Compose.",
   provides: [{ capability: "db:postgres", cardinality: { max: 1 } }],
   files: [{ from: "files/compose.yml", to: "compose.yml", target: "root", ownership: "managed" }],
@@ -31,7 +31,7 @@ export default defineModule({
       file: "AGENTS.md",
       region: "agents",
       content:
-        "\n## postgres-compose\n\nDocker Compose runs a local Postgres 17 for development.\n\nCommands:\n\n- `bun run db:up`: start Postgres and wait for its healthcheck.\n- `bun run db:down`: stop Postgres and keep its data.\n\nUpgrading: a data volume created by the earlier Debian image has collation data the Alpine image cannot use, and `CREATE DATABASE` and migrations fail. Before updating, dump the data with `docker compose exec postgres pg_dumpall -U postgres > dump.sql`. After updating, run `docker compose down -v` (this deletes the volume), `bun run db:up`, then restore with `docker compose exec -T postgres psql -U postgres < dump.sql`.\n\nKey files:\n\n- `compose.yml`: the `postgres` service, pinned by digest and reachable only from this machine, and its data volume.\n- `.env`: `DATABASE_URL` points at this database.\n",
+        "\n## postgres-compose\n\n- `bun run db:up` starts Postgres 17 and waits until healthy; `bun run db:down` stops it, keeping data.\n- Upgrading a Debian-image data volume: the Alpine image cannot use its collation data, so `CREATE DATABASE` and migrations fail.\n- Before updating, run `docker compose exec postgres pg_dumpall -U postgres > dump.sql`.\n- After updating, run `docker compose down -v` (deletes the volume), `bun run db:up`, then `docker compose exec -T postgres psql -U postgres < dump.sql`.\n",
     },
   ],
 });

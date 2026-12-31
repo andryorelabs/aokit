@@ -2,7 +2,7 @@ import { defineModule } from "@aokit/module";
 
 export default defineModule({
   name: "starlight",
-  version: "1.0.1",
+  version: "1.0.2",
   description: "Documentation site built with Astro Starlight.",
   provides: [{ capability: "docs-site", cardinality: { max: 1 } }],
   requires: ["ext:astro.integrations@^1"],
@@ -45,7 +45,7 @@ export default defineModule({
       file: "AGENTS.md",
       region: "agents",
       content:
-        "\n## starlight\n\nStarlight adds a documentation site to the Astro web Target.\n\nKey files:\n\n- `src/content/docs/`: the documentation pages, yours to edit.\n- `src/content.config.ts`: the `docs` content collection.\n- `src/pages/index.astro`: the docs landing page, yours to edit.\n- `astro.config.ts`: the Starlight integration options (title, sidebar).\n- `.claude/skills/starlight-docs/SKILL.md`: how to add and organize pages.\n",
+        "\n## starlight\n\n- Write docs as Markdown or MDX in `src/content/docs/`; every page needs a `title` in frontmatter.\n- Set the site title and sidebar in the Starlight options in `astro.config.ts`.\n- The landing page `src/pages/index.astro` takes precedence over a `src/content/docs/index.mdx` splash page.\n",
     },
     {
       op: "addImport",

@@ -2,7 +2,7 @@ import { defineModule } from "@aokit/module";
 
 export default defineModule({
   name: "fontsource",
-  version: "1.0.1",
+  version: "1.0.2",
   description: "Self-hosted fonts through Fontsource packages.",
   requires: ["ext:web.styles@^1"],
   deps: {
@@ -18,7 +18,7 @@ export default defineModule({
       file: "AGENTS.md",
       region: "agents",
       content:
-        '\n## fontsource\n\nFontsource self-hosts the Geist and Geist Mono variable fonts for the web Target.\n\nBoth packages are imported for their side effects through `web.styles`; reference them in CSS as `"Geist Variable"` and `"Geist Mono Variable"`. Other families are out of scope: add their `@fontsource-variable/*` package and import it by hand.\n',
+        '\n## fontsource\n\n- Use the self-hosted fonts in CSS as `"Geist Variable"` and `"Geist Mono Variable"`.\n- For another family, add its `@fontsource-variable/*` package and import it by hand.\n',
     },
     {
       op: "addImport",

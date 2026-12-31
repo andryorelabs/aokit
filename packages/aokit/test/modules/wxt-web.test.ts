@@ -66,7 +66,7 @@ describe("wxt-web", () => {
       expect(String(plan.vfs.read(`${web}entrypoints/popup/providers.tsx`))).toContain(
         "export const providers",
       );
-      expect(lockfile.modules["wxt-web"]?.version).toBe("1.0.0");
+      expect(lockfile.modules["wxt-web"]?.version).toBe("1.0.1");
     },
   );
 

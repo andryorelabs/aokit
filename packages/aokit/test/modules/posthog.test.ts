@@ -107,6 +107,15 @@ describe("posthog", () => {
     );
   });
 
+  test.each([
+    ["single", "./node_modules/posthog-js/skills/"],
+    ["monorepo", "apps/web/node_modules/posthog-js/skills/"],
+  ] as const)("says to read the shipped skills before writing code (%s)", async (layout, path) => {
+    expect(String((await build(layout)).read("AGENTS.md"))).toContain(
+      `Before writing PostHog code, read \`${path}\`.`,
+    );
+  });
+
   test("fails without a Next base, naming the missing requirement", async () => {
     const built = await buildSelection(["posthog"], "single");
     expect(built.ok).toBe(false);
