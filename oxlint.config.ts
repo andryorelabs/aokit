@@ -56,6 +56,8 @@ export const apiHygieneRules = [
 export const suppressionRules = [
   "unicorn/no-abusive-eslint-disable",
   "local/require-description",
+  "local/no-unlimited-disable",
+  "local/no-unused-enable",
 ] as const;
 
 /**
@@ -242,6 +244,9 @@ export const baselineRuleNames = [
     ...jsdocContentRules,
     "unicorn/no-abusive-eslint-disable",
     "local/require-description",
+    "local/no-non-doc-comments",
+    "local/no-unlimited-disable",
+    "local/no-unused-enable",
   ]),
 ];
 
@@ -332,7 +337,6 @@ export default defineConfig({
   },
   rules: {
     ...baselineRuleSettings,
-    "local/no-non-doc-comments": "error",
     ...errorRules(promiseSafetyRules),
     ...errorRules(noUnsafeAnyRules),
     ...errorRules(exhaustivenessRules),

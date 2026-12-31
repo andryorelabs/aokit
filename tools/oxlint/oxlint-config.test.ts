@@ -91,6 +91,8 @@ describe("oxlint.config.ts", () => {
     expect(suppressionRules).toEqual([
       "unicorn/no-abusive-eslint-disable",
       "local/require-description",
+      "local/no-unlimited-disable",
+      "local/no-unused-enable",
     ]);
     for (const ruleName of suppressionRules) {
       expect(config.rules?.[ruleName]).toBe("error");

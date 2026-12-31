@@ -1,5 +1,11 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { mkdtempSync } from "node:fs";
+import { mkdir, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
+import { buildRegistry } from "../../../../tools/registry-build/build.ts";
+import { writeRegistrySourceFixture } from "../../../../tools/registry-build/fixture.ts";
 import { runCommand } from "../../src/cli/command.ts";
 import { diffCommand } from "../../src/cli/commands/diff.ts";
 import { ejectCommand } from "../../src/cli/commands/eject.ts";
@@ -36,6 +42,53 @@ async function withNotes(directory: string): Promise<string> {
   await writeText(directory, "AGENTS.md", `${original}${notes}`);
   return original;
 }
+
+async function skillsRegistry(): Promise<string> {
+  const source = await writeRegistrySourceFixture();
+  const out = mkdtempSync(join(tmpdir(), "aokit-skills-registry-"));
+  const modules = {
+    codex: `provides: ["agent:codex"],`,
+    demo: `files: [{ from: "files/SKILL.md", to: ".claude/skills/demo/SKILL.md", target: "root" }],`,
+  };
+  await Promise.all(
+    Object.entries(modules).map(async ([name, extra]) => {
+      await mkdir(join(source, name, "files"), { recursive: true });
+      await writeFile(
+        join(source, name, "module.ts"),
+        `export default { name: "${name}", version: "1.0.0", description: "Fixture Module.", ${extra} };\n`,
+      );
+    }),
+  );
+  await writeFile(
+    join(source, "demo/files/SKILL.md"),
+    "---\nname: demo\ndescription: Demo.\n---\n\nDemo skill.\n",
+  );
+  await buildRegistry(source, out);
+  await rm(source, { recursive: true, force: true });
+  return out;
+}
+
+describe("Codex skills mirror lifecycle", () => {
+  test("add and remove of a skill-shipping Module update both copies", async () => {
+    const skills = await skillsRegistry();
+    const source = ".claude/skills/demo/SKILL.md";
+    const copy = ".agents/skills/demo/SKILL.md";
+    try {
+      const directory = await createProject(skills, "codex");
+      expect((await addModule(directory, "demo")).ok).toBe(true);
+      const added = await tree(directory);
+      expect(added[source]).toContain("Demo skill.");
+      expect(added[copy]).toBe(added[source]);
+      expect(await driftStateOf(directory, copy)).toBe("pristine");
+      expect((await removeModule(directory, "demo")).ok).toBe(true);
+      const removed = Object.keys(await tree(directory));
+      expect(removed).not.toContain(source);
+      expect(removed).not.toContain(copy);
+    } finally {
+      await rm(skills, { recursive: true, force: true });
+    }
+  });
+});
 
 describe("Agent files lifecycle", () => {
   test("create, add and remove leave one Region per Module and equal a fresh Render", async () => {

@@ -2,10 +2,18 @@ import { defineModule } from "@aokit/module";
 
 export default defineModule({
   name: "commitlint",
-  version: "1.0.1",
+  version: "1.1.0",
   description: "Conventional commit message linting with commitlint.",
   provides: [{ capability: "commit-lint", cardinality: { max: 1 } }],
   requires: ["git-hooks"],
+  answers: {
+    trunk: {
+      type: "select",
+      message: "Trunk branch that pull requests target",
+      choices: ["main", "develop"],
+      default: "main",
+    },
+  },
   files: [
     { from: "files/commit-msg", to: ".husky/commit-msg", target: "root", ownership: "managed" },
     {
@@ -14,11 +22,18 @@ export default defineModule({
       target: "root",
       ownership: "managed",
     },
+    {
+      from: "files/scripts/lint-commits.ts",
+      to: "scripts/lint-commits.ts",
+      target: "root",
+      ownership: "managed",
+    },
   ],
   deps: {
     devDependencies: {
       "@commitlint/cli": { range: "catalog" },
       "@commitlint/config-conventional": { range: "catalog" },
+      "@types/bun": { range: "catalog", target: "root" },
     },
   },
   ops: [
@@ -28,7 +43,13 @@ export default defineModule({
       file: "AGENTS.md",
       region: "agents",
       content:
-        "\n## commitlint\n\nCommitlint rejects commit messages that are not Conventional Commits.\n\nKey files:\n\n- `.husky/commit-msg`: runs Commitlint on every commit.\n- `commitlint.config.mjs`: the rule set, at the Project root.\n",
+        "\n## commitlint\n\nCommit messages follow Conventional Commits, and the `commit-msg` hook rejects others.\n\n`bun run lint:commits` checks the commits since the merge base with `origin/{{trunk}}`.\n",
+    },
+    {
+      op: "mergeJson",
+      target: "root",
+      file: "package.json",
+      value: { scripts: { "lint:commits": "bun scripts/lint-commits.ts {{trunk}}" } },
     },
   ],
 });

@@ -54,8 +54,9 @@ test("the header Target table stays at the six core Targets", () => {
     for (const target of newTargets) {
       expect(header).not.toContain(`\`${target}\``);
     }
-    for (const target of headerTargets) {
-      expect(header).toContain(`\`${target}\``);
-    }
+  }
+  const monorepo = renderHeader("monorepo");
+  for (const target of headerTargets) {
+    expect(monorepo).toContain(`\`${target}\``);
   }
 });

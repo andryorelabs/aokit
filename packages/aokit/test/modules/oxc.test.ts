@@ -102,7 +102,7 @@ describe("oxc", () => {
   });
 
   test("declares lint.ignores as a json point and declares no conflicts", () => {
-    expect(manifest.version).toBe("1.4.0");
+    expect(manifest.version).toBe("1.5.0");
     expect(manifest.conflicts).toEqual([]);
     expect(manifest.extensionPoints).toEqual([
       {

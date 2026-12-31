@@ -24,6 +24,22 @@ test.each(["single", "monorepo"] as const)(
   },
 );
 
+test.each(["main", "develop"])(
+  "one trunk answer (%s) reaches the lint:commits script and both hooks",
+  async (trunk) => {
+    const built = await buildSelection(["husky", "commitlint"], "single", {
+      husky: { trunk },
+      commitlint: { trunk },
+    });
+    if (!built.ok) throw new Error(built.error.message);
+    const { vfs } = built.plan;
+    const manifest = packageSchema.parse(JSON.parse(String(vfs.read("package.json"))));
+    expect(manifest.scripts["lint:commits"]).toBe(`bun scripts/lint-commits.ts ${trunk}`);
+    expect(vfs.has("scripts/lint-commits.ts")).toBe(true);
+    expect(String(vfs.read(".husky/pre-push"))).toContain(trunk);
+  },
+);
+
 test("commitlint appends its agents Region", async () => {
   const built = await buildSelection(["husky", "commitlint"], "single");
   if (!built.ok) throw new Error(built.error.message);
