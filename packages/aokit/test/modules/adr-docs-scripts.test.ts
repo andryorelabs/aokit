@@ -61,6 +61,8 @@ describe("findUnreachableDocs", () => {
     ["an indented block", "Text\n\n    [A](a.md)"],
     ["a code span", "Write `[A](a.md)`."],
     ["a comment", "<!-- [A](a.md) -->"],
+    ["brackets that only a comment separates", "[A]<!-- x -->(a.md)"],
+    ["a target that a comment splits", "[A](a<!-- x -->.md)"],
     ["an external URL", "[A](https://example.com/docs/a.md)"],
     ["a protocol-relative URL", "[A](//example.com/a.md)"],
     ["a path outside docs", "[A](../a.md)"],

@@ -50,7 +50,7 @@ function withoutCodeBlocks(markdown: string): string {
 }
 
 function linkTargets(markdown: string): string[] {
-  const text = withoutCodeBlocks(markdown).replaceAll(codeSpan, "").replaceAll(comment, "");
+  const text = withoutCodeBlocks(markdown).replaceAll(codeSpan, "").replaceAll(comment, " ");
   return [inlineLink, referenceLink].flatMap((pattern) =>
     [...text.matchAll(pattern)].map((match) => (match[1] ?? "").replaceAll(/^<|>$/g, "")),
   );
