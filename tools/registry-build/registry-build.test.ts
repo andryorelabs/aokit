@@ -292,6 +292,18 @@ test("a manifest migration without a compiled script fails the build", async () 
   expect(String(failure)).toContain("migrations/1-to-2.before.js");
 });
 
+test("a failed build finishes the writes of the other Modules before it rejects", async () => {
+  const source = await fixtureSource();
+  await addMigrationToFixtureSource(source);
+  await rm(join(source, "oxc/migrations/1-to-2.before.ts"));
+  const out = await temporaryDirectory();
+  const written = await buildRegistry(source, out).then(
+    () => undefined,
+    () => listFiles(out),
+  );
+  expect(written).toContain("modules/knip/2.1.0/module.json");
+});
+
 test("registry/ matches a fresh build of registry-src/ (run `bun run registry:build`)", async () => {
   const fresh = await temporaryDirectory();
   await cp(join(repoRoot, "registry"), fresh, { recursive: true });

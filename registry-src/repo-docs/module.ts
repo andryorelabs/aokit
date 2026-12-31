@@ -9,7 +9,7 @@ const seed = (name: string, to: string) => ({
 
 export default defineModule({
   name: "repo-docs",
-  version: "1.1.0",
+  version: "1.1.1",
   description:
     "Repository docs: contributing guide, code of conduct, governance, code owners, editor and git blame settings.",
   provides: [{ capability: "repo-docs", cardinality: { max: 1 } }],
@@ -36,7 +36,7 @@ export default defineModule({
       file: "AGENTS.md",
       region: "agents",
       content:
-        "\n## repo-docs\n\nCommunity and repository hygiene files, written once as seeds you own.\n\nKey files:\n\n- `CODE_OF_CONDUCT.md`, `CONTRIBUTING.md`, `GOVERNANCE.md`: contributor-facing rules.\n- `.github/CODEOWNERS`: review ownership.\n- `.editorconfig`: editor defaults.\n- `.git-blame-ignore-revs`: commits `git blame` skips; add formatting-only commits here.\n",
+        "\n## repo-docs\n\n- The community and repository files are seeds: you own them and may edit them.\n- Add each formatting-only commit to `.git-blame-ignore-revs`.\n",
     },
   ],
 });

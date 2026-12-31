@@ -2,7 +2,7 @@ import { defineModule } from "@aokit/module";
 
 export default defineModule({
   name: "hono-zod-validator",
-  version: "1.0.1",
+  version: "1.0.2",
   description: "Request validation for Hono routes with Zod.",
   requires: ["ext:server.routes@^1"],
   deps: {
@@ -19,7 +19,7 @@ export default defineModule({
       file: "AGENTS.md",
       region: "agents",
       content:
-        '\n## hono-zod-validator\n\nHono Zod Validator checks request input in Hono routes against Zod schemas.\n\nKey files:\n\n- `src/app.ts`: registers a sample `/echo` route through `server.routes`; it validates a JSON body with `zValidator("json", schema)`. Copy that pattern for your own routes.\n',
+        '\n## hono-zod-validator\n\n- Validate request input with `zValidator("json", schema)` chained on the route; copy the sample `/echo` route.\n',
     },
     {
       op: "addImport",

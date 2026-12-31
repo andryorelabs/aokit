@@ -76,6 +76,15 @@ async function isDirectory(path: string): Promise<boolean> {
 }
 
 /**
+ * Waits for every promise before rethrowing the first failure in order, so a failed build leaves no
+ * write running; Windows cannot remove a directory that one is still writing to.
+ */
+async function allFinished<Value>(promises: readonly Promise<Value>[]): Promise<Value[]> {
+  await Promise.allSettled(promises);
+  return Promise.all(promises);
+}
+
+/**
  * Lists every file below `root` as sorted POSIX paths relative to it.
  */
 export async function listFiles(root: string): Promise<string[]> {
@@ -440,7 +449,7 @@ async function buildModuleVersion(
     return { version: manifest.version, entry: publishedEntry };
   }
   await writeText(join(outDir, manifestPath), manifestText);
-  await Promise.all(
+  await allFinished(
     [...texts].map(([path, text]) => writeText(join(outDir, versionPath, path), text)),
   );
   return { version: manifest.version, entry };
@@ -600,7 +609,7 @@ export async function buildRegistry(
   );
   const pendingNames = new Set(candidateNames.filter((_name, position) => pendingFlags[position]));
   const moduleNames = candidateNames.filter((name) => includePending || !pendingNames.has(name));
-  const built = await Promise.all(
+  const built = await allFinished(
     moduleNames.map(
       async (name) =>
         [name, await buildModuleVersion(sourceDir, outDir, name, existing?.modules[name])] as const,

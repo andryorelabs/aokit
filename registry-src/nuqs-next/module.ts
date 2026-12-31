@@ -2,7 +2,7 @@ import { defineModule } from "@aokit/module";
 
 export default defineModule({
   name: "nuqs-next",
-  version: "1.0.1",
+  version: "1.0.2",
   description: "Type-safe URL query state for Next.js with nuqs.",
   provides: [{ capability: "url-state", cardinality: { max: 1 } }],
   requires: ["web:app-router", "ext:web.providers@^1"],
@@ -16,7 +16,7 @@ export default defineModule({
       file: "AGENTS.md",
       region: "agents",
       content:
-        "\n## nuqs-next\n\nnuqs keeps state in the URL query string for the Next App Router.\n\nKey files:\n\n- `src/providers.tsx`: registers the nuqs adapter (`nuqs/adapters/next/app`) through `web.providers`; use `useQueryState` from `nuqs` in client components.\n",
+        "\n## nuqs-next\n\n- Keep URL query state with `useQueryState` from `nuqs` in client components.\n- The Next App Router adapter is already registered through `web.providers`; do not add another.\n",
     },
     {
       op: "addImport",

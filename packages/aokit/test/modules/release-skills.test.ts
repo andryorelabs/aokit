@@ -55,3 +55,19 @@ describe("release-skills", () => {
     expect(skill).toContain("whichever of the `check`, `typecheck`, `lint` and `test` scripts");
   });
 });
+
+describe("release-skills documentation", () => {
+  test.each(["single", "monorepo"] as const)(
+    "seeds the how-to index and runbook, with no index entry without adr-docs (%s)",
+    async (layout) => {
+      const built = await buildSelection(["release-skills"], layout);
+      if (!built.ok) throw new Error(built.error.message);
+      const { vfs } = built.plan;
+      expect(String(vfs.read("docs/how-to/README.md"))).toContain("](cut-a-release.md)");
+      expect(vfs.get("docs/how-to/README.md")?.ownership).toBe("seed");
+      expect(String(vfs.read("docs/how-to/cut-a-release.md"))).toContain("# Cut a release");
+      expect(vfs.get("docs/how-to/cut-a-release.md")?.ownership).toBe("seed");
+      expect(vfs.paths()).not.toContain("docs/README.md");
+    },
+  );
+});

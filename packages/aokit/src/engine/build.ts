@@ -36,6 +36,13 @@ import {
   hashVfs,
 } from "./plan.ts";
 import {
+  applyComposedScripts,
+  assertNoComposedScriptWritten,
+  rootPackagePath,
+  scriptsOf,
+} from "./scripts.ts";
+import { type SkillsTree, mirrorSkills } from "./skills-mirror.ts";
+import {
   type FileContent,
   type Ownership,
   Vfs,
@@ -273,6 +280,28 @@ function collide(path: string, existing: Producer, incoming: Producer): never {
 }
 
 /**
+ * The tree the skills mirror works on: copies an earlier build left in the base are hidden so they
+ * are replaced, and every copy takes the Provenance, and so the owners, of its source.
+ */
+function skillsView(vfs: Vfs, log: ProvenanceLog): SkillsTree {
+  const writersOf = (path: string): string[] => [
+    ...new Set(
+      log.get(path).flatMap((entry) => (entry.entry.kind === "remove" ? [] : [entry.module])),
+    ),
+  ];
+  return {
+    paths: () =>
+      vfs.paths().filter((path) => !path.startsWith(".agents/") || writersOf(path).length > 0),
+    get: (path) => vfs.get(path),
+    writersOf,
+    write: (path, content, writeOptions) => {
+      vfs.write(path, content, writeOptions);
+      log.set(path, [...log.get(path.replace(/^\.agents\//, ".claude/"))]);
+    },
+  };
+}
+
+/**
  * Orders the Op walk: every Module's own files and Ops first, then every Module's derived env
  * schema Ops, so a `registerAt` never runs before the Module that declares its Extension point.
  *
@@ -291,13 +320,14 @@ function* modulePasses<Module>(
 /**
  * Builds the Plan: drops the entries their guards make inactive, runs Modules serially in the
  * given order against a VFS, emitting `files` into Layout-resolved Targets and running Ops, applies
- * each manifest's `deps` and `env` and the workspace wiring, then formats what this build wrote and
- * diffs against `base`.
+ * each manifest's `deps` and `env`, the workspace wiring and the composed root scripts, then
+ * formats what this build wrote, mirrors the skills and diffs against `base`.
  */
 export async function buildPlan(options: BuildPlanOptions): Promise<BuiltPlan> {
   const { layout, context } = options;
   const modules = withActiveEntries(options.modules);
-  const accessor = envAccessor(selectedCapabilities(modules));
+  const capabilities = selectedCapabilities(modules);
+  const accessor = envAccessor(capabilities);
   const handlers = options.opHandlers ?? defaultOpHandlers;
   const base = options.base ?? Vfs.empty();
 
@@ -397,6 +427,9 @@ export async function buildPlan(options: BuildPlanOptions): Promise<BuiltPlan> {
       }
       producers.set(path, incoming);
       sharedEdits.flush(path);
+      if (path === rootPackagePath) {
+        assertNoComposedScriptWritten(manifest.name, base.read(path), content);
+      }
       work.write(path, content, {
         ownership,
         ...(file.mode === undefined ? {} : { mode: file.mode }),
@@ -445,8 +478,11 @@ export async function buildPlan(options: BuildPlanOptions): Promise<BuiltPlan> {
         },
         write: (path, content, writeOptions) => {
           flushBeforeAccess(path);
-          scratch.write(path, content, writeOptions);
           const normalized = normalizeProjectPath(path);
+          if (normalized === rootPackagePath) {
+            assertNoComposedScriptWritten(manifest.name, scratch.read(path), content);
+          }
+          scratch.write(path, content, writeOptions);
           if (overridden) {
             log.addOverridden(normalized, manifest.name, { kind: "op", op: op.op });
           } else {
@@ -510,6 +546,16 @@ export async function buildPlan(options: BuildPlanOptions): Promise<BuiltPlan> {
     vfsView(work, () => undefined),
     layout,
   );
+  applyComposedScripts(
+    vfsView(work, (path) => {
+      log.add(path, coreOwner, { kind: "op", op: "compose-scripts" });
+    }),
+  );
+
+  const agentFiles = vfsView(work, (path) => {
+    log.add(path, coreOwner, { kind: "op", op: "agent-files" });
+  });
+  writeAgentFiles(agentFiles, layout, scriptsOf(work.read(rootPackagePath)));
 
   let finalVfs = work;
   if (options.formatter !== undefined) {
@@ -527,6 +573,7 @@ export async function buildPlan(options: BuildPlanOptions): Promise<BuiltPlan> {
     }
     finalVfs = formatted;
   }
+  mirrorSkills(skillsView(finalVfs, log), capabilities);
 
   return {
     changes: diffVfs(base, finalVfs, (path) => log.get(path)),

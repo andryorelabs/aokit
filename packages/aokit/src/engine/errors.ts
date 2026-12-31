@@ -6,7 +6,8 @@ export type EngineErrorCode =
   | "engine.unknown-op"
   | "engine.duplicate-op-handler"
   | "engine.invalid-path"
-  | "engine.file-missing";
+  | "engine.file-missing"
+  | "engine.reserved-script";
 
 /** Error raised by the Engine; names every Module involved. */
 export class EngineError extends Error {

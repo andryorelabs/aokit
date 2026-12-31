@@ -337,8 +337,8 @@ test.each([
   expect(result).toEqual({ exitCode: 0, stdout: "start\n", stderr: "" });
 });
 
-test("docker is one major bump and its Region names every file it ships", async () => {
-  expect(parseManifest(dockerSource).version).toBe("2.0.0");
+test("docker is one patch bump and its Region names every file it ships", async () => {
+  expect(parseManifest(dockerSource).version).toBe("2.0.1");
   const selections = [
     ["next", "docker", "prisma", "dotenvx"],
     ["hono", "docker"],

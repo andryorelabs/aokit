@@ -122,6 +122,10 @@ Notes:
 | `adr-docs`       | `docs:adr` (1)                              | none                                   | writes `docs/adr/`, `GLOSSARY.md` and its own skills, and contributes a Region to `AGENTS.md`                                                                                |
 | `repo-docs`      | `repo-docs` (1)                             | none                                   | community and repository hygiene files                                                                                                                                       |
 | `release-skills` | `docs:release` (1)                          | none                                   | writes the `cut-release` Claude skill in `.claude/skills/cut-release/` and contributes a Region to `AGENTS.md`, and seeds `CHANGELOG.md`                                     |
+| `codex`          | `agent:codex` (1)                           | none                                   | contributes a Region to `AGENTS.md`; the [Engine](engine.md#skills-mirror) copies `.claude/skills/` to `.agents/skills/`                                                     |
+| `agent-setup`    | `agent:claude-setup` (1)                    | none                                   | deny rules and a delete guard in `.claude/settings.json`; script `lint:agents`                                                                                               |
+| `agent-hooks`    | none                                        | `agent:claude-setup`                   | format-after-edit and typecheck-on-stop hooks in `.claude/settings.json`                                                                                                     |
+| `emet`           | `agent:emet` (1)                            | none                                   | seeds `emet.config.json` and `docs/agents/`, adds `.gitignore` entries and contributes to `docs.index` with `docs:adr`                                                       |
 
 Notes:
 
@@ -132,6 +136,7 @@ Notes:
 - `turborepo` is only meaningful in a `monorepo` Layout. It does not require it ([Capabilities](capabilities.md#deriving-compatibility)); the user's Layout choice decides whether its Targets exist, and the Layout rules in [Layouts](layouts.md) govern what happens in `single`. The dependency Catalog is not a Module; it comes from the Release Catalog ([ADR 0024](../adr/0024-pending-modules-catalog-fragments-and-release-cuts.md)).
 - `renovate` ships the configuration described in [renovate](../standards/renovate.md), including the Toolchain pin groups.
 - `adr-docs` backs the conventions in [docs and emet](../standards/docs-and-emet.md).
+- `codex`, `agent-setup`, `agent-hooks` and `emet` are optional and back [agent tooling](../standards/agent-tooling.md). No other Module requires them. `emet` asks for the tracker (`linear` or `github`), the ticket prefix and the shared `trunk`.
 
 ## Added in Release 2026.12.1
 

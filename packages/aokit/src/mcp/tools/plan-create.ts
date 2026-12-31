@@ -1,11 +1,9 @@
-import { realpath } from "node:fs/promises";
-import { basename, dirname, isAbsolute, join, resolve } from "node:path";
-
 import { z } from "zod";
 
 import { runCommand, type CommandContext } from "../../cli/command.ts";
 import { createCommand } from "../../cli/commands/create.ts";
 import { failureEnvelope, successEnvelope, type Envelope } from "../../cli/envelope.ts";
+import { resolveProjectDirectory } from "../directory.ts";
 import { fromExplicitInput, toExplicitInput } from "../explicit-input.ts";
 import { computePlanId, type PlanSession } from "../plan-id.ts";
 import type { McpToolDefinition } from "./index.ts";
@@ -22,38 +20,6 @@ interface PlannedCreate {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
-}
-
-/**
- * Resolves `..` segments and every symlink of the deepest existing ancestor, so a plan and its
- * apply name the same directory on disk even when a link moves in between.
- */
-async function canonicalDirectory(directory: string): Promise<string> {
-  const normalized = resolve(directory);
-  try {
-    return await realpath(normalized);
-  } catch (thrown) {
-    if (!isMissingPath(thrown)) throw thrown;
-    const parent = dirname(normalized);
-    if (parent === normalized) return normalized;
-    return join(await canonicalDirectory(parent), basename(normalized));
-  }
-}
-
-function isMissingPath(thrown: unknown): boolean {
-  return (
-    thrown instanceof Error &&
-    "code" in thrown &&
-    (thrown.code === "ENOENT" || thrown.code === "ENOTDIR")
-  );
-}
-
-function relativeDirectoryFailure(directory: string): Envelope {
-  return failureEnvelope({
-    code: "INVALID_INPUT",
-    message: `\`directory\` must be an absolute path; got \`${directory}\``,
-    fix: "pass an absolute path in `directory`, for example `/home/me/projects/my-app`; the server's working directory is not known to the agent",
-  });
 }
 
 function planRequiredFailure(reason: string): Envelope {
@@ -98,10 +64,6 @@ async function planCreate(
   return { ok: true, planned: { data, planId } };
 }
 
-function directoryOf(input: unknown): string {
-  return isRecord(input) && typeof input.directory === "string" ? input.directory : "";
-}
-
 function shellWord(value: string): string {
   return /^[A-Za-z0-9_@%+=:,./-]+$/.test(value) ? value : `'${value.replaceAll("'", "'\\''")}'`;
 }
@@ -114,9 +76,9 @@ export const planTool: McpToolDefinition = {
   annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
   async run(session: PlanSession, input: unknown, context: CommandContext): Promise<Envelope> {
     const explicit = isRecord(input) ? input : {};
-    const requested = directoryOf(explicit);
-    if (!isAbsolute(requested)) return relativeDirectoryFailure(requested);
-    const planned = await planCreate(context, explicit, await canonicalDirectory(requested));
+    const resolved = await resolveProjectDirectory(explicit);
+    if (!resolved.ok) return resolved.envelope;
+    const planned = await planCreate(context, explicit, resolved.directory);
     if (!planned.ok) return planned.envelope;
     session.issue(planned.planned.planId);
     return successEnvelope({
@@ -138,12 +100,12 @@ export const createTool: McpToolDefinition = {
   annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false },
   async run(session: PlanSession, input: unknown, context: CommandContext): Promise<Envelope> {
     const explicit = isRecord(input) ? input : {};
-    const requested = directoryOf(explicit);
-    if (!isAbsolute(requested)) return relativeDirectoryFailure(requested);
+    const resolved = await resolveProjectDirectory(explicit);
+    if (!resolved.ok) return resolved.envelope;
     const planId = typeof explicit.planId === "string" ? explicit.planId : "";
     if (!session.has(planId))
       return planRequiredFailure("this `planId` was not issued by `plan` in this session");
-    const directory = await canonicalDirectory(requested);
+    const { directory } = resolved;
     const replanned = await planCreate(context, explicit, directory);
     if (!replanned.ok) {
       const { code, message } = replanned.envelope.error ?? { code: "UNKNOWN", message: "" };

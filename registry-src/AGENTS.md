@@ -8,7 +8,7 @@ How to add a first-party Module. Terms follow [GLOSSARY.md](../GLOSSARY.md); the
 2. `registry-src/<slug>/files/`: the plain source files, written to logical Targets, never to literal paths.
 3. `registry-src/<slug>/catalog.json`: the Catalog fragment. List only dependencies missing from the latest Release Catalog; never redefine a released one. The Module is then a Pending Module ([ADR 0024](../docs/adr/0024-pending-modules-catalog-fragments-and-release-cuts.md)).
 4. `registry-src/<slug>/ambient.d.ts` (optional): types for the Module's own new packages.
-5. An `agents` Region appended to `AGENTS.md` (every new or bumped Module).
+5. An `agents` Region appended to `AGENTS.md` (every new or bumped Module), within the budget: at most 6 content lines and 700 characters including the heading (blank lines and Region markers do not count), and no `Key files` list ([ADR 0034](../docs/adr/0034-agent-context-budget-and-docs-pointers.md)). Check it with `bun run check:regions <slug>...` or `bun run check:regions --all`.
 6. `files[]` entry `.claude/skills/<name>/SKILL.md`, only for complex Modules (`next`, `prisma`, `better-auth`, `astro`, `starlight`, `shadcn`, `trigger-dev`, `tanstack-router`, `wxt`, `tsdown`, `adr-docs`).
 7. `packages/aokit/test/modules/<slug>.test.ts`: a VFS test of the default and monorepo renders, the Region, dependency placement and requires/conflicts errors.
 8. `tools/real-build/curated/<slug>.json` (optional): adds a real-build job with no workflow edit.
