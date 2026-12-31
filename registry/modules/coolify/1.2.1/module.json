@@ -1,0 +1,96 @@
+{
+  "$schema": "https://aokit.andryore.dev/schema/module/v1.json",
+  "conflicts": [],
+  "deps": {
+    "devDependencies": {
+      "@types/bun": {
+        "range": "catalog",
+        "target": "root"
+      }
+    }
+  },
+  "description": "Compose file and deploy script for Coolify.",
+  "env": [
+    {
+      "example": "",
+      "key": "COOLIFY_API_TOKEN",
+      "scope": "root"
+    },
+    {
+      "example": "",
+      "key": "COOLIFY_APP_UUID",
+      "scope": "root"
+    },
+    {
+      "example": "",
+      "key": "COOLIFY_API_BASE_URL",
+      "scope": "root"
+    }
+  ],
+  "extensionPoints": [],
+  "files": [
+    {
+      "from": "files/docker-compose.coolify.yaml",
+      "ownership": "managed",
+      "target": "root",
+      "to": "docker-compose.coolify.yaml",
+      "unless": ["env:encryption"]
+    },
+    {
+      "from": "files/docker-compose.coolify.encrypted.yaml",
+      "ownership": "managed",
+      "target": "root",
+      "to": "docker-compose.coolify.yaml",
+      "when": ["env:encryption"]
+    },
+    {
+      "from": "files/scripts/coolify-deploy-and-wait.ts",
+      "ownership": "managed",
+      "target": "root",
+      "to": "scripts/coolify-deploy-and-wait.ts"
+    }
+  ],
+  "migrations": [],
+  "name": "coolify",
+  "ops": [
+    {
+      "content": "\n## coolify\n\n- `bun run deploy:coolify` (`scripts/coolify-deploy-and-wait.ts`) deploys the configured branch, not your checkout; exit 0 means finished.\n- Set `COOLIFY_API_TOKEN` (`read`, `deploy`), `COOLIFY_APP_UUID` and `COOLIFY_API_BASE_URL` (`…/api/v1`) in `.env`; turn auto-deploy off.\n- Add each server variable to `environment` in `docker-compose.coolify.yaml` as `NAME=${NAME}`, and its value in Coolify.\n- With dotenvx, first enable `Use Docker Build Secrets` (BuildKit) in Coolify, or the key shows in `docker history`.\n- Only then add `DOTENV_PRIVATE_KEY_PRODUCTION` for build and runtime; if it was ever a build argument, replace it and the values it encrypts.\n",
+      "file": "AGENTS.md",
+      "op": "appendRegion",
+      "region": "agents",
+      "target": "root"
+    },
+    {
+      "file": "package.json",
+      "op": "mergeJson",
+      "target": "root",
+      "unless": ["env:encryption"],
+      "value": {
+        "scripts": {
+          "deploy:coolify": "bun run scripts/coolify-deploy-and-wait.ts"
+        }
+      }
+    },
+    {
+      "file": "package.json",
+      "op": "mergeJson",
+      "target": "root",
+      "value": {
+        "scripts": {
+          "deploy:coolify": "bun run env:run bun run scripts/coolify-deploy-and-wait.ts"
+        }
+      },
+      "when": ["env:encryption"]
+    }
+  ],
+  "override": [],
+  "provides": [
+    {
+      "capability": "deploy",
+      "cardinality": "many"
+    }
+  ],
+  "requires": ["container"],
+  "schemaVersion": 1,
+  "version": "1.2.1"
+}

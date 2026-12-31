@@ -1,0 +1,73 @@
+{
+  "$schema": "https://aokit.andryore.dev/schema/module/v1.json",
+  "conflicts": [],
+  "deps": {
+    "devDependencies": {
+      "@vitest/browser-playwright": {
+        "range": "catalog",
+        "target": "web"
+      },
+      "happy-dom": {
+        "range": "catalog",
+        "target": "web"
+      },
+      "playwright": {
+        "range": "catalog",
+        "target": "web"
+      },
+      "vitest-browser-react": {
+        "range": "catalog",
+        "target": "web"
+      }
+    }
+  },
+  "description": "React component testing with Vitest and Testing Library.",
+  "env": [],
+  "extensionPoints": [],
+  "files": [
+    {
+      "from": "files/vitest.react.config.ts",
+      "ownership": "seed",
+      "target": "web",
+      "to": "vitest.react.config.ts"
+    },
+    {
+      "from": "files/greeting.dom-test.tsx",
+      "ownership": "seed",
+      "target": "web",
+      "to": "src/greeting.dom-test.tsx"
+    },
+    {
+      "from": "files/greeting.browser-test.tsx",
+      "ownership": "seed",
+      "target": "web",
+      "to": "src/greeting.browser-test.tsx"
+    }
+  ],
+  "migrations": [],
+  "name": "vitest-react",
+  "ops": [
+    {
+      "content": "\n## vitest-react\n\n- `bun run test:react` runs the React tests; install the browser once with `bunx playwright install chromium`.\n- Name a happy-dom test `*.dom-test.tsx` and a real-browser test `*.browser-test.tsx`, or `test:react` skips it.\n",
+      "file": "AGENTS.md",
+      "op": "appendRegion",
+      "region": "agents",
+      "target": "root"
+    },
+    {
+      "file": "package.json",
+      "op": "mergeJson",
+      "target": "web",
+      "value": {
+        "scripts": {
+          "test:react": "vitest run -c vitest.react.config.ts"
+        }
+      }
+    }
+  ],
+  "override": [],
+  "provides": [],
+  "requires": ["web:react", "test-runner:vitest"],
+  "schemaVersion": 1,
+  "version": "1.0.2"
+}

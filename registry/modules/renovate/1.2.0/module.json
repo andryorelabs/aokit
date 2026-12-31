@@ -1,0 +1,103 @@
+{
+  "$schema": "https://aokit.andryore.dev/schema/module/v1.json",
+  "answers": {
+    "trunk": {
+      "choices": ["main", "develop"],
+      "default": "main",
+      "message": "Trunk branch that pull requests target",
+      "type": "select"
+    }
+  },
+  "conflicts": [],
+  "description": "Automated dependency update pull requests with Renovate.",
+  "env": [],
+  "extensionPoints": [
+    {
+      "anchor": "/packageRules",
+      "file": "renovate.json",
+      "kind": "json",
+      "name": "renovate.rules",
+      "target": "root",
+      "version": "1.0.0"
+    }
+  ],
+  "files": [
+    {
+      "from": "files/renovate.json",
+      "ownership": "managed",
+      "target": "root",
+      "to": "renovate.json"
+    }
+  ],
+  "migrations": [],
+  "name": "renovate",
+  "ops": [
+    {
+      "content": "\n## renovate\n\nOn Mondays Renovate opens dependency update pull requests against the trunk, `{{trunk}}`.\n\nThe policy is `renovate.json` at the Project root. Major updates and toolchain pin groups are never automerged, and `typescript` stays below 7.\n",
+      "file": "AGENTS.md",
+      "op": "appendRegion",
+      "region": "agents",
+      "target": "root"
+    },
+    {
+      "extensionPoint": "renovate.rules",
+      "op": "mergeJson",
+      "range": "^1",
+      "value": [
+        {
+          "groupName": "next",
+          "matchPackageNames": ["next", "eslint-config-next", "@next/**"]
+        }
+      ],
+      "when": ["web:app-router"]
+    },
+    {
+      "extensionPoint": "renovate.rules",
+      "op": "mergeJson",
+      "range": "^1",
+      "value": [
+        {
+          "groupName": "prisma",
+          "matchPackageNames": ["prisma", "@prisma/**"]
+        }
+      ],
+      "when": ["orm:prisma"]
+    },
+    {
+      "extensionPoint": "renovate.rules",
+      "op": "mergeJson",
+      "range": "^1",
+      "value": [
+        {
+          "groupName": "vitest",
+          "matchPackageNames": ["vitest", "vitest-browser-react", "@vitest/**"]
+        }
+      ],
+      "when": ["test-runner:vitest"]
+    },
+    {
+      "extensionPoint": "renovate.rules",
+      "op": "mergeJson",
+      "range": "^1",
+      "value": [
+        {
+          "groupName": "playwright",
+          "matchPackageNames": ["playwright", "@playwright/test", "@axe-core/playwright"]
+        }
+      ],
+      "when": ["e2e"]
+    }
+  ],
+  "override": [],
+  "provides": [
+    {
+      "capability": "dep-updates",
+      "cardinality": {
+        "max": 1
+      }
+    }
+  ],
+  "requires": [],
+  "schemaVersion": 1,
+  "version": "1.2.0"
+}

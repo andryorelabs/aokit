@@ -1,0 +1,60 @@
+{
+  "$schema": "https://aokit.andryore.dev/schema/module/v1.json",
+  "conflicts": ["e2e"],
+  "description": "Makes the WXT extension the web base, so styling and UI Modules can be used in the popup.",
+  "env": [],
+  "extensionPoints": [
+    {
+      "anchor": "root",
+      "file": "src/styles.ts",
+      "kind": "import-list",
+      "name": "web.styles",
+      "target": "web",
+      "version": "1.0.0"
+    },
+    {
+      "anchor": "providers",
+      "file": "entrypoints/popup/providers.tsx",
+      "kind": "array",
+      "name": "web.providers",
+      "target": "web",
+      "version": "1.0.0"
+    }
+  ],
+  "files": [],
+  "migrations": [],
+  "name": "wxt-web",
+  "ops": [
+    {
+      "content": "\n## wxt-web\n\n- The extension is the web Target of this Project.\n- Add popup providers to `entrypoints/popup/providers.tsx` and global stylesheets to `src/styles.ts`, not to the popup entry.\n",
+      "file": "AGENTS.md",
+      "op": "appendRegion",
+      "region": "agents",
+      "target": "root"
+    }
+  ],
+  "override": [],
+  "provides": [
+    {
+      "capability": "web",
+      "cardinality": {
+        "max": 1
+      }
+    },
+    {
+      "capability": "web:react",
+      "cardinality": {
+        "max": 1
+      }
+    },
+    {
+      "capability": "web:extension",
+      "cardinality": {
+        "max": 1
+      }
+    }
+  ],
+  "requires": ["extension"],
+  "schemaVersion": 1,
+  "version": "1.0.1"
+}

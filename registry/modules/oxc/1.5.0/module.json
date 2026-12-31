@@ -1,0 +1,93 @@
+{
+  "$schema": "https://aokit.andryore.dev/schema/module/v1.json",
+  "conflicts": [],
+  "deps": {
+    "devDependencies": {
+      "oxfmt": {
+        "pinGroup": "oxc",
+        "range": "catalog"
+      },
+      "oxlint": {
+        "pinGroup": "oxc",
+        "range": "catalog"
+      },
+      "oxlint-tsgolint": {
+        "range": "catalog"
+      }
+    }
+  },
+  "description": "Oxlint linting and Oxfmt formatting.",
+  "env": [],
+  "extensionPoints": [
+    {
+      "anchor": "/ignorePatterns",
+      "file": ".oxlintrc.json",
+      "kind": "json",
+      "name": "lint.ignores",
+      "target": "config",
+      "version": "1.0.0"
+    }
+  ],
+  "files": [
+    {
+      "from": "files/oxlintrc.json",
+      "ownership": "managed",
+      "target": "config",
+      "to": ".oxlintrc.json"
+    },
+    {
+      "from": "files/oxlint-plugin.ts",
+      "ownership": "managed",
+      "target": "config",
+      "to": "oxlint-plugin.ts"
+    },
+    {
+      "from": "files/oxfmtrc.json",
+      "ownership": "managed",
+      "target": "root",
+      "to": ".oxfmtrc.json"
+    }
+  ],
+  "migrations": [],
+  "name": "oxc",
+  "ops": [
+    {
+      "content": "\n## oxc\n\n- `bun run lint` (Oxlint, type-aware; a warning fails it) and `bun run lint:fix` (applies safe fixes).\n- `bun run format:check` and `bun run format:write` (Oxfmt).\n- Fix lint violations; never disable a rule without naming it and adding a ` -- reason`.\n- Comments are TSDoc blocks or tool directives only.\n",
+      "file": "AGENTS.md",
+      "op": "appendRegion",
+      "region": "agents",
+      "target": "root"
+    },
+    {
+      "file": "package.json",
+      "op": "mergeJson",
+      "target": "root",
+      "value": {
+        "scripts": {
+          "format:check": "oxfmt --check",
+          "format:write": "oxfmt",
+          "lint": "oxlint --type-aware --deny-warnings --ignore-pattern \"**/node_modules/**\" --ignore-pattern \"**/generated/**\" -c {{target:config}}/.oxlintrc.json",
+          "lint:fix": "oxlint --type-aware --fix --ignore-pattern \"**/node_modules/**\" --ignore-pattern \"**/generated/**\" -c {{target:config}}/.oxlintrc.json"
+        }
+      }
+    }
+  ],
+  "override": [],
+  "provides": [
+    {
+      "capability": "lint",
+      "cardinality": {
+        "max": 1
+      }
+    },
+    {
+      "capability": "format",
+      "cardinality": {
+        "max": 1
+      }
+    }
+  ],
+  "requires": [],
+  "schemaVersion": 1,
+  "version": "1.5.0"
+}

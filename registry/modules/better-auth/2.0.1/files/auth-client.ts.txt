@@ -1,0 +1,19 @@
+import type { BetterAuthClientPlugin } from "better-auth/client";
+import { inferAdditionalFields } from "better-auth/client/plugins";
+import { createAuthClient } from "better-auth/react";
+
+import type { auth } from "../server/auth-core";
+
+/**
+ * The client plugins, in order. `as const` keeps the type of each one, so everything they add is
+ * typed.
+ */
+const clientPlugins = [] as const satisfies readonly BetterAuthClientPlugin[];
+
+/**
+ * The browser-side Better Auth client; it talks to the `/api/auth` route handler. The import of
+ * `auth` is type-only, so no server code reaches the browser.
+ */
+export const authClient = createAuthClient({
+  plugins: [inferAdditionalFields<typeof auth>(), ...clientPlugins],
+});

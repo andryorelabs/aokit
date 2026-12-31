@@ -1,0 +1,63 @@
+{
+  "$schema": "https://aokit.andryore.dev/schema/module/v1.json",
+  "conflicts": [],
+  "deps": {
+    "devDependencies": {
+      "knip": {
+        "range": "catalog"
+      }
+    }
+  },
+  "description": "Finds unused files, exports and dependencies with Knip.",
+  "env": [],
+  "extensionPoints": [],
+  "files": [],
+  "migrations": [],
+  "name": "knip",
+  "ops": [
+    {
+      "content": "\n## knip\n\n- `bun run knip` reports unused files, exports and dependencies. Fix a finding by deleting the unused code; `bun run knip --fix` removes unused exports and dependencies, so review its diff.\n",
+      "file": "AGENTS.md",
+      "op": "appendRegion",
+      "region": "agents",
+      "target": "root"
+    },
+    {
+      "file": "package.json",
+      "op": "mergeJson",
+      "target": "root",
+      "value": {
+        "scripts": {
+          "knip": "knip"
+        }
+      }
+    },
+    {
+      "file": "knip.json",
+      "op": "mergeJson",
+      "target": "root",
+      "value": {
+        "$schema": "https://unpkg.com/knip@6/schema.json",
+        "ignore": ["knip-report/**"]
+      }
+    },
+    {
+      "extensionPoint": "lint.ignores",
+      "op": "mergeJson",
+      "range": "^1",
+      "value": ["knip-report/**"]
+    }
+  ],
+  "override": [],
+  "provides": [
+    {
+      "capability": "unused-code",
+      "cardinality": {
+        "max": 1
+      }
+    }
+  ],
+  "requires": ["ext:lint.ignores@^1"],
+  "schemaVersion": 1,
+  "version": "1.2.1"
+}

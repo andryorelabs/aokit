@@ -382,24 +382,6 @@ describe("Release 2026.12.4", () => {
     "trigger.dev": "^4.9.10",
   };
 
-  test("the index keeps every earlier Release, adds 2026.12.4 as latest and requires CLI 0.4.0", async () => {
-    const registry = await openRegistry();
-    for (const release of [
-      "2026.11.0",
-      "2026.11.1",
-      "2026.11.2",
-      "2026.12.0",
-      "2026.12.1",
-      "2026.12.2",
-      "2026.12.3",
-      "2026.12.4",
-    ]) {
-      expect(registry.releases()).toContain(release);
-    }
-    expect(registry.release).toBe("2026.12.4");
-    expect(readJson(join(repositoryRoot, "registry", "index.json")).minCliVersion).toBe("0.4.0");
-  });
-
   test("the Catalog extends 2026.12.3 apart from the raised ranges and keeps its pin groups", () => {
     const previous = readJson(join(sourceRoot, "catalog", "2026.12.3.json"));
     const next = readJson(join(sourceRoot, "catalog", "2026.12.4.json"));
@@ -423,14 +405,56 @@ describe("Release 2026.12.4", () => {
     expect(dependencies["trigger.dev"]).toBe(dependencies["@trigger.dev/sdk"]);
   });
 
+  test("every mapped Module version stays published", async () => {
+    const registry = await openRegistry();
+    const catalog = readJson(join(sourceRoot, "catalog", "2026.12.4.json"));
+    for (const [name, version] of Object.entries(
+      z.record(z.string(), z.string()).parse(catalog.modules),
+    )) {
+      expect(registry.version(name, version)).toBeDefined();
+    }
+    expect(registry.version("better-auth", "2.0.0")).toBeDefined();
+  });
+});
+
+describe("Release 2026.12.5", () => {
+  test("the index keeps every earlier Release, adds 2026.12.5 as latest and requires CLI 0.5.0", async () => {
+    const registry = await openRegistry();
+    for (const release of [
+      "2026.11.0",
+      "2026.11.1",
+      "2026.11.2",
+      "2026.12.0",
+      "2026.12.1",
+      "2026.12.2",
+      "2026.12.3",
+      "2026.12.4",
+      "2026.12.5",
+    ]) {
+      expect(registry.releases()).toContain(release);
+    }
+    expect(registry.release).toBe("2026.12.5");
+    expect(readJson(join(repositoryRoot, "registry", "index.json")).minCliVersion).toBe("0.5.0");
+  });
+
+  test("the Catalog keeps the dependencies and pin groups of 2026.12.4", () => {
+    const previous = readJson(join(sourceRoot, "catalog", "2026.12.4.json"));
+    const next = readJson(join(sourceRoot, "catalog", "2026.12.5.json"));
+    expect(next.release).toBe("2026.12.5");
+    expect(next.pinGroups).toEqual(previous.pinGroups);
+    expect(next.dependencies).toEqual(previous.dependencies);
+  });
+
   test("the Catalog maps every Module to its source version", async () => {
     const registry = await openRegistry();
-    const next = readJson(join(sourceRoot, "catalog", "2026.12.4.json"));
+    const next = readJson(join(sourceRoot, "catalog", "2026.12.5.json"));
     const nextModules = z.record(z.string(), z.string()).parse(next.modules);
     expect(withoutPending(nextModules)).toEqual(withoutPending(moduleSourceVersions()));
     for (const [name, version] of Object.entries(nextModules)) {
       expect(registry.version(name, version)).toBeDefined();
     }
-    expect(registry.version("better-auth", "2.0.0")).toBeDefined();
+    for (const added of ["agent-hooks", "agent-setup", "codex", "emet"]) {
+      expect(registry.version(added, "1.0.0")).toBeDefined();
+    }
   });
 });

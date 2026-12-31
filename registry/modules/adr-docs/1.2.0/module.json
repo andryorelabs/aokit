@@ -1,0 +1,134 @@
+{
+  "$schema": "https://aokit.andryore.dev/schema/module/v1.json",
+  "conflicts": [],
+  "deps": {
+    "devDependencies": {
+      "@types/bun": {
+        "range": "catalog",
+        "target": "root"
+      },
+      "@types/node": {
+        "range": "catalog",
+        "target": "root",
+        "when": ["test-runner:vitest"]
+      }
+    }
+  },
+  "description": "Architecture Decision Records: a docs/adr folder with a template and an index.",
+  "env": [],
+  "extensionPoints": [
+    {
+      "anchor": "index",
+      "file": "docs/README.md",
+      "kind": "region",
+      "name": "docs.index",
+      "target": "root",
+      "version": "1.0.0"
+    }
+  ],
+  "files": [
+    {
+      "from": "files/docs/README.md",
+      "ownership": "managed",
+      "target": "root",
+      "to": "docs/README.md"
+    },
+    {
+      "from": "files/scripts/docs-index.ts",
+      "ownership": "managed",
+      "target": "root",
+      "to": "scripts/docs/docs-index.ts"
+    },
+    {
+      "from": "files/scripts.tsconfig.json",
+      "ownership": "seed",
+      "target": "root",
+      "to": "scripts/docs/tsconfig.json"
+    },
+    {
+      "from": "files/adr/README.md",
+      "ownership": "seed",
+      "target": "root",
+      "to": "docs/adr/README.md"
+    },
+    {
+      "from": "files/adr/template.md",
+      "ownership": "seed",
+      "target": "root",
+      "to": "docs/adr/0000-template.md"
+    },
+    {
+      "from": "files/GLOSSARY.md",
+      "ownership": "seed",
+      "target": "root",
+      "to": "GLOSSARY.md"
+    },
+    {
+      "from": "files/skill/add-adr.md",
+      "ownership": "managed",
+      "target": "root",
+      "to": ".claude/skills/add-adr/SKILL.md"
+    },
+    {
+      "from": "files/test/support/adr-problems.ts",
+      "ownership": "managed",
+      "target": "root",
+      "to": "tests/support/adr-problems.ts",
+      "when": ["test-runner"]
+    },
+    {
+      "from": "files/test/support/vitest.tsconfig.json",
+      "ownership": "seed",
+      "target": "root",
+      "to": "tests/support/tsconfig.json",
+      "when": ["test-runner:vitest"]
+    },
+    {
+      "from": "files/test/bun.ts",
+      "ownership": "managed",
+      "target": "root",
+      "to": "tests/adr-docs.test.ts",
+      "when": ["test-runner:bun"]
+    },
+    {
+      "from": "files/test/vitest.ts",
+      "ownership": "managed",
+      "target": "root",
+      "to": "tests/adr-docs.test.ts",
+      "when": ["test-runner:vitest"]
+    }
+  ],
+  "migrations": [],
+  "name": "adr-docs",
+  "ops": [
+    {
+      "content": "\n## adr-docs\n\n- Read the ADRs in `docs/adr/` that touch your area; flag a contradiction instead of overriding it.\n- A new ADR copies `docs/adr/0000-template.md` to `NNNN-kebab-title.md` and gets a row in `docs/adr/README.md`.\n- Use the terms of `GLOSSARY.md` in code and docs.\n- Link every new file under `docs/` from `docs/README.md` or an index it reaches; `bun run lint:docs-index` checks it.\n",
+      "file": "AGENTS.md",
+      "op": "appendRegion",
+      "region": "agents",
+      "target": "root"
+    },
+    {
+      "file": "package.json",
+      "op": "mergeJson",
+      "target": "root",
+      "value": {
+        "scripts": {
+          "lint:docs-index": "bun scripts/docs/docs-index.ts"
+        }
+      }
+    }
+  ],
+  "override": [],
+  "provides": [
+    {
+      "capability": "docs:adr",
+      "cardinality": {
+        "max": 1
+      }
+    }
+  ],
+  "requires": [],
+  "schemaVersion": 1,
+  "version": "1.2.0"
+}

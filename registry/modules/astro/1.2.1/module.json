@@ -1,0 +1,197 @@
+{
+  "$schema": "https://aokit.andryore.dev/schema/module/v1.json",
+  "conflicts": [],
+  "deps": {
+    "dependencies": {
+      "@astrojs/react": {
+        "range": "catalog"
+      },
+      "astro": {
+        "range": "catalog"
+      },
+      "react": {
+        "range": "catalog"
+      },
+      "react-dom": {
+        "range": "catalog"
+      }
+    },
+    "devDependencies": {
+      "@astrojs/ts-content-mapper": {
+        "range": "catalog"
+      },
+      "@types/react": {
+        "range": "catalog"
+      },
+      "@types/react-dom": {
+        "range": "catalog"
+      },
+      "typescript": {
+        "range": "npm:@typescript/typescript6@6.0.2"
+      },
+      "typescript7": {
+        "pinGroup": "typescript7",
+        "range": "catalog"
+      },
+      "vite": {
+        "range": "catalog"
+      }
+    }
+  },
+  "description": "Astro web app with React islands and static output.",
+  "env": [],
+  "extensionPoints": [
+    {
+      "anchor": "integrations",
+      "file": "astro.config.ts",
+      "kind": "array",
+      "name": "astro.integrations",
+      "target": "web",
+      "version": "1.0.0"
+    },
+    {
+      "anchor": "plugins",
+      "file": "astro.config.ts",
+      "kind": "array",
+      "name": "vite.plugins",
+      "target": "web",
+      "version": "1.0.0"
+    },
+    {
+      "anchor": "stylesheets",
+      "file": "src/styles.ts",
+      "kind": "import-list",
+      "name": "web.styles",
+      "target": "web",
+      "version": "1.0.0"
+    }
+  ],
+  "files": [
+    {
+      "from": "files/astro.config.ts",
+      "ownership": "managed",
+      "target": "web",
+      "to": "astro.config.ts"
+    },
+    {
+      "from": "files/tsconfig.json",
+      "ownership": "seed",
+      "target": "web",
+      "to": "tsconfig.json"
+    },
+    {
+      "from": "files/tsconfig.check.json",
+      "ownership": "managed",
+      "target": "web",
+      "to": "tsconfig.check.json"
+    },
+    {
+      "from": "files/styles.ts",
+      "ownership": "managed",
+      "target": "web",
+      "to": "src/styles.ts"
+    },
+    {
+      "from": "files/Layout.astro",
+      "ownership": "managed",
+      "target": "web",
+      "to": "src/layouts/Layout.astro"
+    },
+    {
+      "from": "files/index.astro",
+      "ownership": "seed",
+      "target": "web",
+      "to": "src/pages/index.astro"
+    },
+    {
+      "from": "files/Counter.tsx",
+      "ownership": "seed",
+      "target": "web",
+      "to": "src/components/Counter.tsx"
+    },
+    {
+      "from": "files/skill/SKILL.md",
+      "ownership": "managed",
+      "target": "root",
+      "to": ".claude/skills/astro-page/SKILL.md"
+    },
+    {
+      "from": "files/version-test/bun.ts",
+      "ownership": "managed",
+      "target": "root",
+      "to": "tests/astro-typescript.test.ts",
+      "when": ["test-runner:bun"]
+    },
+    {
+      "from": "files/version-test/vitest.ts",
+      "ownership": "managed",
+      "target": "root",
+      "to": "tests/astro-typescript.test.ts",
+      "when": ["test-runner:vitest"]
+    }
+  ],
+  "migrations": [],
+  "name": "astro",
+  "ops": [
+    {
+      "content": "\n## astro\n\n- `bun run dev`, `bun run build` (static output) and `bun run preview`.\n- `bun run typecheck` runs `astro sync` first and checks `.astro` files through `tsconfig.check.json`.\n- Import global stylesheets from `src/styles.ts`, never from single pages.\n- Add integrations and Vite plugins to the `integrations` and `plugins` arrays in `astro.config.ts`.\n- A React component ships no JavaScript without a `client:*` directive.\n",
+      "file": "AGENTS.md",
+      "op": "appendRegion",
+      "region": "agents",
+      "target": "root"
+    },
+    {
+      "content": "node_modules\ndist\n.astro\n*.tsbuildinfo\n",
+      "file": ".gitignore",
+      "op": "appendRegion",
+      "region": "astro",
+      "target": "root"
+    },
+    {
+      "file": "package.json",
+      "op": "mergeJson",
+      "target": "root",
+      "value": {
+        "scripts": {
+          "build": "bun run --cwd {{target:web}} astro build",
+          "dev": "bun run --cwd {{target:web}} astro dev",
+          "preview": "bun run --cwd {{target:web}} astro preview",
+          "typecheck": "bun run --cwd {{target:web}} astro sync && bun run --cwd {{target:web}} node_modules/typescript7/bin/tsc -p tsconfig.check.json --runExternalCode"
+        }
+      }
+    },
+    {
+      "file": "knip.json",
+      "op": "mergeJson",
+      "target": "root",
+      "value": {
+        "ignoreDependencies": ["@astrojs/ts-content-mapper", "typescript7"]
+      },
+      "when": ["unused-code"]
+    }
+  ],
+  "override": [],
+  "provides": [
+    {
+      "capability": "web",
+      "cardinality": {
+        "max": 1
+      }
+    },
+    {
+      "capability": "web:react",
+      "cardinality": {
+        "max": 1
+      }
+    },
+    {
+      "capability": "web:static",
+      "cardinality": {
+        "max": 1
+      }
+    }
+  ],
+  "requires": [],
+  "schemaVersion": 1,
+  "version": "1.2.1"
+}

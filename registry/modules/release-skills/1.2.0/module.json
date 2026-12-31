@@ -1,0 +1,64 @@
+{
+  "$schema": "https://aokit.andryore.dev/schema/module/v1.json",
+  "conflicts": [],
+  "description": "The cut-release Claude skill, a release runbook and a seed changelog: how to cut and verify a release.",
+  "env": [],
+  "extensionPoints": [],
+  "files": [
+    {
+      "from": "files/cut-release.md",
+      "ownership": "managed",
+      "target": "root",
+      "to": ".claude/skills/cut-release/SKILL.md"
+    },
+    {
+      "from": "files/how-to/README.md",
+      "ownership": "seed",
+      "target": "root",
+      "to": "docs/how-to/README.md"
+    },
+    {
+      "from": "files/how-to/cut-a-release.md",
+      "ownership": "seed",
+      "target": "root",
+      "to": "docs/how-to/cut-a-release.md"
+    },
+    {
+      "from": "files/CHANGELOG.md",
+      "ownership": "seed",
+      "target": "root",
+      "to": "CHANGELOG.md"
+    }
+  ],
+  "migrations": [],
+  "name": "release-skills",
+  "ops": [
+    {
+      "content": "\n## release-skills\n\n- Release through the `cut-release` skill; project steps belong in `docs/how-to/cut-a-release.md`.\n- Record every user-facing change under `[Unreleased]` in `CHANGELOG.md`.\n",
+      "file": "AGENTS.md",
+      "op": "appendRegion",
+      "region": "agents",
+      "target": "root"
+    },
+    {
+      "content": "\n- [How-to guides](how-to/README.md): task recipes, including cutting a release.\n",
+      "extensionPoint": "docs.index",
+      "op": "appendRegion",
+      "range": "^1.0.0",
+      "region": "docs-index",
+      "when": ["docs:adr"]
+    }
+  ],
+  "override": [],
+  "provides": [
+    {
+      "capability": "docs:release",
+      "cardinality": {
+        "max": 1
+      }
+    }
+  ],
+  "requires": [],
+  "schemaVersion": 1,
+  "version": "1.2.0"
+}
