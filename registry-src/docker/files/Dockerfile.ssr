@@ -27,6 +27,7 @@ RUN --mount=type=cache,target=/app/{{target:web}}/.next/cache \
   && rm -f {{target:web}}/.next/standalone/.env* {{target:web}}/.next/standalone/{{target:web}}/.env*
 RUN cd {{target:web}}/.next/standalone \
   && { [ -f package.json ] || echo '{}' > package.json; } \
+  && bun pm pkg delete scripts.prestart scripts.poststart \
   && bun pm pkg set scripts.start="exec bun {{target:web}}/server.js"
 
 FROM base AS ops

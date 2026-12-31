@@ -33,6 +33,8 @@ The web Target is a Next 16 App Router app with TypeScript and React Compiler on
 - `configPlugins` (`next.plugins`): `(config) => config` wrappers; one may return a config function.
 - `rewrites` (`next.rewrites`), `headers` (`next.headers`) and `transpilePackages` (`next.transpile-packages`).
 
+The default export is a plain object while every plugin is synchronous and returns one. It becomes a config function once a plugin is async or returns a function, as PostHog's does when `POSTHOG_API_KEY` and `POSTHOG_PROJECT_ID` are set. Add your own wrapper to `configPlugins` instead of wrapping the default export: spreading a function loses every key without an error.
+
 `headers` starts with the default security headers. A later rule wins for the same header. HSTS has no `includeSubDomains`; add it only when every subdomain serves HTTPS.
 
 ## Request proxy

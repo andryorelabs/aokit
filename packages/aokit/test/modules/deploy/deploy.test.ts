@@ -130,6 +130,7 @@ test.each([
       `COPY --from=build --chown=bun:bun /app/${web}/.next/standalone ./`,
     );
     expect(dockerfile).toContain(`target=/app/${web}/.next/cache`);
+    expect(dockerfile).toContain("bun pm pkg delete scripts.prestart scripts.poststart");
     expect(dockerfile).toContain(`pkg set scripts.start="exec bun ${web}/server.js"`);
     const nodeBinary = dockerfile.indexOf("/usr/local/bin/node /usr/local/bin/node");
     expect(nodeBinary).toBeGreaterThan(-1);

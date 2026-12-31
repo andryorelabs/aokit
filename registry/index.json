@@ -322,7 +322,7 @@
         "2.0.0": {
           "files": {
             "files/Dockerfile": "sha256-3d0459ecae80d1898d662a242e86d2102adcf6cb4f9f8c12ced4a3b7f91e6942",
-            "files/Dockerfile.ssr": "sha256-fb555fd63792f1b5232e9505a0a61fb5a5678296f1c9bc4c3b1a357b7eba4123",
+            "files/Dockerfile.ssr": "sha256-53067bbff9bdc5132cbfc1b4f253e56e811ba1926bced28cb605b6d75b389035",
             "files/docker/check-env.sh": "sha256-d712794ba6b313ea2e1f0f121d86beda18dc54ffa2b6dada8df7a97f8daf1900",
             "files/docker/entrypoint.d/10-migrate.sh": "sha256-6beaf97712da93090c40b69c0b1442139543e6e0dfce9adffec28fe06c97f2cd",
             "files/docker/entrypoint.sh": "sha256-96d49abf34d1a5da0e9bb7c7b62e39110d5ac25bba67d82a1dd86a181bb98ea2",
@@ -331,7 +331,7 @@
             "files/dockerignore": "sha256-254d0c5a139b4a2667fc7f82194528b4c0704ae4ebb91b35bfacbe9c8437eecc",
             "files/dockerignore.encrypted": "sha256-d4feb1076028069ead9fc35432ebec5c814d793bd51a4038e5532ec5826d928a"
           },
-          "integrity": "sha256-c0ab25ae3d5422f7634518fabbad2a3664a935708bc60368986aca0d0b9961bf",
+          "integrity": "sha256-22cc20dd74ebf2abf78026f446d283a140dff891e51d809da40b49425fb3ce03",
           "manifest": "modules/docker/2.0.0/module.json",
           "provides": ["deploy", "container"],
           "schemaVersion": 1
@@ -847,17 +847,17 @@
             "files/app/page.tsx": "sha256-16bb0d5ec819ac657aacaff888e2b41ba79ce63b5872d903cb2714cccca3da1f",
             "files/css.d.ts": "sha256-35d26ea66c86da9701e4f4b467913481ffeae910761cea34c775c5dacb7f8eaa",
             "files/instrumentation.ts": "sha256-9005d358095c184b2412ad2a5fe20607b062423c490f715f7ff4475a8d74ffb0",
-            "files/next.config.ts": "sha256-962efabf7a7ecfdf81f9ad01374f365aabe3f8f794e2e26e8e7e6b588f179a44",
+            "files/next.config.ts": "sha256-00824f73c6830d96d5f23a324b0c557568d727277b25001aaa6ec71b35fdeb13",
             "files/providers.tsx": "sha256-43e5eadb5aa4f4ee42347fc8b6ba0eb8d11d3f562fcfb7db9524811b9ca7e79a",
             "files/proxy-chain.ts": "sha256-d806c02345f01b8a2732757420b9aa1fd1b6715eb4a3899d0e0e7632247b37d3",
             "files/proxy.ts": "sha256-9d94a2a66de98e1820a36fb3a07435782561561d3d4ea0794b8cf35b4f7aac53",
-            "files/skill/SKILL.md": "sha256-b06e5d1a0b0b6693bde8a4cfcb18f5cd250c15c20c697f33987649f531ac2001",
+            "files/skill/SKILL.md": "sha256-b6dc4621ca050e4f180320701189eb0954172333f55388f6474cf4adc0298145",
             "files/styles.ts": "sha256-9ba76bbbccdd5fdbe8ea89b35e21a25f071c8b668e82b6c9dbdf412d1b5d64eb",
             "files/tsconfig.json": "sha256-a9956d1d3fb3ef2b5b3586324ddc598606dc9206a16bc9127a7db202fd1b688b",
             "files/version-check.bun.ts": "sha256-501af3a4726bfd5656a71a984abf1fe69a3a51a454740adec0132e287b85ca37",
             "files/version-check.vitest.ts": "sha256-7dcc2791368bf5539d526d0b460f4b0d0faeb97ab3dfabfe4cfbc7230b06eb1e"
           },
-          "integrity": "sha256-843a4bfb2e7b394c2d3c9b363c6ddc8579443e899c6b847ecb6aa61d347861f8",
+          "integrity": "sha256-cf88c43dd292dadc2499ae0dac1a8e4b7fb9e5608cb5d4ca285ff829960ac9dc",
           "manifest": "modules/next/1.3.0/module.json",
           "provides": ["web", "web:ssr", "web:react", "web:app-router"],
           "schemaVersion": 1
@@ -2043,7 +2043,7 @@
       "path": "catalog/2026.12.3.json"
     },
     "2026.12.4": {
-      "integrity": "sha256-506abf688f30a42a6c7203cdf28d9e3642d9c8f736c6a8542c5236a08ae83289",
+      "integrity": "sha256-f19a5711f0860cc6a05d13d6bed10e17411a436f44cd1fe2a8fad0e59c8214bf",
       "path": "catalog/2026.12.4.json"
     }
   },

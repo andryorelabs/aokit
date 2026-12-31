@@ -365,7 +365,7 @@ describe("Release 2026.12.4", () => {
     "@posthog/nextjs-config": "^2.0.1",
     "@trigger.dev/build": "^4.9.10",
     auth: "^1.7.32",
-    "posthog-node": "^6.14.1",
+    "posthog-node": "^6.13.5",
     "server-only": "^0.0.1",
   };
 

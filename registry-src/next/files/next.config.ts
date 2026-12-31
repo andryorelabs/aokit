@@ -21,11 +21,21 @@ type ConfigSteps = Readonly<{
   reduce: (apply: (config: Config, step: ConfigStep) => Config, initial: Config) => Config;
 }>;
 
+/**
+ * Lets a plugin follow one that is async or returns a config function. A plain configuration stays
+ * a plain object, so code that wraps the default export can still read its keys.
+ */
 function toConfigStep(plugin: Plugin): ConfigStep {
-  return (config) => async (phase, context) => {
-    const previous = typeof config === "function" ? await config(phase, context) : config;
-    const applied = await plugin(previous);
-    return typeof applied === "function" ? applied(phase, context) : applied;
+  return (config) => {
+    const applied =
+      typeof config === "function"
+        ? async (phase: string, context: ConfigContext) => plugin(await config(phase, context))
+        : plugin(config);
+    if (typeof applied !== "function" && !(applied instanceof Promise)) return applied;
+    return async (phase, context) => {
+      const resolved = await (typeof applied === "function" ? applied(phase, context) : applied);
+      return typeof resolved === "function" ? resolved(phase, context) : resolved;
+    };
   };
 }
 
