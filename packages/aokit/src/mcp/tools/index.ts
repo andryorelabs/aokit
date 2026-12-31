@@ -8,6 +8,7 @@ import { getGuidanceTool } from "./guidance.ts";
 import { listTool } from "./list.ts";
 import { addTool, planAddTool } from "./plan-add.ts";
 import { createTool, planTool } from "./plan-create.ts";
+import { checkTool, diffTool, doctorTool } from "./read-only.ts";
 import { getSchemaTool } from "./schema.ts";
 
 /**
@@ -31,4 +32,7 @@ export const mcpTools: McpToolDefinition[] = [
   createTool,
   planAddTool,
   addTool,
+  doctorTool,
+  checkTool,
+  diffTool,
 ];

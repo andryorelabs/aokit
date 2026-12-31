@@ -60,7 +60,9 @@ List every Module of the active Registry, grouped by the Capability it provides,
 
 ### `doctor`
 
-Check the health of a Project: Drift states, integrity, Resolver and dependencies. Read-only; it has no `--fix` and prints the command that fixes each problem. Usage: `aokit doctor [directory]`. Exits `1` with the report when it finds Drift.
+Check the health of a Project: Drift states, integrity, Resolver and dependencies. It has no `--fix` and prints the command that fixes each problem. Usage: `aokit doctor [directory]`. Exits `1` with the report when it finds Drift.
+
+`doctor` removes the stashes an interrupted apply left behind, and keeps the one an update in progress needs. The MCP `doctor` tool only reports them ([MCP server](../architecture/interfaces.md#mcp-server)).
 
 ### `diff`
 
