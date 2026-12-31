@@ -1,6 +1,7 @@
 # 0019. MCP tools take an explicit variant of the command schema and session-scoped plan ids
 
 Status: Accepted (2026-11-04)
+Revised: 2026-12-31, read-only `doctor`, `check` and `diff` tools
 Spec: S1 to S12 (phase 6a spec)
 Architecture: [Interfaces: MCP server](../architecture/interfaces.md#mcp-server)
 
@@ -16,6 +17,7 @@ The MCP tools are thin callers of the command layer, with two additions.
 - **Session plan ids**: `plan` and `plan_add` return a `planId`, the hash of the normalized input, the resolved Release and the Plan's VFS hash. The server keeps the ids it issued in memory for the life of the session. `create` and `add` re-plan the same input before writing and fail with `PLAN_REQUIRED`, writing nothing, when the id was not issued in this session or no longer matches.
 - **Absolute directory**: `directory` must be an absolute path, because the server's working directory is not something an agent can know.
 - **No interaction**: commands receive `interactive: false`, so no prompt or readline is ever opened. An untrusted Registry fails with an error whose fix names the `trust` field.
+- **Read-only tools**: `doctor`, `check` and `diff` take the same explicit input, are marked `readOnlyHint` and write nothing in the Project, so they need no plan id. The CLI `doctor` removes leftover stashes; the MCP tool only reports them. `diff` with a target version runs Module migrations in memory, under the same Registry trust rules. `update` and `remove` stay CLI-only (revised 2026-12-31).
 - **Stdout**: `aokit mcp` is routed before the CLI renderer, so stdout carries only protocol frames.
 
 ## Consequences

@@ -40,6 +40,9 @@ Decisions that are hard to reverse, surprising without context, and the result o
 | 0031 | [Capability guards and Answers in Op values](0031-capability-guards-and-answers-in-op-values.md)                                                       | Accepted | S1, S2, S27 (Correctness spec)      |
 | 0032 | [Trunk is a shared Module Answer](0032-trunk-is-a-shared-module-answer.md)                                                                             | Accepted | S14, S15, S27 (Correctness spec)    |
 | 0033 | [Next request pipeline Extension points](0033-next-request-pipeline-extension-points.md)                                                               | Accepted | S2, S3, S4 (Next stack parity spec) |
+| 0034 | [Agent files have a context budget and point to installed docs](0034-agent-context-budget-and-docs-pointers.md)                                        | Accepted | S1, S2, S3 (Agent base spec)        |
+| 0035 | [Test layers are named by file suffix](0035-test-layers-are-named-by-file-suffix.md)                                                                   | Accepted | S23 (Agent base spec)               |
+| 0036 | [`check`, `fix` and `ci:local` are composed from Module scripts](0036-root-scripts-are-composed-from-module-scripts.md)                                | Accepted | S24, S25 (Agent base spec)          |
 
 ## Format
 

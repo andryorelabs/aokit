@@ -88,7 +88,7 @@ _Avoid_: mixed file
 _Avoid_: AI docs, agent config
 
 **Skill**:
-A `.claude/skills/<name>/SKILL.md` file a Module ships to teach an agent one workflow of that Module.
+A `.claude/skills/<name>/SKILL.md` file a Module ships to teach an agent one workflow of that Module. A Project that selects `codex` also holds a copy under `.agents/skills/`.
 _Avoid_: recipe, playbook
 
 **Plan**:
