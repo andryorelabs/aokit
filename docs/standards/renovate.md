@@ -16,6 +16,17 @@ The policy is implemented in [`renovate.json5`](../../renovate.json5) and checke
 
 All active reference repositories already use `bump` with a release age and automerge; none pins every dependency.
 
+## The `renovate` Module
+
+The Module renders `renovate.json` (source: `registry-src/renovate/`) into a Project. It shares the principles above, but not the repository's own `renovate.json5`.
+
+- Schedule `* 0-3 * * 1` (Mondays before 4am, UTC), `prHourlyLimit: 2` and `prConcurrentLimit: 10`.
+- `automergeStrategy: "squash"` with `platformAutomerge: false`, so Renovate merges only after it sees the checks pass, instead of handing the pull request to the platform.
+- `typescript` has `allowedVersions: "<7"`. The rule matches the dependency name, so the `typescript7` alias (package name `typescript`) is still updated.
+- Major updates are never automerged.
+- The Extension point `renovate.rules@1` appends to `packageRules`. Its rules come after the built-in ones and win over them, so a contributed rule must not set `automerge`.
+- Guarded groups: `next` (`web:app-router`), `prisma` (`orm:prisma`), `vitest` (`test-runner:vitest`) and `playwright` (`e2e`).
+
 ## Rules
 
 - **F5** (must) Renovate follows the best-practices preset with `bump`, a 3-day release age (7 days for automerge), a Monday schedule and the dependency dashboard; the labels it applies exist in `labels.yml`, pin groups are never automerged, a test covers the config, and tool pins are Renovate-managed. Reason: updates arrive in one reviewable batch and the toolchain moves only by hand.
