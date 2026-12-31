@@ -4,7 +4,7 @@ import type { OpVfs } from "./ops.ts";
 import { type FileContent, compareByCodepoint } from "./vfs.ts";
 
 /** The root scripts the Engine composes; no Module may write them. */
-const composedNames = ["check", "fix", "ci:local"] as const;
+export const composedNames = ["check", "fix", "ci:local"] as const;
 
 type ComposedName = (typeof composedNames)[number];
 
@@ -18,7 +18,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function scriptsOf(content: FileContent | undefined): Record<string, string> {
+/** The string scripts of `package.json` content; none for a missing or empty file. */
+export function scriptsOf(content: FileContent | undefined): Record<string, string> {
   if (typeof content !== "string" || content.trim() === "") {
     return {};
   }

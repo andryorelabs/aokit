@@ -8,6 +8,7 @@ import { runCommand } from "../../src/cli/command.ts";
 import { addCommand } from "../../src/cli/commands/add.ts";
 import { removeCommand } from "../../src/cli/commands/remove.ts";
 import { updateCommand } from "../../src/cli/commands/update.ts";
+import { hashTrackedFile } from "../../src/drift/hash.ts";
 import {
   EngineError,
   type EngineContext,
@@ -20,6 +21,7 @@ import {
   cleanTemporaryDirectories,
   commandContext,
   createProject,
+  editLockfileJson,
   temporaryDirectory,
 } from "../diff/support.ts";
 import { fixtureManifest } from "../helpers/fixture-manifest.ts";
@@ -333,5 +335,115 @@ describe("composed scripts in an existing Project", () => {
       data: { conflicts: [{ path: "package.json" }] },
     });
     expect(await read(directory)).toContain('"check": "make check"');
+  });
+});
+
+async function editScripts(
+  directory: string,
+  edit: (scripts: Record<string, unknown>) => void,
+): Promise<void> {
+  const manifest = parseJsonObject(await read(directory));
+  edit(objectAt(manifest, "scripts"));
+  await writeFile(join(directory, "package.json"), `${JSON.stringify(manifest, null, 2)}\n`);
+}
+
+/** Rewrites a Project into what a CLI without composed scripts left on disk. */
+async function predateComposition(directory: string): Promise<void> {
+  await editScripts(directory, (scripts) => {
+    delete scripts.check;
+    delete scripts.fix;
+    delete scripts["ci:local"];
+  });
+  const bytes = new TextEncoder().encode(await read(directory));
+  await editLockfileJson(directory, (lockfile) => {
+    const entry = objectAt(lockfile, "files", "package.json");
+    entry.owners = ["oxc"];
+    entry.hash = hashTrackedFile("package.json", bytes);
+  });
+}
+
+async function scriptsOnDisk(directory: string): Promise<Record<string, unknown>> {
+  return objectAt(parseJsonObject(await read(directory)), "scripts");
+}
+
+/** A Project from a CLI without composed scripts, with scripts its owner added since. */
+async function oldProject(owned: Record<string, string>) {
+  const created = await project();
+  await predateComposition(created.directory);
+  await editScripts(created.directory, (scripts) => Object.assign(scripts, owned));
+  return created;
+}
+
+describe("a Project that predates the composed scripts", () => {
+  const flags = { yes: true, install: false, allowDirty: true };
+
+  async function update(directory: string): Promise<void> {
+    const updated = await runCommand(updateCommand, commandContext, { directory, ...flags });
+    if (!updated.ok) throw new Error(updated.error.message);
+  }
+
+  async function addKnip(directory: string): Promise<void> {
+    const added = await runCommand(addCommand, commandContext, {
+      directory,
+      modules: ["knip"],
+      ...flags,
+    });
+    if (!added.ok) throw new Error(added.error.message);
+  }
+
+  test("gets them from `update` when its package.json has an owner's edit", async () => {
+    const { directory, registry } = await oldProject({ mine: "echo mine" });
+    await publishUpdate(registry, "lint:fix");
+    await update(directory);
+    expect(await scriptsOnDisk(directory)).toMatchObject({
+      check: "bun run lint",
+      fix: "bun run lint:fix",
+      "ci:local": "bun install --frozen-lockfile && bun run check",
+      mine: "echo mine",
+    });
+  });
+
+  test("gets them from `add` without a Conflict", async () => {
+    const { directory } = await oldProject({ mine: "echo mine" });
+    await addKnip(directory);
+    expect(await scriptsOnDisk(directory)).toEqual({
+      check: "bun run lint && bun run knip",
+      "ci:local": "bun install --frozen-lockfile && bun run check",
+      knip: "knip",
+      lint: "oxlint",
+      mine: "echo mine",
+    });
+  });
+
+  test("keeps an owner's own `check` and gets the others", async () => {
+    const { directory } = await oldProject({ check: "make check" });
+    await addKnip(directory);
+    expect(await scriptsOnDisk(directory)).toMatchObject({
+      check: "make check",
+      "ci:local": "bun install --frozen-lockfile && bun run check",
+      knip: "knip",
+    });
+  });
+
+  test("a `check` its owner deletes after that stays deleted", async () => {
+    const { directory, registry } = await oldProject({ mine: "echo mine" });
+    await addKnip(directory);
+    await editScripts(directory, (scripts) => delete scripts.check);
+    await publishUpdate(registry, "dev");
+    await update(directory);
+    const scripts = await scriptsOnDisk(directory);
+    expect(scripts.dev).toBe("added");
+    expect(scripts).not.toHaveProperty("check");
+  });
+
+  test("an unparseable package.json is a Conflict, not a crash", async () => {
+    const { directory } = await oldProject({});
+    await writeFile(join(directory, "package.json"), "{ broken\n");
+    const added = await runCommand(addCommand, commandContext, {
+      directory,
+      modules: ["knip"],
+      ...flags,
+    });
+    expect(added).toMatchObject({ ok: false, error: { code: "MERGE_CONFLICTS" } });
   });
 });
