@@ -2,7 +2,7 @@ import { defineModule } from "@aokit/module";
 
 export default defineModule({
   name: "vite-react",
-  version: "1.5.0",
+  version: "1.5.1",
   description: "Vite and React single-page web app with the React Compiler.",
   provides: [
     { capability: "web", cardinality: { max: 1 } },
@@ -64,7 +64,7 @@ export default defineModule({
       file: "AGENTS.md",
       region: "agents",
       content:
-        "\n## vite-react\n\nVite and React provide the web Target as a single-page app.\n\nKey files:\n\n- `index.html`: the HTML entry of the web Target.\n- `vite.config.ts`: Vite configuration and plugins; React Compiler runs through `@rolldown/plugin-babel`.\n- `src/main.tsx`: mounts the app and imports the stylesheets other Modules register.\n- `src/providers.tsx`: wraps the app in its providers.\n- `src/router.tsx`: the route table; other Modules register routes here.\n- `tsconfig.json`: TypeScript options for the web Target, yours to edit.\n",
+        "\n## vite-react\n\n- `bun run dev` serves the web Target, `bun run build` builds it and `bun run preview` serves the build.\n- `bun run typecheck` uses TypeScript 7.\n- Add routes to the route table in `src/router.tsx` (`web.routes`), unless a routing Module replaces it.\n- React Compiler is on: do not add `useMemo` or `useCallback` for performance.\n",
     },
     {
       op: "appendRegion",

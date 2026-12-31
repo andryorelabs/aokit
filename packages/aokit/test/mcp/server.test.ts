@@ -1,9 +1,14 @@
 import { afterAll, describe, expect, test } from "bun:test";
+import { existsSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { join } from "node:path";
 
 import { startMcpServer } from "../../src/mcp/server.ts";
-import { addInput, connectClient as connectAddClient } from "../mcp-add/helpers.ts";
+import {
+  addInput,
+  committedProject,
+  connectClient as connectAddClient,
+} from "../mcp-add/helpers.ts";
 import { callTool, connectClient, newWorkspace } from "./helpers.ts";
 
 const workspace = newWorkspace();
@@ -38,6 +43,22 @@ describe("plan_add on a missing directory", () => {
       addInput(join(workspace, "does", "not", "exist")),
     );
     expect(result.error?.code).toBe("LOCKFILE_MISSING");
+  });
+});
+
+describe("add after the Lockfile is gone", () => {
+  test("is PLAN_REQUIRED and writes nothing", async () => {
+    const directory = join(workspace, "without-lockfile");
+    await committedProject(directory);
+    const client = await connectAddClient(join(workspace, "home"));
+    const planned = await callTool(client, "plan_add", addInput(directory));
+    await rm(join(directory, "aokit.lock.json"));
+    const result = await callTool(client, "add", {
+      ...addInput(directory),
+      planId: planned.data?.planId,
+    });
+    expect(result.error?.code).toBe("PLAN_REQUIRED");
+    expect(existsSync(join(directory, "knip.json"))).toBe(false);
   });
 });
 

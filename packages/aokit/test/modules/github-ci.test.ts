@@ -173,6 +173,19 @@ describe("github-ci", () => {
     for (const line of scriptRuns) expect(line).toContain("bun run --if-present ");
   });
 
+  test("the check job installs, then runs `check` and `test`, each only when it exists", async () => {
+    const workflow: unknown = Bun.YAML.parse((await renderWorkflows()).ci ?? "");
+    const runs = listSteps(workflow, "check").flatMap((step) => {
+      const run = field(step, "run");
+      return run === undefined ? [] : [run];
+    });
+    expect(runs).toEqual([
+      "bun install --frozen-lockfile",
+      "bun run --if-present check",
+      "bun run --if-present test",
+    ]);
+  });
+
   test("the default trunk leaves every workflow byte-identical to its source", async () => {
     const workflows = await renderWorkflows();
     for (const name of workflowNames) expect(workflows[name]).toBe(sourceWorkflow(name));

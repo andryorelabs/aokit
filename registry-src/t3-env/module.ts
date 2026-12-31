@@ -2,7 +2,7 @@ import { defineModule } from "@aokit/module";
 
 export default defineModule({
   name: "t3-env",
-  version: "1.1.0",
+  version: "1.1.1",
   description: "Type-safe, validated environment variables with T3 Env.",
   provides: [{ capability: "env:validation", cardinality: { max: 1 } }],
   files: [
@@ -79,7 +79,7 @@ export default defineModule({
       file: "AGENTS.md",
       region: "agents",
       content:
-        "\n## t3-env\n\nT3 Env validates environment variables at startup.\n\nKey files:\n\n- `src/env.ts`: the validated `env` object, in the config Target. Modules that need an environment variable register its schema in `server` or `client`; `env.runtime` maps each of those keys in `runtimeEnv`. A variable you add by hand needs an entry in both.\n\nThe web base decides the client prefix and the runtime source: `NEXT_PUBLIC_` and `process.env` for Next, `VITE_` and `import.meta.env` for Vite and extensions, `PUBLIC_` and `import.meta.env` for Astro, and no prefix with `process.env` without a web base. Bun also exposes `import.meta.env`, so a Bun API can share the file; plain Node does not.\n\nSet `SKIP_ENV_VALIDATION` to skip validation, for example in an image build without secrets.\n",
+        "\n## t3-env\n\n- A variable added by hand needs a schema in `server` or `client` and an `env.runtime` entry (`runtimeEnv`) in `src/env.ts`.\n- Client prefix: `NEXT_PUBLIC_` (Next), `VITE_` (Vite, extensions), `PUBLIC_` (Astro), none without a web base.\n- Runtime source: `import.meta.env` for Vite, extensions and Astro, else `process.env`. A Bun API can share the file, plain Node cannot.\n- Set `SKIP_ENV_VALIDATION` to skip validation, for example in an image build without secrets.\n",
     },
   ],
   extensionPoints: [

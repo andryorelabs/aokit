@@ -2,7 +2,7 @@ import { defineModule } from "@aokit/module";
 
 export default defineModule({
   name: "tailwind4",
-  version: "2.0.1",
+  version: "2.0.2",
   description: "Tailwind CSS 4 styling with a shared theme.",
   provides: [{ capability: "styling", cardinality: { max: 1 } }],
   requires: ["web", "ext:web.styles@^1"],
@@ -39,7 +39,7 @@ export default defineModule({
       file: "AGENTS.md",
       region: "agents",
       content:
-        "\n## tailwind4\n\nTailwind CSS v4 styles the web Target through PostCSS.\n\nKey files:\n\n- `src/styles.css`: imports Tailwind and holds the `@theme` tokens.\n- `postcss.config.mjs`: enables `@tailwindcss/postcss`.\n",
+        "\n## tailwind4\n\nTheme tokens live in the `@theme` block of `src/styles.css`; Tailwind v4 needs no `tailwind.config` file.\n",
     },
     {
       op: "addCssAtRule",

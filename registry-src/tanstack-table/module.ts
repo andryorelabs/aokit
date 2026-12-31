@@ -2,7 +2,7 @@ import { defineModule } from "@aokit/module";
 
 export default defineModule({
   name: "tanstack-table",
-  version: "1.0.1",
+  version: "1.0.2",
   description: "Headless data tables with TanStack Table.",
   provides: [{ capability: "data-table", cardinality: { max: 1 } }],
   requires: ["web:react"],
@@ -26,7 +26,7 @@ export default defineModule({
       file: "AGENTS.md",
       region: "agents",
       content:
-        "\n## tanstack-table\n\nTanStack Table is the headless data table engine.\n\nKey files:\n\n- `src/components/example-table.tsx`: a minimal table built with `useTable`, yours to extend.\n",
+        "\n## tanstack-table\n\n- Build tables with `useTable` from `@tanstack/react-table`; it is headless, so write the markup yourself.\n",
     },
   ],
 });

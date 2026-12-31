@@ -2,7 +2,7 @@ import { defineModule } from "@aokit/module";
 
 export default defineModule({
   name: "oxc",
-  version: "1.4.0",
+  version: "1.5.0",
   description: "Oxlint linting and Oxfmt formatting.",
   provides: [
     { capability: "lint", cardinality: { max: 1 } },
@@ -32,7 +32,7 @@ export default defineModule({
       file: "AGENTS.md",
       region: "agents",
       content:
-        "\n## oxc\n\nOxc provides linting (Oxlint) and formatting (Oxfmt) for this Project.\n\nCommands:\n\n- `bun run lint`: run Oxlint with the shared config and type-aware rules (powered by `oxlint-tsgolint`); a warning fails it.\n- `bun run lint:fix`: the same lint, applying the safe fixes.\n- `bun run format:check`: fail when a file is not formatted, without writing.\n- `bun run format:write`: format the Project with Oxfmt.\n\nKey files:\n\n- `.oxlintrc.json`: the shared lint baseline and ignore patterns, in the config Target. Fix violations; never disable a rule without a ` -- reason`.\n- `oxlint-plugin.ts`: the baseline rules no built-in plugin has (disable reasons, awaited async matchers, no `.only` from `bun:test`), loaded as the `local` jsPlugin.\n- `.oxfmtrc.json`: formatter options, at the Project root.\n",
+        "\n## oxc\n\n- `bun run lint` (Oxlint, type-aware; a warning fails it) and `bun run lint:fix` (applies safe fixes).\n- `bun run format:check` and `bun run format:write` (Oxfmt).\n- Fix lint violations; never disable a rule without naming it and adding a ` -- reason`.\n- Comments are TSDoc blocks or tool directives only.\n",
     },
     {
       op: "mergeJson",

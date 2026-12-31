@@ -161,7 +161,7 @@ describe("vite-react", () => {
   });
 
   test("provides web, web:spa, web:react and web:static and declares the Extension points", () => {
-    expect(viteReact.version).toBe("1.5.0");
+    expect(viteReact.version).toBe("1.5.1");
     expect(viteReact.provides.map((entry) => entry.capability)).toEqual([
       "web",
       "web:spa",

@@ -20,7 +20,65 @@ test("the header lists the Layout, every Target with its monorepo path, and the 
     expect(header).toContain(`\`${command}\``);
   }
   expect(header).toContain("Do not edit inside aokit markers");
-  expect(renderHeader("single")).toMatch(/\| `db`\s+\| `src\/db`\s+\|/);
+});
+
+const both = { check: "bun run lint", test: "bun test" };
+const layouts = ["single", "monorepo"] as const;
+
+function sectionsOf(header: string): string[] {
+  return header.split("\n").filter((line) => line.startsWith("## "));
+}
+
+test.each(layouts)("the first section names the check and test commands (%s)", (layout) => {
+  const header = renderHeader(layout, both);
+  expect(sectionsOf(header)[0]).toBe("## Before you finish");
+  expect(header).toContain("`bun run check`");
+  expect(header).toContain("`bun run test`");
+  expect(header.split("\n").filter((line) => line.trim() !== "").length).toBeLessThanOrEqual(25);
+});
+
+test("the first section names only the scripts that exist", () => {
+  const checkOnly = renderHeader("single", { check: "bun run lint" });
+  expect(checkOnly).toContain("`bun run check`");
+  expect(checkOnly).not.toContain("`bun run test`");
+  const testOnly = renderHeader("single", { test: "bun test" });
+  expect(testOnly).toContain("`bun run test`");
+  expect(testOnly).not.toContain("`bun run check`");
+});
+
+test.each(layouts)("the section is omitted without a check or test script (%s)", (layout) => {
+  const header = renderHeader(layout, { build: "bun build" });
+  expect(header).not.toContain("Before you finish");
+});
+
+test("the Target table is rendered only for monorepo", () => {
+  const header = renderHeader("single");
+  expect(header).toContain("`single` Layout");
+  expect(header).not.toContain("| Target");
+});
+
+test("buildPlan reads the composed scripts into the header", async () => {
+  const plan = await buildPlan({
+    modules: [
+      {
+        manifest: parseManifest({
+          name: "solo",
+          version: "1.0.0",
+          description: "Fixture Module.",
+          files: [{ from: "package.json", to: "package.json", target: "root" }],
+        }),
+        readFile: () => JSON.stringify({ scripts: { typecheck: "tsc", test: "bun test" } }),
+      },
+    ],
+    layout: "single",
+    answers: {},
+    context,
+  });
+  const agents = String(plan.vfs.read("AGENTS.md"));
+  expect(sectionsOf(agents)[0]).toBe("## Before you finish");
+  expect(agents).toContain("`bun run check`");
+  expect(agents).toContain("`bun run test`");
+  expect(parseRegions(agents).map((span) => span.id)).toEqual(["aokit:header"]);
 });
 
 test("writeAgentFiles puts aokit:header first in AGENTS.md and @AGENTS.md in CLAUDE.md", () => {

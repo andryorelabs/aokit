@@ -155,6 +155,6 @@ describe("tsdown", () => {
     expect(String(plan.vfs.read(".claude/skills/tsdown-library/SKILL.md"))).toContain(
       "name: tsdown-library",
     );
-    expect(lockfile.modules.tsdown?.version).toBe("1.1.2");
+    expect(lockfile.modules.tsdown?.version).toBe("1.1.3");
   });
 });

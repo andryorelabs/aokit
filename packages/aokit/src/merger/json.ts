@@ -67,6 +67,11 @@ function collectArray(
   }
 }
 
+function containsAll(items: readonly JsonValue[], wanted: readonly JsonValue[]): boolean {
+  const keys = new Set(items.map(canonical));
+  return wanted.every((item) => keys.has(canonical(item)));
+}
+
 function collectKey(
   path: JSONPath,
   base: JsonValue | undefined,
@@ -79,6 +84,11 @@ function collectKey(
     collected.operations.push(
       next === undefined ? { kind: "remove", path } : { kind: "set", path, value: next },
     );
+    return;
+  }
+  const isDroppedArray = next === undefined && Array.isArray(base) && Array.isArray(user);
+  if (isDroppedArray && containsAll(user, base)) {
+    collectArray(path, base, user, [], collected);
     return;
   }
   if (isObject(user) && isObject(next) && (base === undefined || isObject(base))) {

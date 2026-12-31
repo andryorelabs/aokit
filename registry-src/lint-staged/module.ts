@@ -2,7 +2,7 @@ import { defineModule } from "@aokit/module";
 
 export default defineModule({
   name: "lint-staged",
-  version: "1.0.2",
+  version: "1.0.3",
   description: "Runs linters and formatters on staged files only.",
   provides: [{ capability: "staged-checks", cardinality: { max: 1 } }],
   requires: ["git-hooks", "lint", "format"],
@@ -27,7 +27,7 @@ export default defineModule({
       file: "AGENTS.md",
       region: "agents",
       content:
-        "\n## lint-staged\n\nLint-staged formats and lints only the staged files before each commit.\n\nKey files:\n\n- `.husky/pre-commit`: runs Lint-staged.\n- `.lintstagedrc.json`: which command runs on which files, at the Project root.\n",
+        "\n## lint-staged\n\n- The pre-commit hook formats and lints staged files only. When it fails, fix the reported file, `git add` it and commit again.\n",
     },
   ],
 });

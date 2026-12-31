@@ -2,7 +2,7 @@ import { defineModule } from "@aokit/module";
 
 export default defineModule({
   name: "knip",
-  version: "1.2.0",
+  version: "1.2.1",
   description: "Finds unused files, exports and dependencies with Knip.",
   provides: [{ capability: "unused-code", cardinality: { max: 1 } }],
   requires: ["ext:lint.ignores@^1"],
@@ -18,7 +18,7 @@ export default defineModule({
       file: "AGENTS.md",
       region: "agents",
       content:
-        "\n## knip\n\nKnip finds unused files, exports and dependencies.\n\nCommands:\n\n- `bun run knip`: report unused code.\n\nKey files:\n\n- `knip.json`: Knip configuration, at the Project root.\n",
+        "\n## knip\n\n- `bun run knip` reports unused files, exports and dependencies. Fix a finding by deleting the unused code; `bun run knip --fix` removes unused exports and dependencies, so review its diff.\n",
     },
     {
       op: "mergeJson",

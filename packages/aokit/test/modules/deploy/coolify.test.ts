@@ -373,9 +373,9 @@ describe("the coolify Module", () => {
     expect(setup).toContain("BuildKit");
   });
 
-  test("is one minor bump and its Region names what it ships", async () => {
+  test("is one patch bump and its Region names what it ships", async () => {
     const manifest = parseManifest(coolifySource);
-    expect(manifest.version).toBe("1.2.0");
+    expect(manifest.version).toBe("1.2.1");
     const { vfs } = expectBuilt(await buildSelection(["docker", "coolify"], "single")).plan;
     const guide = String(vfs.read("AGENTS.md"));
     for (const { to } of manifest.files) expect(guide).toContain(`\`${to}\``);

@@ -2,7 +2,7 @@ import { defineModule } from "@aokit/module";
 
 export default defineModule({
   name: "tsdown",
-  version: "1.1.2",
+  version: "1.1.3",
   description: "TypeScript library bundling with tsdown.",
   provides: [{ capability: "library", cardinality: { max: 1 } }],
   files: [
@@ -39,7 +39,7 @@ export default defineModule({
       file: "AGENTS.md",
       region: "agents",
       content:
-        "\n## tsdown\n\ntsdown bundles the library Target to ESM with type declarations.\n\nCommands:\n\n- `bun run build:lib`: bundle the library to `dist/`.\n- `bun run check:package`: run publint and Are the Types Wrong against the built package.\n- `bun run compile`: compile `src/cli.ts` to a standalone binary with `bun build --compile`.\n\nKey files:\n\n- `tsdown.config.ts`: entry points and output format.\n- `src/index.ts`: the public library entry, yours to edit.\n- `src/cli.ts`: the binary entry for `compile`, yours to edit.\n\nSkills:\n\n- `.claude/skills/tsdown-library/SKILL.md`: how to add entries and keep `exports` in step.\n",
+        "\n## tsdown\n\n- `bun run build:lib` bundles the library to ESM with type declarations in `dist/`.\n- `bun run check:package` runs publint and Are the Types Wrong; run `build:lib` first.\n- `bun run compile` builds a standalone binary from `src/cli.ts` with `bun build --compile`.\n- Publish ESM only, and keep `exports` in `package.json` in step with the entries in `tsdown.config.ts`.\n",
     },
     {
       op: "appendRegion",

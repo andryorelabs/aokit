@@ -24,6 +24,20 @@ test.each(["single", "monorepo"] as const)(
   },
 );
 
+test.each(["single", "monorepo"] as const)(
+  "bun-test ships the coverage gate with owner-editable seeds (%s)",
+  async (layout) => {
+    const built = await buildSelection(["bun-test"], layout);
+    if (!built.ok) throw new Error(built.error.message);
+    const { vfs } = built.plan;
+    expect(vfs.get("bunfig.toml")?.ownership).toBe("managed");
+    expect(vfs.get("tests/untested-modules.test.ts")?.ownership).toBe("managed");
+    expect(vfs.get("tests/support/untested-modules.ts")?.ownership).toBe("managed");
+    expect(vfs.get("tests/setup.ts")?.ownership).toBe("seed");
+    expect(vfs.get("tests/coverage-exemptions.ts")?.ownership).toBe("seed");
+  },
+);
+
 test("bun-test appends its agents Region", async () => {
   const built = await buildSelection(["bun-test"], "single");
   if (!built.ok) throw new Error(built.error.message);

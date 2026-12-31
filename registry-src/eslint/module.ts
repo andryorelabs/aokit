@@ -2,7 +2,7 @@ import { defineModule } from "@aokit/module";
 
 export default defineModule({
   name: "eslint",
-  version: "1.1.2",
+  version: "1.1.3",
   description: "ESLint companion that runs the rules Oxlint does not cover.",
   provides: [{ capability: "lint:companion", cardinality: "many" }],
   requires: ["lint", "ext:lint.ignores@^1"],
@@ -31,7 +31,7 @@ export default defineModule({
       file: "AGENTS.md",
       region: "agents",
       content:
-        "\n## eslint\n\nESLint runs next to the main linter for `.astro` files and the type-aware rules Oxlint cannot run.\n\nCommands:\n\n- `bun run lint:eslint`: run ESLint.\n\nKey files:\n\n- `eslint.config.mjs`: the flat config, at the Project root; other Modules add configs through the `eslint.configs` Extension point.\n",
+        "\n## eslint\n\n- `bun run lint:eslint` covers `.astro` files and the type-aware rules Oxlint cannot run.\n- Fix findings with `bun run lint:eslint --fix`, then fix the rest in the code and rerun.\n",
     },
     {
       op: "mergeJson",

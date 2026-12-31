@@ -27,7 +27,7 @@ test.each(["single", "monorepo"] as const)(
 );
 
 test("lint-staged is at its bumped version", () => {
-  expect(parseManifest(lintStaged).version).toBe("1.0.2");
+  expect(parseManifest(lintStaged).version).toBe("1.0.3");
 });
 
 test("lint-staged appends its agents Region", async () => {
