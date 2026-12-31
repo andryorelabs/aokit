@@ -54,7 +54,7 @@ export default defineModule({
       file: "AGENTS.md",
       region: "agents",
       content:
-        "\n## trigger-dev\n\n- `bun run jobs:dev` connects a local worker; `bun run jobs:deploy` deploys the tasks.\n- Set `TRIGGER_SECRET_KEY` and `TRIGGER_PROJECT_REF` in `.env`; aokit never generates secrets.\n- Before writing Trigger.dev code, read `node_modules/trigger.dev/skills/`.\n",
+        "\n## trigger-dev\n\n- `bun run jobs:dev` connects a local worker; `bun run jobs:deploy` deploys the tasks.\n- Set `TRIGGER_SECRET_KEY` and `TRIGGER_PROJECT_REF` in `.env`; aokit never generates secrets.\n- Before writing Trigger.dev code, read `{{target:jobs}}/node_modules/trigger.dev/skills/`.\n",
     },
     {
       op: "appendRegion",

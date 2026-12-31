@@ -84,7 +84,7 @@ export default defineModule({
       file: "AGENTS.md",
       region: "agents",
       content:
-        "\n## posthog\n\n- Without `NEXT_PUBLIC_POSTHOG_KEY` nothing starts and `getPostHogServer()` returns null.\n- The browser reaches PostHog through `/ingest` on this origin, rewritten to `NEXT_PUBLIC_POSTHOG_HOST`.\n- Keep the masking of personal data and inputs in `src/instrumentation-client.ts`.\n- Source maps upload only with both `POSTHOG_API_KEY` and `POSTHOG_PROJECT_ID`; a failed upload does not stop the build.\n- Before writing PostHog code, read `node_modules/posthog-js/skills/`.\n",
+        "\n## posthog\n\n- Without `NEXT_PUBLIC_POSTHOG_KEY` nothing starts and `getPostHogServer()` returns null.\n- The browser reaches PostHog through `/ingest` on this origin, rewritten to `NEXT_PUBLIC_POSTHOG_HOST`.\n- Keep the masking of personal data and inputs in `src/instrumentation-client.ts`.\n- Source maps upload only with both `POSTHOG_API_KEY` and `POSTHOG_PROJECT_ID`; a failed upload does not stop the build.\n- Before writing PostHog code, read `{{target:web}}/node_modules/posthog-js/skills/`.\n",
     },
     {
       op: "registerAt",
