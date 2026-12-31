@@ -1,4 +1,4 @@
-import { afterAll, describe, expect, test } from "bun:test";
+import { afterAll, afterEach, beforeAll, describe, expect, test } from "bun:test";
 import { createHash } from "node:crypto";
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { readFile, rm, writeFile } from "node:fs/promises";
@@ -18,6 +18,7 @@ import {
   editLockfileJson,
 } from "../diff/support.ts";
 import { objectAt } from "../helpers/update-json.ts";
+import { type ServedRegistry, serveRegistry } from "../registry-remote/served-registry.ts";
 import { callTool, connectClient, createInput, newWorkspace } from "./helpers.ts";
 
 afterAll(cleanTemporaryDirectories);
@@ -144,6 +145,50 @@ describe("the diff tool", () => {
   test("requires `to` to be stated", async () => {
     const result = await callTool(await connectClient(), "diff", { directory: "/tmp" });
     expect(result.error?.code).toBe("INVALID_INPUT");
+  });
+});
+
+describe("an untrusted Registry", () => {
+  const saved = {
+    XDG_CACHE_HOME: process.env.XDG_CACHE_HOME,
+    XDG_CONFIG_HOME: process.env.XDG_CONFIG_HOME,
+  };
+  let served: ServedRegistry;
+
+  beforeAll(async () => {
+    served = serveRegistry(await builtRegistry());
+  });
+
+  afterAll(async () => {
+    await served.stop();
+  });
+
+  afterEach(() => {
+    for (const [name, value] of Object.entries(saved)) {
+      if (value === undefined) Reflect.deleteProperty(process.env, name);
+      else process.env[name] = value;
+    }
+  });
+
+  test.each([
+    ["doctor", {}],
+    ["check", {}],
+    ["diff", { to: null }],
+  ])("%s tells the agent that the owner has to trust it", async (name, extra) => {
+    const directory = await createProject(await builtRegistry());
+    process.env.XDG_CACHE_HOME = join(directory, "..", "cache");
+    process.env.XDG_CONFIG_HOME = join(directory, "..", "config");
+    await editLockfileJson(directory, (lockfile) => {
+      objectAt(lockfile, "registries", "official").source = served.url;
+    });
+
+    const result = await callTool(await connectClient(), name, { directory, ...extra });
+
+    expect(result.error?.code).toBe("REGISTRY_UNTRUSTED");
+    expect(result.error?.message).toContain("127.0.0.1");
+    expect(result.error?.message).not.toContain("--trust");
+    expect(result.error?.fix).toContain("`trustedRegistries`");
+    expect(result.error?.fix).not.toContain("--trust");
   });
 });
 

@@ -10,6 +10,7 @@ import { failureEnvelope, successEnvelope, type Envelope } from "../../cli/envel
 import { isMissingPath, resolveProjectDirectory } from "../directory.ts";
 import { fromExplicitInput, toExplicitInput } from "../explicit-input.ts";
 import { computePlanId, type PlanSession } from "../plan-id.ts";
+import { withTrustFix } from "../result.ts";
 import type { McpToolDefinition } from "./index.ts";
 
 const planAddInput = toExplicitInput(addCommand.input);
@@ -58,19 +59,8 @@ function planRequiredFailure(reason: string): Envelope {
   });
 }
 
-/** Rewrites the CLI-worded trust failure so it names the explicit `trust` field an MCP agent can set. */
-function withMcpTrustFix(envelope: Envelope): Envelope {
-  const error = envelope.error;
-  if (error?.code !== "REGISTRY_UNTRUSTED") return envelope;
-  return failureEnvelope(
-    {
-      code: error.code,
-      message: error.message.replace(/ Rerun with `[^`]*` to trust it\.$/, ""),
-      fix: "ask the user whether to trust this Registry; if they agree, call the tool again with its name or source in the `trust` field (a list of Registry names or sources). `trust` is never granted implicitly",
-    },
-    envelope.data,
-  );
-}
+const trustFieldFix =
+  "ask the user whether to trust this Registry; if they agree, call the tool again with its name or source in the `trust` field (a list of Registry names or sources). `trust` is never granted implicitly";
 
 /** The command input of an explicit tool input: `null` dropped, directory canonical, nothing installed. */
 function commandInputOf(
@@ -102,7 +92,7 @@ async function planAdd(
 > {
   const commandInput = commandInputOf(explicit, directory, true);
   const envelope = await runCommand(addCommand, context, commandInput);
-  if (!envelope.ok) return { ok: false, envelope: withMcpTrustFix(envelope) };
+  if (!envelope.ok) return { ok: false, envelope: withTrustFix(envelope, trustFieldFix) };
   const data = isRecord(envelope.data) ? envelope.data : {};
   const plan = isRecord(data.plan) ? data.plan : {};
   const vfsHash = typeof plan.hash === "string" ? plan.hash : "";

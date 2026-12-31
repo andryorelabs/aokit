@@ -8,7 +8,11 @@ import type { Envelope } from "../../cli/envelope.ts";
 import { resolveProjectDirectory } from "../directory.ts";
 import { fromExplicitInput, toExplicitInput } from "../explicit-input.ts";
 import type { PlanSession } from "../plan-id.ts";
+import { withTrustFix } from "../result.ts";
 import type { McpToolDefinition } from "./index.ts";
+
+const ownerTrustFix =
+  "this tool has no `trust` field: ask the owner to trust the Registry, by adding the name and source shown in `message` to `trustedRegistries` in the aokit user config, or with the CLI";
 
 /** A tool over a command that writes nothing in the Project, so it needs no `planId`. */
 function readOnlyTool(command: AnyCommand & { input: z.ZodObject }, description: string) {
@@ -22,10 +26,11 @@ function readOnlyTool(command: AnyCommand & { input: z.ZodObject }, description:
       const explicit = input.parse(value);
       const resolved = await resolveProjectDirectory(explicit);
       if (!resolved.ok) return resolved.envelope;
-      return runCommand(command, context, {
+      const envelope = await runCommand(command, context, {
         ...fromExplicitInput(explicit),
         directory: resolved.directory,
       });
+      return withTrustFix(envelope, ownerTrustFix);
     },
   } satisfies McpToolDefinition;
 }
