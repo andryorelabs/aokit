@@ -1,5 +1,7 @@
 import { describe, expect, test } from "bun:test";
-import { posix } from "node:path";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join, posix } from "node:path";
 
 import { parseManifest } from "@aokit/module";
 import { z } from "zod";
@@ -69,7 +71,10 @@ describe.each(layouts)("emet (%s)", (layout) => {
     expect(config.repo.trunk).toBe("develop");
     const id = new RegExp(config.ticket.idPattern);
     expect(id.test("SHOP-12")).toBe(true);
-    expect(id.test("OTHER-12")).toBe(false);
+    expect(id.test("12")).toBe(true);
+    expect(id.test("#12")).toBe(true);
+    expect(id.test("SHOP-x")).toBe(false);
+    expect(read("docs/agents/issue-tracker.md")).toContain("`SHOP`");
     for (const path of agentDocs) expect(paths).toContain(path);
     for (const path of [configPath, ...agentDocs]) {
       expect(lockfile.files[path]).toMatchObject({ owners: ["emet"], mode: "seed" });
@@ -129,4 +134,39 @@ test("takes the tracker and the ticket prefix as Answers", () => {
   expect(parseAnswers(["emet.tracker=github", "emet.ticketPrefix=WEB"], modules)).toEqual({
     emet: { tracker: "github", ticketPrefix: "WEB" },
   });
+});
+
+test.each(['A"B', "A\\d", "A(B"])(
+  "keeps the config valid with the ticket prefix %s",
+  async (prefix) => {
+    const { read } = await render(["emet"], "single", { ticketPrefix: prefix });
+    const config = configSchema.parse(JSON.parse(read(configPath)));
+    expect(new RegExp(config.ticket.idPattern).test("APP-12")).toBe(true);
+  },
+);
+
+/** Runs the seeded self-check in a directory holding only `package.json` with `scripts`. */
+async function selfCheck(scripts: Record<string, string>): Promise<number[]> {
+  const { read } = await render(["emet"], "single");
+  const { commands } = configSchema.parse(JSON.parse(read(configPath)));
+  const directory = await mkdtemp(join(tmpdir(), "aokit-emet-"));
+  try {
+    await writeFile(join(directory, "package.json"), JSON.stringify({ scripts }));
+    return commands.selfCheck.map((command) => {
+      const [, ...args] = command.split(" ");
+      return Bun.spawnSync([process.execPath, ...args], { cwd: directory }).exitCode;
+    });
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+}
+
+test("the self-check passes in a Project without scripts", async () => {
+  const exitCodes = await selfCheck({});
+  expect(exitCodes.length).toBeGreaterThan(0);
+  expect(exitCodes.filter((code) => code !== 0)).toEqual([]);
+});
+
+test("the self-check fails when the composed `ci:local` fails", async () => {
+  expect(await selfCheck({ "ci:local": "exit 1" })).toContain(1);
 });
