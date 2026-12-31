@@ -42,19 +42,39 @@ function commandList(): string {
     .join("\n");
 }
 
-/** The body of the `aokit:header` Region for a Layout, authored in Oxfmt style. */
-export function renderHeader(layout: LayoutName): string {
+type RootScripts = Readonly<Record<string, string>>;
+
+const finishScripts = ["check", "test"] as const;
+
+function finishSection(scripts: RootScripts): string[] {
+  const commands = finishScripts
+    .filter((name) => scripts[name] !== undefined)
+    .map((name) => `\`bun run ${name}\``);
+  return commands.length === 0
+    ? []
+    : ["## Before you finish", "", `Run ${commands.join(" and ")}, and fix every failure.`, ""];
+}
+
+function layoutSection(layout: LayoutName): string[] {
+  const summary = `This Project uses the \`${layout}\` Layout.`;
+  return layout === "monorepo"
+    ? ["## Layout", "", `${summary} Each Target resolves to this path:`, "", targetTable(layout)]
+    : ["## Layout", "", summary];
+}
+
+/**
+ * The body of the `aokit:header` Region for a Layout and the root `package.json` scripts, authored
+ * in Oxfmt style.
+ */
+export function renderHeader(layout: LayoutName, scripts: RootScripts = {}): string {
   return [
     "",
     "# Agent guide",
     "",
+    ...finishSection(scripts),
     "This Project was generated and is kept up to date by aokit. Extend it with aokit instead of editing generated files by hand.",
     "",
-    "## Layout",
-    "",
-    `This Project uses the \`${layout}\` Layout. Each Target resolves to this path:`,
-    "",
-    targetTable(layout),
+    ...layoutSection(layout),
     "",
     "## Commands",
     "",
@@ -68,10 +88,10 @@ export function renderHeader(layout: LayoutName): string {
  * Writes the Agent files every Render contains: `AGENTS.md` with the `aokit:header` Region on
  * top and `CLAUDE.md` with the `aokit:claude` Region that imports `AGENTS.md`.
  */
-export function writeAgentFiles(vfs: OpVfs, layout: LayoutName): void {
+export function writeAgentFiles(vfs: OpVfs, layout: LayoutName, scripts: RootScripts = {}): void {
   const agents = upsertRegion(
     String(vfs.read(agentsPath) ?? ""),
-    { id: headerRegionId, content: renderHeader(layout) },
+    { id: headerRegionId, content: renderHeader(layout, scripts) },
     "top",
   );
   vfs.write(agentsPath, agents, { ownership: "managed" });
