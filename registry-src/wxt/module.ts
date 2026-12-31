@@ -2,7 +2,7 @@ import { defineModule } from "@aokit/module";
 
 export default defineModule({
   name: "wxt",
-  version: "1.2.0",
+  version: "1.2.1",
   description: "Browser extension built with WXT and React.",
   provides: [{ capability: "extension", cardinality: { max: 1 } }],
   files: [
@@ -154,7 +154,7 @@ export default defineModule({
       file: "AGENTS.md",
       region: "agents",
       content:
-        "\n## wxt\n\nWXT with React provides the extension Target.\n\nCommands:\n\n- `bun run ext:dev`: launch a browser with the extension and hot reload.\n- `bun run ext:build`: build the extension into `.output/`.\n- `bun run ext:zip`: package the extension for a store.\n- `bun run ext:typecheck`: typecheck the extension with TypeScript 7.\n\nKey files:\n\n- `wxt.config.ts`: WXT configuration and the manifest source (permissions, name).\n- `entrypoints/background.ts`: the background service worker.\n- `entrypoints/popup/`: the React popup, yours to edit.\n- `tsconfig.json`: TypeScript options for the extension, yours to edit.\n\nSkills:\n\n- `.claude/skills/wxt/SKILL.md`: how to add entrypoints, change the manifest and build.\n",
+        "\n## wxt\n\n- `bun run ext:dev` launches a browser with the extension and hot reload.\n- `bun run ext:build` builds into `.output/` and `bun run ext:zip` packages it for a store.\n- `bun run ext:typecheck` typechecks the extension with TypeScript 7.\n- Set the manifest name and permissions in `wxt.config.ts`, never in a hand-written `manifest.json`.\n",
     },
     {
       op: "appendRegion",

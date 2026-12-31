@@ -2,7 +2,7 @@ import { defineModule } from "@aokit/module";
 
 export default defineModule({
   name: "astro",
-  version: "1.2.0",
+  version: "1.2.1",
   description: "Astro web app with React islands and static output.",
   provides: [
     { capability: "web", cardinality: { max: 1 } },
@@ -81,7 +81,7 @@ export default defineModule({
       file: "AGENTS.md",
       region: "agents",
       content:
-        "\n## astro\n\nAstro with React islands provides the web Target as a static site.\n\nKey files:\n\n- `astro.config.ts`: Astro configuration; other Modules register integrations and Vite plugins here.\n- `tsconfig.check.json`: what `bun run typecheck` compiles; it adds the content mapper for `.astro` files.\n- `src/styles.ts`: the stylesheets other Modules register, imported by `Layout.astro`.\n- `src/layouts/Layout.astro`: the page shell every page wraps itself in.\n- `src/pages/index.astro`: the home page, yours to edit.\n- `src/components/Counter.tsx`: a React island, yours to edit.\n- `.claude/skills/astro-page/SKILL.md`: how to add pages, layouts and islands.\n",
+        "\n## astro\n\n- `bun run dev`, `bun run build` (static output) and `bun run preview`.\n- `bun run typecheck` runs `astro sync` first and checks `.astro` files through `tsconfig.check.json`.\n- Import global stylesheets from `src/styles.ts`, never from single pages.\n- Add integrations and Vite plugins to the `integrations` and `plugins` arrays in `astro.config.ts`.\n- A React component ships no JavaScript without a `client:*` directive.\n",
     },
     {
       op: "appendRegion",

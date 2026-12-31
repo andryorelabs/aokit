@@ -2,7 +2,7 @@ import { defineModule } from "@aokit/module";
 
 export default defineModule({
   name: "nuqs-vite",
-  version: "1.0.1",
+  version: "1.0.2",
   description: "Type-safe URL query state for Vite and React with nuqs.",
   provides: [{ capability: "url-state", cardinality: { max: 1 } }],
   requires: ["web:spa", "ext:web.providers@^1"],
@@ -16,7 +16,7 @@ export default defineModule({
       file: "AGENTS.md",
       region: "agents",
       content:
-        "\n## nuqs-vite\n\nnuqs keeps state in the URL query string for the React SPA.\n\nKey files:\n\n- `src/providers.tsx`: registers the nuqs adapter (`nuqs/adapters/react`) through `web.providers`; use `useQueryState` from `nuqs` in components.\n",
+        "\n## nuqs-vite\n\n- Keep URL query state with `useQueryState` from `nuqs`.\n- The React adapter is already registered through `web.providers`; do not add another.\n",
     },
     {
       op: "addImport",

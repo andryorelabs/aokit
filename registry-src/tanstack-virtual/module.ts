@@ -2,7 +2,7 @@ import { defineModule } from "@aokit/module";
 
 export default defineModule({
   name: "tanstack-virtual",
-  version: "1.0.1",
+  version: "1.0.2",
   description: "List and grid virtualization with TanStack Virtual.",
   provides: [{ capability: "virtualization", cardinality: { max: 1 } }],
   requires: ["web:react"],
@@ -26,7 +26,7 @@ export default defineModule({
       file: "AGENTS.md",
       region: "agents",
       content:
-        "\n## tanstack-virtual\n\nTanStack Virtual renders long lists by mounting only the visible rows.\n\nKey files:\n\n- `src/lib/virtualized-list.ts`: a `useVirtualizer` wrapper for a scrollable list.\n",
+        "\n## tanstack-virtual\n\n- Render long lists with `useVirtualizer` from `@tanstack/react-virtual`, which mounts only the visible rows.\n",
     },
   ],
 });
