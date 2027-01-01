@@ -6,6 +6,10 @@ The notes of each [GitHub Release](https://github.com/andryorelabs/aokit/release
 
 ## [Unreleased]
 
+### Fixed
+
+- A Module that contributes to an Extension point is ordered after the Module that declares it, even when that Module requires one of its Capabilities.
+
 ## [0.5.0] - 2026-12-31
 
 ### Added
