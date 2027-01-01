@@ -2,6 +2,8 @@ import { describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { moduleCiJobs } from "./github-ci-module-jobs.ts";
+
 const repoRoot = join(import.meta.dir, "..", "..");
 const workflowsDirectory = join(repoRoot, ".github", "workflows");
 const rulesetsDirectory = join(repoRoot, ".github", "rulesets");
@@ -673,7 +675,7 @@ function listModuleCheckNames(file: string): string[] {
 }
 
 const moduleCheckNames: readonly { file: string; expected: string[] }[] = [
-  { file: "ci.yml", expected: ["check", "Commitlint", aggregateJobName] },
+  { file: "ci.yml", expected: Object.values(moduleCiJobs) },
   { file: "labels.yml", expected: ["Sync labels"] },
   { file: "lint-docs.yml", expected: ["Check markdown links"] },
   { file: "lint-pr.yml", expected: ["Validate PR title"] },
@@ -698,6 +700,15 @@ describe("github-ci Module check names", () => {
 
   test.each(moduleCheckNames)("$file reports exactly $expected", ({ file, expected }) => {
     expect(listModuleCheckNames(file)).toEqual(expected);
+  });
+
+  test("the required check waits for every other job of ci.yml", () => {
+    const jobs = parseJobs(readFileSync(join(moduleWorkflowsDirectory, "ci.yml"), "utf8"));
+    const aggregate = Object.entries(moduleCiJobs).find(([, name]) => name === aggregateJobName);
+    const job = jobs[aggregate?.[0] ?? ""];
+    expect(isRecord(job) ? job.needs : undefined).toEqual(
+      Object.keys(moduleCiJobs).filter((id) => id !== aggregate?.[0]),
+    );
   });
 });
 
