@@ -78,3 +78,40 @@ test("Ops addressing each other's Extension points are a dependency cycle", () =
   );
   expect(result.error.fix).toBe('remove one of the requires or Ops linking "alpha", "beta".');
 });
+
+test.each([[["site", "runner"]], [["runner", "site"]]])(
+  "a contribution wins over the requirement that reverses it, listed as %j",
+  (listed) => {
+    const site = mod({ name: "site", provides: ["web"], ops: [contribution("runner.items")] });
+    const runner = mod({
+      name: "runner",
+      requires: ["web"],
+      extensionPoints: [point("runner.items")],
+    });
+    const pool = listed.map((name) => (name === "site" ? site : runner));
+    expect(order(pool)).toEqual(["runner", "site"]);
+  },
+);
+
+test("a requirement still orders when the reversing Op is inactive", () => {
+  const site = mod({
+    name: "a",
+    provides: ["web"],
+    ops: [contribution("runner.items", { when: ["orm"] })],
+  });
+  const runner = mod({ name: "b", requires: ["web"], extensionPoints: [point("runner.items")] });
+  expect(order([runner, site])).toEqual(["a", "b"]);
+});
+
+test("a cycle through a third Module is still a dependency cycle", () => {
+  const site = mod({ name: "site", provides: ["web"], ops: [contribution("runner.items")] });
+  const runner = mod({
+    name: "runner",
+    requires: ["orm"],
+    extensionPoints: [point("runner.items")],
+  });
+  const orm = mod({ name: "orm", provides: ["orm"], requires: ["web"] });
+  const result = resolve({ modules: ["site", "runner", "orm"] }, [site, runner, orm]);
+  if (result.ok) throw new Error("expected a failure");
+  expect(result.error.code).toBe("dependency_cycle");
+});
