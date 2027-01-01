@@ -1,0 +1,20 @@
+{
+  "slug": "next-agent-testing",
+  "modules": [
+    "oxc",
+    "knip",
+    "next",
+    "tailwind4",
+    "prisma",
+    "postgres-compose",
+    "posthog",
+    "trigger-dev",
+    "bun-test",
+    "integration-tests",
+    "vitest-browser",
+    "agent-setup",
+    "agent-hooks",
+    "codex",
+    "emet"
+  ]
+}

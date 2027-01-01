@@ -1,17 +1,24 @@
 import { existsSync } from "node:fs";
-import { readFile, readdir } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { join, posix } from "node:path";
 
 import { type Combination, type Step, combinationLabel, planSteps } from "./plan.ts";
+import type { ProcessOptions, RunningProcess } from "./processes.ts";
+import { runProofStep } from "./proof-run.ts";
+import { listProjectFiles } from "./proof.ts";
 
 /** Outcome of one command. */
-interface ExecResult {
+export interface ExecResult {
   readonly exitCode: number;
   readonly output: string;
 }
 
 /** Runs `command` in `cwd` and resolves with its exit code and combined output. */
-export type Exec = (command: readonly string[], cwd: string) => Promise<ExecResult>;
+export type Exec = (
+  command: readonly string[],
+  cwd: string,
+  options?: ProcessOptions,
+) => Promise<ExecResult>;
 
 /** Where the real build runs and how it reaches the outside world. */
 export interface RunContext {
@@ -23,6 +30,18 @@ export interface RunContext {
   /** Registry passed to `aokit create --registry`; the bundled one when absent. */
   readonly registry?: string;
   readonly log: (line: string) => void;
+  /** Starts the dev server; a process of this host when absent. */
+  readonly start?: (
+    command: readonly string[],
+    cwd: string,
+    options?: ProcessOptions,
+  ) => RunningProcess;
+  /** How long the dev server may take to be ready. */
+  readonly readyTimeoutMs?: number;
+  /** How long the ready dev server keeps running, for writes that follow it. */
+  readonly settleMs?: number;
+  /** Lets Playwright install the system packages of Chromium, which needs a passwordless `sudo`. */
+  readonly installSystemDependencies?: boolean;
 }
 
 /** Result of one combination: the failed step, if any, with its output. */
@@ -31,20 +50,6 @@ export interface CombinationResult {
   readonly ok: boolean;
   readonly failedStep?: string;
   readonly output?: string;
-}
-
-async function listProjectFiles(root: string, relative = ""): Promise<string[]> {
-  const entries = await readdir(join(root, relative), { withFileTypes: true });
-  const nested = await Promise.all(
-    entries
-      .filter((entry) => entry.name !== "node_modules" && entry.name !== ".git")
-      .map(async (entry) => {
-        const path = relative === "" ? entry.name : posix.join(relative, entry.name);
-        if (entry.isDirectory()) return listProjectFiles(root, path);
-        return entry.isFile() ? [path] : [];
-      }),
-  );
-  return nested.flat();
 }
 
 async function readPackageManifests(
@@ -119,7 +124,8 @@ function createSucceeded(result: ExecResult): boolean {
 
 /**
  * Creates one combination with `aokit create --yes --json`, then runs its planned steps (install,
- * client generation, builds, typechecks, scripts) in order and stops at the first failing one.
+ * client generation, builds, typechecks, scripts, then the proof steps) in order and stops at the
+ * first failing one.
  */
 export async function runCombination(
   combination: Combination,
@@ -136,10 +142,8 @@ export async function runCombination(
   for (const step of steps) {
     context.log(`${label}: ${step.name}`);
     // oxlint-disable-next-line eslint/no-await-in-loop -- steps depend on the previous one
-    const result = await context.exec(
-      commandFor(context, step),
-      join(context.projectDirectory, step.cwd),
-    );
+    const result = await (runProofStep(context, step) ??
+      context.exec(commandFor(context, step), join(context.projectDirectory, step.cwd)));
     if (result.exitCode !== 0) {
       return { label, ok: false, failedStep: step.name, output: result.output };
     }

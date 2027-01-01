@@ -45,6 +45,19 @@ Rules from standard v2 carry their V number and project types, defined in the [l
 - **E19** (V26, should, mono) Coverage floors are per workspace, in one JSON file. Reason: a workspace's floor is data, and one workspace cannot hide behind another.
 - **E20** (V27, should, E2E) CI summarises tests that passed only on retry (flaky tests). Reason: a flaky test is visible before it becomes a failure.
 
+## Test layers in generated Projects
+
+aokit's own tests run with `bun test`. A generated Project can add layers, each named by its file suffix ([ADR 0035](../adr/0035-test-layers-are-named-by-file-suffix.md)) and run by its own script.
+
+| Layer                           | Module              | Files                   | Script             |
+| ------------------------------- | ------------------- | ----------------------- | ------------------ |
+| Unit                            | `bun-test`          | `*.test.ts`             | `test`             |
+| Component, in a real browser    | `vitest-browser`    | `*.browser-test.tsx`    | `test:browser`     |
+| Integration, on a real Postgres | `integration-tests` | `*.integration.test.ts` | `test:integration` |
+| End to end, with accessibility  | `playwright`, `axe` | `*.e2e.ts`              | `test:e2e`         |
+
+The `vitest` Module is the Vitest alternative for the unit layer. `vitest-react`, which requires `vitest` and conflicts with `vitest-browser`, covers the component layers: its `test:react` script runs `*.dom-test.tsx` in a DOM environment and `*.browser-test.tsx` in a real browser. The [Module catalog](../architecture/module-catalog.md#quality-and-tooling) lists what each Module requires and conflicts with.
+
 ## Related
 
 - [Tooling](tooling.md) covers the lint and format gates that run alongside tests in `bun run check`.

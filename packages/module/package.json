@@ -1,6 +1,6 @@
 {
   "name": "@aokit/module",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "The Module manifest contract for aokit Module authors.",
   "keywords": [
     "aokit",

@@ -2,6 +2,8 @@ import { describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { moduleCiJobs } from "./github-ci-module-jobs.ts";
+
 const workflowsDirectory = join(import.meta.dir, "..", "..", ".github", "workflows");
 /** The workflow files the `github-ci` Module writes into a generated Project. */
 const moduleWorkflowsDirectory = join(
@@ -41,9 +43,7 @@ const routedJobIds: readonly string[] = Object.keys(routedJobs);
  * `scorecard.yml` stay on a literal label.
  */
 const moduleRoutedJobs: readonly string[] = [
-  "ci.yml:check",
-  "ci.yml:commitlint",
-  "ci.yml:ci-passed",
+  ...Object.keys(moduleCiJobs).map((job) => `ci.yml:${job}`),
   "labels.yml:sync",
   "lint-docs.yml:links",
   "lint-pr.yml:semantic-title",

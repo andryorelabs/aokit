@@ -1,0 +1,15 @@
+import { expect, test } from "bun:test";
+
+import { createPrismaClient } from "../{{target:db}}/database-core";
+import { withTestDatabase } from "./support/integration-database";
+
+test("a test database has the committed migrations and answers queries", async () => {
+  await withTestDatabase(async (databaseUrl) => {
+    const prisma = createPrismaClient(databaseUrl);
+    try {
+      expect(await prisma.$queryRaw`select 1 as answer`).toEqual([{ answer: 1 }]);
+    } finally {
+      await prisma.$disconnect();
+    }
+  });
+});

@@ -7,6 +7,10 @@ import { dirname, join } from "node:path";
 import { parseManifest } from "@aokit/module";
 import { z } from "zod";
 
+import {
+  checkDrift,
+  type DriftTools,
+} from "../../../../registry-src/prisma/files/scripts/drift-check.ts";
 import prisma from "../../../../registry-src/prisma/module.ts";
 import t3Env from "../../../../registry-src/t3-env/module.ts";
 import { buildRegistry } from "../../../../tools/registry-build/build.ts";
@@ -195,6 +199,7 @@ test.each([
       "db:generate": `${prefix} generate --config prisma.config.ts`,
       "db:migrate": `${envRun}${prefix} migrate dev --config prisma.config.ts`,
       "db:deploy": `${envRun}${prefix} migrate deploy --config prisma.config.ts`,
+      "db:drift": `${envRun}bun run ${dbPath}/scripts/drift.ts`,
     });
   },
 );
@@ -263,6 +268,110 @@ test.each(["0", "-1", "2.5", "many"])("DATABASE_POOL_MAX=%s is rejected", async 
   });
   expect(printed.exitCode).not.toBe(0);
   expect(printed.stderr).toContain("DATABASE_POOL_MAX must be a positive integer.");
+});
+
+/** Tools whose diff answers `exitCode`, recording each diff and report. */
+function driftTools(exitCode: number, hasMigrations = true) {
+  const calls: unknown[] = [];
+  const messages: string[] = [];
+  const tools: DriftTools = {
+    hasMigrations: () => hasMigrations,
+    diff: (from, shadowDatabaseUrl) => {
+      calls.push([from[0], shadowDatabaseUrl]);
+      return exitCode;
+    },
+    withTemporaryDatabase: (replay) => Promise.resolve(replay("temporary")),
+    report: (message) => messages.push(message),
+  };
+  return { tools, calls, messages };
+}
+
+test.each([
+  ["", true, ["--from-migrations", "temporary"]],
+  ["configured", true, ["--from-migrations", "configured"]],
+  ["", false, ["--from-empty", undefined]],
+] as const)(
+  "db:drift picks its source and shadow database (%j, migrations: %j)",
+  async (shadowDatabaseUrl, hasMigrations, call) => {
+    const { tools, calls, messages } = driftTools(0, hasMigrations);
+    expect(await checkDrift(tools, shadowDatabaseUrl)).toBe(0);
+    expect(calls).toEqual([call]);
+    expect(messages).toEqual([]);
+  },
+);
+
+test("db:drift fails on a difference and says how to fix it", async () => {
+  const { tools, messages } = driftTools(2);
+  expect(await checkDrift(tools)).toBe(1);
+  expect(messages.join("\n")).toContain("bun run db:migrate");
+});
+
+test("db:drift passes on a Prisma error as a failure without calling it drift", async () => {
+  const { tools, messages } = driftTools(1);
+  expect(await checkDrift(tools)).toBe(1);
+  expect(messages).toEqual([]);
+});
+
+/** Runs the rendered drift script with a root `.env` and stand-ins for `pg` and the Prisma CLI. */
+async function runDrift(diffExitCode: number, databaseUrl: string) {
+  const built = await buildSelection(["prisma"], "single");
+  if (!built.ok) throw new Error(built.error.message);
+  const { vfs } = built.plan;
+  const directory = await temporaryDirectory();
+  await writeFiles(directory, {
+    "src/db/scripts/drift.ts": String(vfs.read("src/db/scripts/drift.ts")),
+    "src/db/scripts/drift-check.ts": String(vfs.read("src/db/scripts/drift-check.ts")),
+    ".env": `DATABASE_URL=${databaseUrl}\n`,
+    "src/db/prisma/migrations/migration_lock.toml": "",
+    "package.json": JSON.stringify({ scripts: { prisma: "bun prisma.ts" } }),
+    "prisma.ts": `console.log("diff", new URL(process.env.SHADOW_DATABASE_URL).pathname.slice(0, 13));
+process.exit(${diffExitCode});
+`,
+    "node_modules/pg/index.ts": `export class Client {
+  constructor(readonly config: { connectionString: string }) {}
+  async connect() {
+    if (this.config.connectionString.includes(":1/")) {
+      throw Object.assign(new Error(this.config.connectionString), { code: "ECONNREFUSED" });
+    }
+  }
+  async query(statement: string) {
+    console.log(statement.replace(/[0-9a-f]{32}/, "ID"));
+  }
+  async end() {
+    console.log("end");
+  }
+}
+`,
+  });
+  return run(directory, [process.execPath, "src/db/scripts/drift.ts"]);
+}
+
+test.each([0, 2])(
+  "the drift script drops its temporary database (diff exits with %i)",
+  async (diffExitCode) => {
+    const { stdout, stderr, exitCode } = await runDrift(
+      diffExitCode,
+      "postgresql://u:s3cret@localhost:5432/app",
+    );
+    expect(exitCode).toBe(diffExitCode === 0 ? 0 : 1);
+    expect(stdout.trim().split("\n")).toEqual([
+      'create database "aokit_drift_ID"',
+      "diff /aokit_drift_",
+      'drop database "aokit_drift_ID" with (force)',
+      "end",
+    ]);
+    expect(stderr.includes("bun run db:migrate")).toBe(diffExitCode !== 0);
+  },
+);
+
+test.each([
+  ["postgresql://u:s3cret@localhost:1/app", "ECONNREFUSED"],
+  ["s3cret", "DATABASE_URL is not a valid Postgres URL."],
+])("the drift script explains a bad DATABASE_URL without printing it (%s)", async (url, text) => {
+  const { stdout, stderr, exitCode } = await runDrift(0, url);
+  expect(exitCode).toBe(1);
+  expect(stderr).toContain(text);
+  expect(stdout + stderr).not.toContain("s3cret");
 });
 
 const seedRelease = "2026.12.3";
