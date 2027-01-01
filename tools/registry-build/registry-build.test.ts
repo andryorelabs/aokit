@@ -558,3 +558,20 @@ test("a Module without a description fails the build naming the field", async ()
   );
   expect(message).toContain("description");
 });
+
+async function withRegion(content: string): Promise<string> {
+  return bumpedSource((text) =>
+    text.replace(
+      'provides: ["lint", "format"],',
+      `provides: ["lint", "format"], ops: [{ op: "appendRegion", target: "root", file: "AGENTS.md", region: "agents", content: ${JSON.stringify(content)} }],`,
+    ),
+  );
+}
+
+test.each([
+  ["7 content lines", "## demo\n\n1\n2\n3\n4\n5\n6\n", "oxc: lines is 7, limit 6"],
+  ["701 characters", "a".repeat(701), "oxc: chars is 701, limit 700"],
+  ["a Key files list", "## demo\n\nKey files:\n", "oxc: key-files is 1, limit 0"],
+])("a Region with %s fails the build naming the Module and limit", async (_case, content, line) => {
+  expect(await buildFailure(await withRegion(content))).toContain(line);
+});
