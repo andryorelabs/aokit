@@ -27,7 +27,7 @@
     },
     "packages/aokit": {
       "name": "aokit",
-      "version": "0.5.0",
+      "version": "0.5.1",
       "bin": {
         "aokit": "./bin/aokit.js",
       },
@@ -52,17 +52,17 @@
     },
     "packages/create-aokit": {
       "name": "create-aokit",
-      "version": "0.5.0",
+      "version": "0.5.1",
       "bin": {
         "create-aokit": "./dist/main.js",
       },
       "dependencies": {
-        "aokit": "0.5.0",
+        "aokit": "0.5.1",
       },
     },
     "packages/module": {
       "name": "@aokit/module",
-      "version": "0.5.0",
+      "version": "0.5.1",
       "dependencies": {
         "zod": "^4.6.7",
       },
