@@ -10,26 +10,12 @@ import {
   matrixOf,
   readCuratedSelections,
 } from "./plan.ts";
-import { type CombinationResult, type Exec, runCombination } from "./run.ts";
+import { runCommand, stopAllProcesses } from "./processes.ts";
+import { type CombinationResult, runCombination } from "./run.ts";
 
 const workspaceRoot = join(import.meta.dir, "..", "..");
 const usage =
   "usage: bun tools/real-build/main.ts [--layout single|monorepo] [--modules a,b,c] [--registry <path>] [--matrix]";
-
-const exec: Exec = async (command, cwd) => {
-  const child = Bun.spawn([...command], {
-    cwd,
-    env: { ...process.env },
-    stdout: "pipe",
-    stderr: "pipe",
-  });
-  const [stdout, stderr, exitCode] = await Promise.all([
-    new Response(child.stdout).text(),
-    new Response(child.stderr).text(),
-    child.exited,
-  ]);
-  return { exitCode, output: stderr === "" ? stdout : `${stdout}${stderr}` };
-};
 
 function isLayout(value: string): value is LayoutName {
   return value === "single" || value === "monorepo";
@@ -84,13 +70,20 @@ if (values.matrix === true) {
   process.exit(0);
 }
 
+for (const signal of ["SIGINT", "SIGTERM"] as const) {
+  process.once(signal, () => {
+    void stopAllProcesses().finally(() => process.exit(130));
+  });
+}
+
 const combinations = selectCombinations(values.layout, values.modules);
 const scratch = await mkdtemp(join(tmpdir(), "aokit-real-build-"));
 const results: CombinationResult[] = [];
 for (const combination of combinations) {
   // oxlint-disable-next-line eslint/no-await-in-loop -- one Project at a time keeps logs readable
   const result = await runCombination(combination, {
-    exec,
+    exec: runCommand,
+    installSystemDependencies: process.env.GITHUB_ACTIONS === "true",
     workspaceRoot,
     projectDirectory: join(scratch, slug(combination)),
     ...(values.registry === undefined ? {} : { registry: resolve(values.registry) }),
