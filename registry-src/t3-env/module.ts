@@ -2,7 +2,7 @@ import { defineModule } from "@aokit/module";
 
 export default defineModule({
   name: "t3-env",
-  version: "1.1.1",
+  version: "1.1.2",
   description: "Type-safe, validated environment variables with T3 Env.",
   provides: [{ capability: "env:validation", cardinality: { max: 1 } }],
   files: [
@@ -80,6 +80,13 @@ export default defineModule({
       region: "agents",
       content:
         "\n## t3-env\n\n- A variable added by hand needs a schema in `server` or `client` and an `env.runtime` entry (`runtimeEnv`) in `src/env.ts`.\n- Client prefix: `NEXT_PUBLIC_` (Next), `VITE_` (Vite, extensions), `PUBLIC_` (Astro), none without a web base.\n- Runtime source: `import.meta.env` for Vite, extensions and Astro, else `process.env`. A Bun API can share the file, plain Node cannot.\n- Set `SKIP_ENV_VALIDATION` to skip validation, for example in an image build without secrets.\n",
+    },
+    {
+      op: "mergeJson",
+      target: "root",
+      file: "knip.json",
+      value: { workspaces: { ".": { entry: ["{{target:config}}/src/env.ts"] } } },
+      when: "unused-code",
     },
   ],
   extensionPoints: [

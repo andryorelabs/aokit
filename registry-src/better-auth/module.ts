@@ -65,7 +65,7 @@ model Verification {
 
 export default defineModule({
   name: "better-auth",
-  version: "2.0.1",
+  version: "2.0.2",
   description: "Better Auth authentication; needs Next (App Router) and Prisma.",
   provides: [{ capability: "auth", cardinality: { max: 1 } }],
   requires: [
@@ -201,6 +201,19 @@ export default defineModule({
       extensionPoint: "next.proxy-bypass",
       range: "^1",
       element: '"/api/auth"',
+    },
+    {
+      op: "mergeJson",
+      target: "root",
+      file: "knip.json",
+      value: {
+        workspaces: {
+          "{{target:web}}": {
+            entry: ["src/lib/auth-client.ts", "src/server/auth.ts", "src/server/auth-gate.ts"],
+          },
+        },
+      },
+      when: "unused-code",
     },
   ],
   extensionPoints: [
