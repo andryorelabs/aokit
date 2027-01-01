@@ -101,8 +101,10 @@ test("lint:quarantine names the file and test of each problem and fails", async 
   };
   await withProject(files, async (directory) => {
     let errors = "";
-    const code = await lintQuarantine(directory, lastDay, (message) => {
-      errors += message;
+    const code = await lintQuarantine(directory, lastDay, {
+      write: (message) => {
+        errors += message;
+      },
     });
     expect(code).toBe(1);
     expect(errors).toBe(`e2e/pay.e2e.ts: "pays": ${expired} expired on 2000-01-01\n`);
@@ -112,7 +114,9 @@ test("lint:quarantine names the file and test of each problem and fails", async 
 test("lint:quarantine passes a Project without problems", async () => {
   await withProject({ "e2e/ok.e2e.ts": `test("works", () => {});` }, async (directory) => {
     const errors: string[] = [];
-    const code = await lintQuarantine(directory, lastDay, (message) => errors.push(message));
+    const code = await lintQuarantine(directory, lastDay, {
+      write: (message) => errors.push(message),
+    });
     expect({ code, errors }).toEqual({ code: 0, errors: [] });
   });
 });
@@ -148,8 +152,10 @@ async function runReport(files: Record<string, string>, onGitHub: boolean) {
   let jobSummary = "";
   await withProject(files, async (directory) => {
     const summaryFile = join(directory, "job-summary.md");
-    await reportFlaky(directory, onGitHub ? summaryFile : undefined, (message) => {
-      printed += message;
+    await reportFlaky(directory, onGitHub ? summaryFile : undefined, {
+      write: (message) => {
+        printed += message;
+      },
     });
     const file = Bun.file(summaryFile);
     if (await file.exists()) jobSummary = await file.text();
@@ -171,6 +177,11 @@ test("e2e:flaky writes to the job summary on GitHub and prints elsewhere", async
 test("e2e:flaky succeeds without a results file", async () => {
   const { printed } = await runReport({}, false);
   expect(printed).toContain(`No results file at ${results}`);
+});
+
+test("e2e:flaky fails when the results cannot be read", async () => {
+  const failure = await runReport({ [`${results}/nested`]: "" }, false).then(() => "", String);
+  expect(failure).toContain("EISDIR");
 });
 
 test.each([

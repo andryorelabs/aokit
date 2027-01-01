@@ -50,19 +50,15 @@ async function readResults(path: string): Promise<string | undefined> {
 export async function reportFlaky(
   directory: string,
   summaryFile: string | undefined,
-  write: (message: string) => void,
+  output: { write(message: string): unknown },
 ): Promise<void> {
   const results = await readResults(join(directory, resultsPath));
   const summary =
     results === undefined
       ? `## Flaky tests\n\nNo results file at ${resultsPath}.\n`
       : summarizeFlaky(JSON.parse(results));
-  if (summaryFile === undefined) write(summary);
+  if (summaryFile === undefined) output.write(summary);
   else await appendFile(summaryFile, summary);
 }
 
-if (import.meta.main) {
-  await reportFlaky(".", process.env.GITHUB_STEP_SUMMARY, (message) => {
-    process.stdout.write(message);
-  });
-}
+if (import.meta.main) await reportFlaky(".", process.env.GITHUB_STEP_SUMMARY, process.stdout);

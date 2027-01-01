@@ -139,7 +139,7 @@ test.each(["single", "monorepo"] as const)(
     expect(spec).toContain('from "./fixtures"');
     expect(spec).toContain("expectAccessible(page)");
     const manifest = packageSchema.parse(JSON.parse(String(vfs.read("package.json"))));
-    expect(manifest.scripts["test:e2e"]).toBe("playwright test");
+    expect(manifest.scripts["test:e2e"]).toBe("playwright test --grep-invert @quarantine");
     expect(manifest.devDependencies["@axe-core/playwright"]).toBe("^4.14.0");
     expect(manifest.devDependencies["@playwright/test"]).toBe("^1.65.0");
   },

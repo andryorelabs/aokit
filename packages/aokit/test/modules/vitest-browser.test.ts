@@ -73,7 +73,9 @@ test("the vitest unit command leaves *.browser-test.tsx files out", async () => 
 
 test("the bun unit command leaves *.browser-test.tsx files out", async () => {
   const vfs = await build([...selection, "bun-test"]);
-  expect(readPackage(vfs, "package.json").scripts.test).toBe("bun test");
+  expect(readPackage(vfs, "package.json").scripts.test).toBe(
+    'bun test --path-ignore-patterns "**/*.integration.test.ts"',
+  );
   const bunTestFiles = new Bun.Glob("**/*{.test,_test,.spec,_spec}.{js,jsx,ts,tsx}");
   expect(bunTestFiles.match("src/greeting.browser-test.tsx")).toBe(false);
 });

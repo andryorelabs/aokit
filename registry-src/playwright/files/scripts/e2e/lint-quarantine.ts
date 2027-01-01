@@ -145,7 +145,7 @@ export function findQuarantineProblems(source: string, today: Date): QuarantineP
 export async function lintQuarantine(
   directory: string,
   today: Date,
-  writeError: (message: string) => void,
+  errorOutput: { write(message: string): unknown },
 ): Promise<number> {
   const files = await Array.fromAsync(new Bun.Glob("e2e/**/*.e2e.ts").scan({ cwd: directory }));
   const reports = await Promise.all(
@@ -157,12 +157,8 @@ export async function lintQuarantine(
     }),
   );
   const lines = reports.flat();
-  for (const line of lines) writeError(line);
+  for (const line of lines) errorOutput.write(line);
   return lines.length > 0 ? 1 : 0;
 }
 
-if (import.meta.main) {
-  process.exitCode = await lintQuarantine(".", new Date(), (message) => {
-    process.stderr.write(message);
-  });
-}
+if (import.meta.main) process.exitCode = await lintQuarantine(".", new Date(), process.stderr);
