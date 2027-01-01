@@ -98,11 +98,14 @@ export function combinationLabel(combination: Combination): string {
   return `${combination.layout} ${combination.modules.join(",")}`;
 }
 
+/** The checks that prove a built Project works; each is a step of the same name. */
+type ProofStep = "docs-pointers" | "dev-agent-files" | "test-browser" | "test-integration";
+
 /** A command to run in a Project directory, relative to the Project root. */
 export interface Step {
   readonly name: string;
   readonly cwd: string;
-  readonly kind: "install" | "generate" | "build" | "typecheck" | "script";
+  readonly kind: "install" | "generate" | "build" | "typecheck" | "script" | ProofStep;
   /** Arguments; for `typecheck` they follow the resolved `tsc` binary. */
   readonly args: readonly string[];
 }
@@ -165,6 +168,36 @@ function isTypeScriptSource(path: string): boolean {
   return /\.(?:ts|tsx|mts|cts)$/u.test(path) && !path.endsWith(".d.ts");
 }
 
+function proofStep(name: ProofStep, cwd: string, args: readonly string[] = []): Step {
+  return { name, cwd, kind: name, args };
+}
+
+function testSteps(
+  packageDirectories: readonly string[],
+  packageManifests: Readonly<Record<string, unknown>>,
+): Step[] {
+  const manifestOf = (directory: string): unknown =>
+    packageManifests[posix.join(directory, "package.json")];
+  const rootScripts = scriptsOf(manifestOf(""));
+  const steps: Step[] = [];
+  const runsNext = packageDirectories.some((directory) =>
+    declaresDependency(manifestOf(directory), "next"),
+  );
+  if (runsNext && typeof rootScripts.dev === "string") {
+    steps.push(proofStep("dev-agent-files", "", ["run", "dev"]));
+  }
+  if (typeof rootScripts["test:browser"] === "string") {
+    const owner = packageDirectories.find((directory) =>
+      declaresDependency(manifestOf(directory), "playwright"),
+    );
+    steps.push(proofStep("test-browser", owner ?? "", ["run", "test:browser"]));
+  }
+  if (typeof rootScripts["test:integration"] === "string") {
+    steps.push(proofStep("test-integration", "", ["run", "test:integration"]));
+  }
+  return steps;
+}
+
 /**
  * The checks a created Project needs, in order: `bun install` at the root, `bun run db:generate`
  * in every package that declares it, `bun run build` in every package that declares a `build`
@@ -175,6 +208,10 @@ function isTypeScriptSource(path: string): boolean {
  * it. Last, every package that declares one of
  * `lint`, `lint:shadcn`, `test:coverage` or `size` runs it, `size` after `build:lib` when both exist, since it measures
  * the built library.
+ *
+ * A Project with a root `AGENTS.md` also gets `docs-pointers` right after the install. Last come
+ * `dev-agent-files` when a package depends on `next`, then `test-browser` and `test-integration`
+ * when the root declares `test:browser` and `test:integration`.
  *
  * @param files Project-relative POSIX paths, `node_modules` excluded.
  * @param packageManifests Parsed `package.json` content keyed by Project-relative path.
@@ -188,6 +225,7 @@ export function planSteps(
     Object.keys(packageManifests).map((path) => directoryOf(path)),
   );
   const steps: Step[] = [{ name: "install", cwd: "", kind: "install", args: ["install"] }];
+  if (sorted.includes("AGENTS.md")) steps.push(proofStep("docs-pointers", ""));
 
   for (const directory of [...packageDirectories].toSorted(byCodepoint)) {
     const generate = scriptsOf(packageManifests[posix.join(directory, "package.json")])[
@@ -279,5 +317,5 @@ export function planSteps(
       });
     }
   }
-  return steps;
+  return [...steps, ...testSteps([...packageDirectories].toSorted(byCodepoint), packageManifests)];
 }

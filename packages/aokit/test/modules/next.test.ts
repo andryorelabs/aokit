@@ -192,6 +192,21 @@ describe("next", () => {
     },
   );
 
+  test.each([
+    ["single", "tsconfig.json"],
+    ["monorepo", "apps/web/tsconfig.json"],
+  ] as const)(
+    "ships the tsconfig settings Next would otherwise write itself (%s)",
+    async (layout, path) => {
+      const { plan } = await build(layout);
+      const tsconfig: unknown = JSON.parse(String(plan.vfs.read(path)));
+      expect(tsconfig).toMatchObject({
+        compilerOptions: { esModuleInterop: true },
+        include: ["next-env.d.ts", "src", ".next/types/**/*.ts", ".next/dev/types/**/*.ts"],
+      });
+    },
+  );
+
   test("keeps the Region within the budget", () => {
     expect(checkRegionBudget([next])).toEqual([]);
   });
