@@ -7,6 +7,8 @@ export interface ProcessOptions {
   readonly timeoutMs?: number;
   /** How long a process has to leave after `SIGTERM` before it gets `SIGKILL`. */
   readonly graceMs?: number;
+  /** Lets {@link runCommand} start the process after {@link interruptProcesses}. */
+  readonly cleanup?: boolean;
 }
 
 /** A started process and everything it started. */
@@ -22,8 +24,10 @@ const defaultTimeoutMs = 10 * 60_000;
 const defaultGraceMs = 5000;
 const pollMs = 20;
 const timeoutExitCode = 124;
+const interruptedExitCode = 130;
 
 const running = new Set<() => Promise<void>>();
+let interrupted = false;
 
 /** Signals the group led by `pid` and reports whether it still existed. */
 function signalGroup(pid: number, signal: NodeJS.Signals | 0): boolean {
@@ -106,6 +110,9 @@ export async function runCommand(
   cwd: string,
   options: ProcessOptions = {},
 ): Promise<{ readonly exitCode: number; readonly output: string }> {
+  if (interrupted && options.cleanup !== true) {
+    return { exitCode: interruptedExitCode, output: "interrupted" };
+  }
   const timeoutMs = options.timeoutMs ?? defaultTimeoutMs;
   const child = startProcess(command, cwd, options);
   const timeout = new AbortController();
@@ -122,7 +129,26 @@ export async function runCommand(
   };
 }
 
-/** Stops every process still running, for a run that is interrupted. */
+/** Stops every process still running. */
 export async function stopAllProcesses(): Promise<void> {
   await Promise.all([...running].map((stop) => stop()));
+}
+
+/**
+ * Stops every process still running and makes {@link runCommand} refuse all but cleanup commands, so
+ * the interrupted step can still remove what it created.
+ */
+export async function interruptProcesses(): Promise<void> {
+  interrupted = true;
+  await stopAllProcesses();
+}
+
+/** Lets {@link runCommand} start processes again, for a test that interrupted them. */
+export function resetInterruption(): void {
+  interrupted = false;
+}
+
+/** Whether {@link interruptProcesses} was called. */
+export function wasInterrupted(): boolean {
+  return interrupted;
 }

@@ -142,7 +142,11 @@ async function runIntegrationTests(context: RunContext, step: Step): Promise<Exe
       }
     }
   } finally {
-    const removed = await exec(["docker", "compose", "down", "-v"]);
+    const removed = await context.exec(
+      ["docker", "compose", "down", "-v"],
+      context.projectDirectory,
+      { env, cleanup: true },
+    );
     if (removed.exitCode !== 0) context.log(`could not remove the database:\n${removed.output}`);
   }
   return result;

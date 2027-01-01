@@ -3,7 +3,14 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
-import { runCommand, startProcess, stopAllProcesses } from "./processes.ts";
+import {
+  interruptProcesses,
+  resetInterruption,
+  runCommand,
+  startProcess,
+  stopAllProcesses,
+  wasInterrupted,
+} from "./processes.ts";
 import { type Exec, type RunContext, runCombination } from "./run.ts";
 
 const temporaryDirectories: string[] = [];
@@ -249,6 +256,21 @@ async function waitUntilDead(pid: number): Promise<boolean> {
   }
   return !isAlive(pid);
 }
+
+describe("interrupting the real build", () => {
+  afterEach(resetInterruption);
+
+  test("refuses further commands but still runs the cleanup", async () => {
+    await interruptProcesses();
+
+    const refused = await runCommand(["sh", "-c", "echo ran"], tmpdir());
+    const cleanup = await runCommand(["sh", "-c", "echo cleaned"], tmpdir(), { cleanup: true });
+
+    expect(wasInterrupted()).toBe(true);
+    expect(refused).toEqual({ exitCode: 130, output: "interrupted" });
+    expect(cleanup).toEqual({ exitCode: 0, output: "cleaned\n" });
+  });
+});
 
 describe("processes", () => {
   const spawnChild = "sleep 30 & echo $!; ";

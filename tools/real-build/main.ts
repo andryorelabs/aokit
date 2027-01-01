@@ -10,7 +10,7 @@ import {
   matrixOf,
   readCuratedSelections,
 } from "./plan.ts";
-import { runCommand, stopAllProcesses } from "./processes.ts";
+import { interruptProcesses, runCommand, wasInterrupted } from "./processes.ts";
 import { type CombinationResult, runCombination } from "./run.ts";
 
 const workspaceRoot = join(import.meta.dir, "..", "..");
@@ -72,7 +72,7 @@ if (values.matrix === true) {
 
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
   process.once(signal, () => {
-    void stopAllProcesses().finally(() => process.exit(130));
+    void interruptProcesses();
   });
 }
 
@@ -80,6 +80,7 @@ const combinations = selectCombinations(values.layout, values.modules);
 const scratch = await mkdtemp(join(tmpdir(), "aokit-real-build-"));
 const results: CombinationResult[] = [];
 for (const combination of combinations) {
+  if (wasInterrupted()) break;
   // oxlint-disable-next-line eslint/no-await-in-loop -- one Project at a time keeps logs readable
   const result = await runCombination(combination, {
     exec: runCommand,
@@ -97,4 +98,4 @@ const failed = results.filter((result) => !result.ok);
 process.stdout.write(
   `real build: ${results.length - failed.length} passed, ${failed.length} failed\n`,
 );
-process.exitCode = failed.length === 0 ? 0 : 1;
+process.exitCode = wasInterrupted() ? 130 : failed.length === 0 ? 0 : 1;

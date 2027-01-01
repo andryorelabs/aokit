@@ -147,20 +147,19 @@ Notes:
 
 Release `2026.12.1` added or bumped these Modules after Release `2026.12.0`, cut under [ADR 0024](../adr/0024-pending-modules-catalog-fragments-and-release-cuts.md). Their Catalog fragments were folded into `registry-src/catalog/2026.12.1.json` and `registry/` was rebuilt. The last column lists the dependencies each one added to the Catalog.
 
-| Module               | Change                    | Catalog adds                                                                                      |
-| -------------------- | ------------------------- | ------------------------------------------------------------------------------------------------- |
-| `eslint-react`       | new, 1.0.0                | `@eslint-react/eslint-plugin`, `eslint-plugin-jsx-a11y`, `eslint-plugin-react-hooks`              |
-| `vitest-react`       | new, 1.0.0                | `@vitest/browser-playwright`, `happy-dom`, `playwright`, `vitest-browser-react`                   |
-| `vitest-browser`     | `test-runner:browser` (1) | `web:react`; conflicts with `vitest-react`                                                        | React component tests (`*.browser-test.tsx`) in real Chromium with Vitest browser mode, on target `web`; script `test:browser` |
-| `msw`                | new, 1.0.0                | `msw`                                                                                             |
-| `hono-zod-validator` | new, 1.0.0                | `@hono/zod-validator`                                                                             |
-| `next-themes`        | new, 1.0.0                | `next-themes`                                                                                     |
-| `fontsource`         | new, 1.0.0                | `@fontsource-variable/geist`, `@fontsource-variable/geist-mono`                                   |
-| `shadcn-lint`        | new, 1.0.0                | `@shadcn/lint`                                                                                    |
-| `oxc`                | bumped to 1.2.0           | `oxlint-tsgolint`                                                                                 |
-| `eslint`             | bumped to 1.1.0           | `@eslint-community/eslint-plugin-eslint-comments`, `eslint-plugin-jsdoc`, `eslint-plugin-unicorn` |
-| `vitest`             | bumped to 1.1.0           | `@vitest/coverage-v8`                                                                             |
-| `tsdown`             | bumped to 1.1.0           | `size-limit`, `@size-limit/file`                                                                  |
+| Module               | Change          | Catalog adds                                                                                      |
+| -------------------- | --------------- | ------------------------------------------------------------------------------------------------- |
+| `eslint-react`       | new, 1.0.0      | `@eslint-react/eslint-plugin`, `eslint-plugin-jsx-a11y`, `eslint-plugin-react-hooks`              |
+| `vitest-react`       | new, 1.0.0      | `@vitest/browser-playwright`, `happy-dom`, `playwright`, `vitest-browser-react`                   |
+| `msw`                | new, 1.0.0      | `msw`                                                                                             |
+| `hono-zod-validator` | new, 1.0.0      | `@hono/zod-validator`                                                                             |
+| `next-themes`        | new, 1.0.0      | `next-themes`                                                                                     |
+| `fontsource`         | new, 1.0.0      | `@fontsource-variable/geist`, `@fontsource-variable/geist-mono`                                   |
+| `shadcn-lint`        | new, 1.0.0      | `@shadcn/lint`                                                                                    |
+| `oxc`                | bumped to 1.2.0 | `oxlint-tsgolint`                                                                                 |
+| `eslint`             | bumped to 1.1.0 | `@eslint-community/eslint-plugin-eslint-comments`, `eslint-plugin-jsdoc`, `eslint-plugin-unicorn` |
+| `vitest`             | bumped to 1.1.0 | `@vitest/coverage-v8`                                                                             |
+| `tsdown`             | bumped to 1.1.0 | `size-limit`, `@size-limit/file`                                                                  |
 
 ## Added in Release 2026.12.2
 
