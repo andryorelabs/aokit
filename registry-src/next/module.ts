@@ -2,7 +2,7 @@ import { defineModule } from "@aokit/module";
 
 export default defineModule({
   name: "next",
-  version: "1.3.0",
+  version: "1.4.0",
   description: "Next.js web app using the App Router and the React Compiler.",
   provides: [
     { capability: "web", cardinality: { max: 1 } },
@@ -20,6 +20,13 @@ export default defineModule({
     { from: "files/css.d.ts", to: "src/css.d.ts", target: "web", ownership: "seed" },
     { from: "files/proxy.ts", to: "src/proxy.ts", target: "web", ownership: "managed" },
     { from: "files/proxy-chain.ts", to: "src/proxy-chain.ts", target: "web", ownership: "managed" },
+    {
+      from: "files/health-route.ts",
+      to: "src/app/api/health/route.ts",
+      target: "web",
+      ownership: "managed",
+      when: "e2e",
+    },
     {
       from: "files/instrumentation.ts",
       to: "src/instrumentation.ts",
@@ -69,7 +76,7 @@ export default defineModule({
       file: "AGENTS.md",
       region: "agents",
       content:
-        "\n## next\n\nNext 16 with the App Router provides the web Target; React Compiler is on.\n\nKey files:\n\n- `next.config.ts`: Next configuration; other Modules add options and plugins through its extension points.\n- `src/app/layout.tsx`: the root layout; it imports `src/styles.ts` and wraps pages in the providers.\n- `src/app/page.tsx`: the home page, yours to edit.\n- `src/providers.tsx`: the client providers; register new ones through `web.providers`.\n- `src/styles.ts`: the stylesheets other Modules register.\n- `src/proxy.ts`: the request proxy (Next 16 replacement for middleware); Modules add steps and bypass prefixes to its chain, which `src/proxy-chain.ts` runs.\n- `src/instrumentation.ts`: startup checks and request error handlers, both added by Modules.\n- `src/server/`: the convention for server-only code, described in the next skill.\n- `tsconfig.json`: TypeScript options for the web Target, yours to edit.\n\nSkills:\n\n- `.claude/skills/next/SKILL.md`: how to work on the Next.js App Router Target.\n",
+        "\n## next\n\n- Next 16 App Router is the web Target, with React Compiler on; use the `next` skill.\n- `src/proxy.ts` replaces `middleware.ts`; Modules add its steps and bypass prefixes.\n- Server-only code goes in `src/server/`.\n- Before writing Next code, read `{{target:web}}/node_modules/next/dist/docs/`.\n",
     },
     {
       op: "appendRegion",
@@ -120,6 +127,23 @@ export default defineModule({
       file: "knip.json",
       value: { ignoreDependencies: ["typescript7"] },
       when: "unused-code",
+    },
+    {
+      op: "registerAt",
+      target: "root",
+      extensionPoint: "e2e.server",
+      range: "^1",
+      key: "server",
+      expression: '{ command: "bun run build && bun run start", readyPath: "/api/health" }',
+      when: "e2e",
+    },
+    {
+      op: "addToArray",
+      target: "web",
+      extensionPoint: "next.proxy-bypass",
+      range: "^1",
+      element: '"/api/health"',
+      when: "e2e",
     },
   ],
   extensionPoints: [
