@@ -14,6 +14,29 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  plan:
+    name: plan
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || vars.BLACKSMITH_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 5
+    outputs:
+      integration: ${{ steps.layers.outputs.integration }}
+      browser: ${{ steps.layers.outputs.browser }}
+      e2e: ${{ steps.layers.outputs.e2e }}
+      drift: ${{ steps.layers.outputs.drift }}
+      database: ${{ steps.layers.outputs.database }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+
+      - name: Find the test layers of the Project
+        id: layers
+        run: bun scripts/ci/plan-layers.ts
+
   check:
     name: check
     runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || vars.BLACKSMITH_RUNNER || 'ubuntu-latest' }}
@@ -50,56 +73,223 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
           filter: blob:none
           persist-credentials: false
 
-      - name: Find the commitlint configuration
-        id: config
+      - name: Find the lint:commits script
+        id: script
         run: |
-          if compgen -G 'commitlint.config.*' > /dev/null || compgen -G '.commitlintrc*' > /dev/null; then
+          if jq -e '.scripts | has("lint:commits")' package.json > /dev/null; then
             echo "found=true" >> "$GITHUB_OUTPUT"
           else
-            echo "No commitlint configuration in this Project; nothing to lint."
+            echo "No lint:commits script in this Project; nothing to lint."
             echo "found=false" >> "$GITHUB_OUTPUT"
           fi
 
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-        if: steps.config.outputs.found == 'true'
+        if: steps.script.outputs.found == 'true'
         with:
           bun-version-file: package.json
 
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        if: steps.config.outputs.found == 'true'
+        if: steps.script.outputs.found == 'true'
         with:
           path: ~/.bun/install/cache
           key: ${{ runner.os }}-bun-${{ hashFiles('bun.lock') }}
           restore-keys: ${{ runner.os }}-bun-
 
       - name: Install
-        if: steps.config.outputs.found == 'true'
+        if: steps.script.outputs.found == 'true'
         run: bun install --frozen-lockfile --ignore-scripts
 
       - name: Validate commit messages
-        if: steps.config.outputs.found == 'true'
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: bunx --no-install commitlint --from "$BASE_SHA" --to "$HEAD_SHA" --verbose
+        if: steps.script.outputs.found == 'true'
+        run: bun run lint:commits
+
+  integration:
+    name: Integration tests
+    needs: plan
+    if: needs.plan.outputs.integration == 'true'
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || vars.BLACKSMITH_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 15
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/app
+      INTEGRATION_ADMIN_URL: postgresql://postgres:postgres@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-${{ hashFiles('bun.lock') }}
+          restore-keys: ${{ runner.os }}-bun-
+
+      - name: Install
+        run: bun install --frozen-lockfile
+
+      - name: Start Postgres
+        run: bun run --if-present db:up
+
+      - name: Integration tests
+        run: bun run test:integration
+
+  browser:
+    name: Browser tests
+    needs: plan
+    if: needs.plan.outputs.browser == 'true'
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || vars.BLACKSMITH_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-${{ hashFiles('bun.lock') }}
+          restore-keys: ${{ runner.os }}-bun-
+
+      - name: Install
+        run: bun install --frozen-lockfile
+
+      - name: Install Chromium
+        run: bun run --cwd {{target:web}} playwright install --with-deps chromium
+
+      - name: Browser tests
+        run: bun run test:browser
+
+  e2e:
+    name: E2E tests
+    needs: plan
+    if: needs.plan.outputs.e2e == 'true'
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || vars.BLACKSMITH_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 30
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/app
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-${{ hashFiles('bun.lock') }}
+          restore-keys: ${{ runner.os }}-bun-
+
+      - name: Install
+        run: bun install --frozen-lockfile
+
+      - name: Start Postgres
+        run: bun run --if-present db:up
+
+      - name: Apply the migrations
+        if: needs.plan.outputs.database == 'true'
+        run: bun run --if-present db:deploy
+
+      - name: Install Chromium
+        run: bun run playwright install --with-deps chromium
+
+      - name: E2E tests
+        run: bun run test:e2e
+
+      - name: Upload the report
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report
+          path: |
+            playwright-report
+            test-results
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Summarize the flaky tests
+        if: always()
+        run: bun run --if-present e2e:flaky
+
+  drift:
+    name: Database drift
+    needs: plan
+    if: needs.plan.outputs.drift == 'true'
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || vars.BLACKSMITH_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/app
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-${{ hashFiles('bun.lock') }}
+          restore-keys: ${{ runner.os }}-bun-
+
+      - name: Install
+        run: bun install --frozen-lockfile
+
+      - name: Start Postgres
+        run: bun run --if-present db:up
+
+      - name: Compare the schema with the migrations
+        run: bun run db:drift
 
   ci-passed:
     name: CI passed
     if: always()
-    needs: [check, commitlint]
+    needs: [plan, check, commitlint, integration, browser, e2e, drift]
     runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || vars.BLACKSMITH_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 5
     permissions: {}
     steps:
-      - name: Fail if any CI job failed or was cancelled
+      - name: Fail unless every job this run needs succeeded
         env:
+          PLAN_RESULT: ${{ needs.plan.result }}
           CHECK_RESULT: ${{ needs.check.result }}
           COMMITLINT_RESULT: ${{ needs.commitlint.result }}
+          COMMITLINT_NEEDED: ${{ github.event_name == 'pull_request' }}
+          INTEGRATION_RESULT: ${{ needs.integration.result }}
+          INTEGRATION_NEEDED: ${{ needs.plan.outputs.integration }}
+          BROWSER_RESULT: ${{ needs.browser.result }}
+          BROWSER_NEEDED: ${{ needs.plan.outputs.browser }}
+          E2E_RESULT: ${{ needs.e2e.result }}
+          E2E_NEEDED: ${{ needs.plan.outputs.e2e }}
+          DRIFT_RESULT: ${{ needs.drift.result }}
+          DRIFT_NEEDED: ${{ needs.plan.outputs.drift }}
         run: |
-          echo "check=$CHECK_RESULT commitlint=$COMMITLINT_RESULT"
-          [ "$CHECK_RESULT" = success ] || exit 1
-          case "$COMMITLINT_RESULT" in success | skipped) ;; *) exit 1 ;; esac
+          status=0
+          expect() {
+            echo "$1: $2 (needed: $3)"
+            case "$3:$2" in true:success | false:skipped) ;; *) status=1 ;; esac
+          }
+          expect plan "$PLAN_RESULT" true
+          expect check "$CHECK_RESULT" true
+          expect commitlint "$COMMITLINT_RESULT" "$COMMITLINT_NEEDED"
+          expect integration "$INTEGRATION_RESULT" "$INTEGRATION_NEEDED"
+          expect browser "$BROWSER_RESULT" "$BROWSER_NEEDED"
+          expect e2e "$E2E_RESULT" "$E2E_NEEDED"
+          expect drift "$DRIFT_RESULT" "$DRIFT_NEEDED"
+          exit "$status"
