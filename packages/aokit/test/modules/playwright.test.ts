@@ -74,7 +74,16 @@ test.each(["single", "monorepo"] as const)(
     expect(String(vfs.read("playwright.config.ts"))).toContain("testMatch");
     expect(String(vfs.read("e2e/smoke.e2e.ts"))).toContain("./fixtures");
     const manifest = packageSchema.parse(JSON.parse(String(vfs.read("package.json"))));
-    expect(manifest.scripts["test:e2e"]).toBe("playwright test");
+    expect(manifest.scripts).toMatchObject({
+      "test:e2e": "playwright test --grep-invert @quarantine",
+      "test:e2e:quarantine": "playwright test --grep @quarantine --pass-with-no-tests",
+      "lint:quarantine": "bun scripts/e2e/lint-quarantine.ts",
+      "e2e:flaky": "bun scripts/e2e/flaky-summary.ts",
+    });
+    expect(manifest.scripts.check).toContain("bun run lint:quarantine");
+    expect(vfs.paths()).toContain("scripts/e2e/lint-quarantine.ts");
+    expect(vfs.paths()).toContain("scripts/e2e/flaky-summary.ts");
+    expect(manifest.devDependencies["@types/bun"]).toStartWith("^");
     expect(manifest.devDependencies["@playwright/test"]).toBe("^1.65.0");
   },
 );

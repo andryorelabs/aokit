@@ -39,10 +39,23 @@ export default defineModule({
     },
     { from: "files/e2e/allowlist.ts", to: "e2e/allowlist.ts", target: "root", ownership: "seed" },
     { from: "files/e2e/smoke.e2e.ts", to: "e2e/smoke.e2e.ts", target: "root", ownership: "seed" },
+    {
+      from: "files/scripts/e2e/lint-quarantine.ts",
+      to: "scripts/e2e/lint-quarantine.ts",
+      target: "root",
+      ownership: "managed",
+    },
+    {
+      from: "files/scripts/e2e/flaky-summary.ts",
+      to: "scripts/e2e/flaky-summary.ts",
+      target: "root",
+      ownership: "managed",
+    },
   ],
   deps: {
     devDependencies: {
       "@playwright/test": { range: "catalog" },
+      "@types/bun": { range: "catalog", target: "root" },
       "@types/node": { range: "catalog" },
     },
   },
@@ -60,13 +73,20 @@ export default defineModule({
       file: "AGENTS.md",
       region: "agents",
       content:
-        "\n## playwright\n\n`bun run test:e2e` runs every `e2e/*.e2e.ts` spec; with `CI` set it tests the production build.\nImport `test` and `expect` from `e2e/fixtures.ts`, so browser errors fail the test.\nAllow a known one in `e2e/allowlist.ts`, with a reason.\n",
+        "\n## playwright\n\n`bun run test:e2e` runs every `e2e/*.e2e.ts` spec; with `CI` set it tests the production build.\nImport `test` and `expect` from `e2e/fixtures.ts`, so browser errors fail the test.\nAllow a known one in `e2e/allowlist.ts`, with a reason.\nQuarantine a flaky test with the tag `@quarantine:<ticket>:<YYYY-MM-DD>`; `test:e2e:quarantine` runs only those.\n`lint:quarantine` fails on a bad or past date. `e2e:flaky` lists the flaky tests of the last CI run.\n",
     },
     {
       op: "mergeJson",
       target: "root",
       file: "package.json",
-      value: { scripts: { "test:e2e": "playwright test" } },
+      value: {
+        scripts: {
+          "test:e2e": "playwright test --grep-invert @quarantine",
+          "test:e2e:quarantine": "playwright test --grep @quarantine --pass-with-no-tests",
+          "lint:quarantine": "bun scripts/e2e/lint-quarantine.ts",
+          "e2e:flaky": "bun scripts/e2e/flaky-summary.ts",
+        },
+      },
     },
   ],
   extensionPoints: [
