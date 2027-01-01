@@ -1,0 +1,145 @@
+{
+  "$schema": "https://aokit.andryore.dev/schema/module/v1.json",
+  "conflicts": [],
+  "deps": {
+    "devDependencies": {
+      "@playwright/test": {
+        "range": "catalog"
+      },
+      "@types/bun": {
+        "range": "catalog",
+        "target": "root"
+      },
+      "@types/node": {
+        "range": "catalog"
+      }
+    }
+  },
+  "description": "End-to-end browser tests with Playwright.",
+  "env": [],
+  "extensionPoints": [
+    {
+      "anchor": "contributedServer",
+      "file": "e2e/server.ts",
+      "kind": "object",
+      "name": "e2e.server",
+      "target": "root",
+      "version": "1.0.0"
+    }
+  ],
+  "files": [
+    {
+      "from": "files/playwright.next.config.ts",
+      "ownership": "seed",
+      "target": "root",
+      "to": "playwright.config.ts",
+      "when": ["web:app-router"]
+    },
+    {
+      "from": "files/playwright.vite.config.ts",
+      "ownership": "seed",
+      "target": "root",
+      "to": "playwright.config.ts",
+      "when": ["web:spa"]
+    },
+    {
+      "from": "files/playwright.astro.config.ts",
+      "ownership": "seed",
+      "target": "root",
+      "to": "playwright.config.ts",
+      "unless": ["web:spa"],
+      "when": ["web:static"]
+    },
+    {
+      "from": "files/e2e/server.ts",
+      "ownership": "managed",
+      "target": "root",
+      "to": "e2e/server.ts"
+    },
+    {
+      "from": "files/e2e/fixtures.ts",
+      "ownership": "managed",
+      "target": "root",
+      "to": "e2e/fixtures.ts"
+    },
+    {
+      "from": "files/e2e/browser-problems.ts",
+      "ownership": "managed",
+      "target": "root",
+      "to": "e2e/browser-problems.ts"
+    },
+    {
+      "from": "files/e2e/allowlist.ts",
+      "ownership": "seed",
+      "target": "root",
+      "to": "e2e/allowlist.ts"
+    },
+    {
+      "from": "files/e2e/smoke.e2e.ts",
+      "ownership": "seed",
+      "target": "root",
+      "to": "e2e/smoke.e2e.ts"
+    },
+    {
+      "from": "files/scripts.tsconfig.json",
+      "ownership": "seed",
+      "target": "root",
+      "to": "scripts/e2e/tsconfig.json"
+    },
+    {
+      "from": "files/scripts/e2e/lint-quarantine.ts",
+      "ownership": "managed",
+      "target": "root",
+      "to": "scripts/e2e/lint-quarantine.ts"
+    },
+    {
+      "from": "files/scripts/e2e/flaky-summary.ts",
+      "ownership": "managed",
+      "target": "root",
+      "to": "scripts/e2e/flaky-summary.ts"
+    }
+  ],
+  "migrations": [],
+  "name": "playwright",
+  "ops": [
+    {
+      "content": "test-results\nplaywright-report\nblob-report\n",
+      "file": ".gitignore",
+      "op": "appendRegion",
+      "region": "playwright",
+      "target": "root"
+    },
+    {
+      "content": "\n## playwright\n\n`bun run test:e2e` runs every `e2e/*.e2e.ts` spec; with `CI` set it tests the production build.\nImport `test` and `expect` from `e2e/fixtures.ts`, so browser errors fail the test.\nAllow a known one in `e2e/allowlist.ts`, with a reason.\nQuarantine a flaky test with the tag `@quarantine:<ticket>:<YYYY-MM-DD>`; `test:e2e:quarantine` runs only those.\n`lint:quarantine` fails on a bad or past date. `e2e:flaky` lists the flaky tests of the last CI run.\n",
+      "file": "AGENTS.md",
+      "op": "appendRegion",
+      "region": "agents",
+      "target": "root"
+    },
+    {
+      "file": "package.json",
+      "op": "mergeJson",
+      "target": "root",
+      "value": {
+        "scripts": {
+          "e2e:flaky": "bun scripts/e2e/flaky-summary.ts",
+          "lint:quarantine": "bun scripts/e2e/lint-quarantine.ts",
+          "test:e2e": "playwright test --grep-invert @quarantine",
+          "test:e2e:quarantine": "playwright test --grep @quarantine --pass-with-no-tests"
+        }
+      }
+    }
+  ],
+  "override": [],
+  "provides": [
+    {
+      "capability": "e2e",
+      "cardinality": {
+        "max": 1
+      }
+    }
+  ],
+  "requires": ["web"],
+  "schemaVersion": 1,
+  "version": "1.2.0"
+}

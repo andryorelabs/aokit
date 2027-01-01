@@ -61,7 +61,7 @@ test("registry:build writes the registry.md layout with sorted index and integri
   expect(rawIndex).toMatchObject({
     name: "official",
     release: "2026.11.0",
-    minCliVersion: "0.5.0",
+    minCliVersion: "0.5.1",
     schemaVersion: 1,
     releases: { "2026.11.0": { path: "catalog/2026.11.0.json" } },
   });

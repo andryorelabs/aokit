@@ -1,0 +1,97 @@
+{
+  "$schema": "https://aokit.andryore.dev/schema/module/v1.json",
+  "conflicts": [],
+  "deps": {
+    "devDependencies": {
+      "@types/bun": {
+        "range": "catalog"
+      }
+    }
+  },
+  "description": "Unit tests with Bun's built-in test runner.",
+  "env": [],
+  "extensionPoints": [],
+  "files": [
+    {
+      "from": "files/smoke.test.ts",
+      "ownership": "seed",
+      "target": "root",
+      "to": "tests/smoke.test.ts"
+    },
+    {
+      "from": "files/tsconfig.json",
+      "ownership": "seed",
+      "target": "root",
+      "to": "tests/tsconfig.json"
+    },
+    {
+      "from": "files/bunfig.template.toml",
+      "ownership": "managed",
+      "target": "root",
+      "to": "bunfig.toml"
+    },
+    {
+      "from": "files/setup.ts",
+      "ownership": "seed",
+      "target": "root",
+      "to": "tests/setup.ts"
+    },
+    {
+      "from": "files/coverage-exemptions.ts",
+      "ownership": "seed",
+      "target": "root",
+      "to": "tests/coverage-exemptions.ts"
+    },
+    {
+      "from": "files/support/untested-modules.ts",
+      "ownership": "managed",
+      "target": "root",
+      "to": "tests/support/untested-modules.ts"
+    },
+    {
+      "from": "files/untested-modules.ts",
+      "ownership": "managed",
+      "target": "root",
+      "to": "tests/untested-modules.test.ts"
+    }
+  ],
+  "migrations": [],
+  "name": "bun-test",
+  "ops": [
+    {
+      "content": "\n## bun-test\n\nBun's test runner runs the unit tests; each source file needs 0.8 line and function coverage.\n\n- `bun run test`: tests and coverage, without `*.integration.test.ts`.\n- A `src/` module that no test imports needs a reason in `tests/coverage-exemptions.ts`.\n",
+      "file": "AGENTS.md",
+      "op": "appendRegion",
+      "region": "agents",
+      "target": "root"
+    },
+    {
+      "file": "package.json",
+      "op": "mergeJson",
+      "target": "root",
+      "value": {
+        "scripts": {
+          "test": "bun test --path-ignore-patterns \"**/*.integration.test.ts\""
+        }
+      }
+    }
+  ],
+  "override": [],
+  "provides": [
+    {
+      "capability": "test-runner",
+      "cardinality": {
+        "max": 1
+      }
+    },
+    {
+      "capability": "test-runner:bun",
+      "cardinality": {
+        "max": 1
+      }
+    }
+  ],
+  "requires": [],
+  "schemaVersion": 1,
+  "version": "1.3.0"
+}

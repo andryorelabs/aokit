@@ -78,7 +78,7 @@ async function openServed(
   options: { cache?: RegistryCache; pinned?: ReadonlyMap<string, string> } = {},
 ): Promise<Registry> {
   return openRegistry(parseRegistrySource(url, sourceContext), {
-    cliVersion: "0.5.0",
+    cliVersion: "0.5.1",
     cache: options.cache ?? memoryCache(),
     ...(options.pinned === undefined ? {} : { pinned: options.pinned }),
   });
@@ -172,7 +172,7 @@ test("an unsupported item fails only when it is asked for", async () => {
 
   const eager = await captureError(() =>
     openRegistry(parseRegistrySource(fixture.url, sourceContext), {
-      cliVersion: "0.5.0",
+      cliVersion: "0.5.1",
       cache: memoryCache(),
       items: ["mono"],
     }),
@@ -282,7 +282,7 @@ test("a non-interactive run on an untrusted shadcn Registry fails with the exact
   const options = {
     trustFlags: [],
     interactive: false,
-    cliVersion: "0.5.0",
+    cliVersion: "0.5.1",
     projectDir: "/work/app",
     adapters: { cache: memoryCache(), userConfig: noConfig, env: {} },
   };
@@ -337,7 +337,7 @@ async function servedNamespace(): Promise<{
 test("a Namespace opens through the user config with its headers and records its template", async () => {
   const { fixture, userConfig } = await servedNamespace();
   const registry = await openRegistry(parseRegistrySource("@acme", sourceContext), {
-    cliVersion: "0.5.0",
+    cliVersion: "0.5.1",
     cache: memoryCache(),
     userConfig,
     env: { ACME_TOKEN: "secret-token-value" },
@@ -358,7 +358,7 @@ test("a Namespace item whose variable is unset fails with REGISTRY_ENV_UNSET", a
   const { userConfig } = await servedNamespace();
   const error = await captureError(() =>
     openRegistry(parseRegistrySource("@acme", sourceContext), {
-      cliVersion: "0.5.0",
+      cliVersion: "0.5.1",
       cache: memoryCache(),
       userConfig,
       env: {},
@@ -372,7 +372,7 @@ test("a Namespace item whose variable is unset fails with REGISTRY_ENV_UNSET", a
 test("a Namespace name pointed at another host is not trusted by the Lockfile or a bare --trust", async () => {
   const { userConfig } = await servedNamespace();
   const registry = await openRegistry(parseRegistrySource("@acme", sourceContext), {
-    cliVersion: "0.5.0",
+    cliVersion: "0.5.1",
     cache: memoryCache(),
     userConfig,
     env: { ACME_TOKEN: "secret-token-value" },
@@ -420,7 +420,7 @@ test("a Namespace name pointed at another host is not trusted by the Lockfile or
 test("a Namespace url with a variable in its query keeps the query and never shows the expanded value", async () => {
   const fixture = await served();
   const options = {
-    cliVersion: "0.5.0",
+    cliVersion: "0.5.1",
     cache: memoryCache(),
     userConfig: {
       trustedRegistries: [],

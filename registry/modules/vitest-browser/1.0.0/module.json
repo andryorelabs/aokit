@@ -1,0 +1,95 @@
+{
+  "$schema": "https://aokit.andryore.dev/schema/module/v1.json",
+  "conflicts": ["vitest-react"],
+  "deps": {
+    "devDependencies": {
+      "@vitest/browser-playwright": {
+        "range": "catalog",
+        "target": "web"
+      },
+      "playwright": {
+        "range": "catalog",
+        "target": "web"
+      },
+      "vitest": {
+        "range": "catalog",
+        "target": "web"
+      },
+      "vitest-browser-react": {
+        "range": "catalog",
+        "target": "web"
+      }
+    }
+  },
+  "description": "React component tests in a real Chromium with Vitest browser mode.",
+  "env": [],
+  "extensionPoints": [],
+  "files": [
+    {
+      "from": "files/vitest.browser.config.ts",
+      "ownership": "seed",
+      "target": "web",
+      "to": "vitest.browser.config.ts"
+    },
+    {
+      "from": "files/vitest.browser.setup.ts",
+      "ownership": "seed",
+      "target": "web",
+      "to": "vitest.browser.setup.ts"
+    },
+    {
+      "from": "files/greeting.browser-test.tsx",
+      "ownership": "seed",
+      "target": "web",
+      "to": "src/greeting.browser-test.tsx"
+    }
+  ],
+  "migrations": [],
+  "name": "vitest-browser",
+  "ops": [
+    {
+      "content": "\n## vitest-browser\n\n- `bun run test:browser` runs component tests in Chromium; install it once with `bunx playwright install chromium`.\n- Name them `*.browser-test.tsx`; the unit test command skips that suffix.\n",
+      "file": "AGENTS.md",
+      "op": "appendRegion",
+      "region": "agents",
+      "target": "root"
+    },
+    {
+      "file": "package.json",
+      "op": "mergeJson",
+      "target": "root",
+      "value": {
+        "scripts": {
+          "test:browser": "bun run --cwd {{target:web}} vitest run -c vitest.browser.config.ts"
+        }
+      }
+    },
+    {
+      "file": "knip.json",
+      "op": "mergeJson",
+      "target": "root",
+      "value": {
+        "workspaces": {
+          "{{target:web}}": {
+            "vitest": {
+              "config": ["vitest.config.ts", "vite.config.ts", "vitest.browser.config.ts"]
+            }
+          }
+        }
+      },
+      "when": ["unused-code"]
+    }
+  ],
+  "override": [],
+  "provides": [
+    {
+      "capability": "test-runner:browser",
+      "cardinality": {
+        "max": 1
+      }
+    }
+  ],
+  "requires": ["web:react"],
+  "schemaVersion": 1,
+  "version": "1.0.0"
+}

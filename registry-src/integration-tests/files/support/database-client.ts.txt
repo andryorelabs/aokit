@@ -1,0 +1,5 @@
+/**
+ * The Prisma client factory of the `db` folder. This file is managed, so `aokit layout migrate`
+ * rewrites the path, which it cannot do in a test you own.
+ */
+export { createPrismaClient } from "../../{{target:db}}/database-core";
