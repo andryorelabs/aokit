@@ -108,6 +108,10 @@ An Op is a declarative edit applied at an Extension point or to a file. There ar
 
 Every Op names its `target` (see [Layouts](layouts.md#targets)) and, for code Ops, the Extension point and the version range it supports.
 
+## Test layer Extension point
+
+`playwright` declares `e2e.server`, an `object` Extension point on target `root`: the `contributedServer` object in `e2e/server.ts`. A web base registers under the key `server` how to serve its production build (`command`) and which path answers once it is ready (`readyPath`), behind `when: "e2e"`. The Playwright config reads it and uses it when `CI` is set. `next` is the contributor: it serves `/api/health`, and adds that path to `next.proxy-bypass`. The declarer still runs first, although `playwright` requires the `web` Capability that `next` provides ([resolution order](capabilities.md#resolution-order)).
+
 ## Composed scripts
 
 After every Module has run, the Engine composes the root scripts `check`, `fix` and `ci:local` in the root `package.json` from the scripts that exist there ([ADR 0036](../adr/0036-root-scripts-are-composed-from-module-scripts.md)).
@@ -116,7 +120,7 @@ After every Module has run, the Engine composes the root scripts `check`, `fix` 
 - `fix` runs `format:write`, then `lint:fix`.
 - `ci:local` runs a frozen install, `check`, `lint:docs`, `test` and `lint:commits`. It is written only when `check` or `test` exists.
 
-A script with no part is left out. The three names are reserved: a Module that writes one fails the build. A value the owner already has stays.
+The test layer scripts `test:integration`, `test:browser` and `test:e2e` and the script `db:drift` are in none of the three; the `github-ci` workflow runs each in its own job ([CI/CD](../standards/ci-cd.md)). A script with no part is left out. The three names are reserved: a Module that writes one fails the build. A value the owner already has stays.
 
 ## Skills mirror
 
@@ -126,7 +130,7 @@ With the Capability `agent:codex`, the Engine copies every rendered `.claude/ski
 
 The same inputs must produce the same bytes, so Plans can be hashed, compared and tested.
 
-- **Canonical order.** Modules run in topological order of `requires`; ties break by Module name in Unicode codepoint order ([Capabilities](capabilities.md#resolution-order)).
+- **Canonical order.** Modules run in topological order of `requires` and of Extension points (a declarer runs before the Modules that address it); ties break by Module name in Unicode codepoint order ([Capabilities](capabilities.md#resolution-order)).
 - **Sorted emission.** Any collection the Engine emits (object keys, dependency lists, file list, Lockfile keys) is sorted.
 - **Serial Ops.** Ops run one after another, never in parallel.
 - **Injected environment.** `now`, `random` and `env` come from a context object passed to every Module, never from globals. Tests inject fixed values.
