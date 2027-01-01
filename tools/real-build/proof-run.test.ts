@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test } from "bun:test";
+import { afterEach, describe, expect, spyOn, test } from "bun:test";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -300,6 +300,19 @@ describe.skipIf(process.platform === "win32")("processes", () => {
     const server = startProcess(["sleep", "30"], tmpdir());
     await stopAllProcesses();
     expect(await server.exited).not.toBe(0);
+  });
+
+  test("stop treats the EPERM of a group of exited processes as gone", async () => {
+    const server = startProcess(["true"], tmpdir());
+    const kill = spyOn(process, "kill").mockImplementation(() => {
+      throw Object.assign(new Error("operation not permitted"), { code: "EPERM" });
+    });
+    try {
+      await server.stop();
+    } finally {
+      kill.mockRestore();
+    }
+    expect(await server.exited).toBe(0);
   });
 
   test("stop ends a started process and its children, even one that ignores SIGTERM", async () => {

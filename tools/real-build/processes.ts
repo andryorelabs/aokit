@@ -29,13 +29,17 @@ const interruptedExitCode = 130;
 const running = new Set<() => Promise<void>>();
 let interrupted = false;
 
-/** Signals the group led by `pid` and reports whether it still existed. */
+/**
+ * Signals the group led by `pid` and reports whether it still existed. macOS answers `EPERM`, not
+ * `ESRCH`, for a group that only holds processes which have exited and are not reaped yet.
+ */
 function signalGroup(pid: number, signal: NodeJS.Signals | 0): boolean {
   try {
     process.kill(-pid, signal);
     return true;
   } catch (error) {
-    if (error instanceof Error && "code" in error && error.code === "ESRCH") return false;
+    const code = error instanceof Error && "code" in error ? error.code : undefined;
+    if (code === "ESRCH" || code === "EPERM") return false;
     throw error;
   }
 }

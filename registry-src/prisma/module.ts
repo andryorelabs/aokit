@@ -2,7 +2,7 @@ import { defineModule } from "@aokit/module";
 
 export default defineModule({
   name: "prisma",
-  version: "1.2.0",
+  version: "1.2.1",
   description: "Prisma ORM with a PostgreSQL schema, client and migrations.",
   provides: [
     { capability: "orm", cardinality: { max: 1 } },
@@ -154,6 +154,39 @@ export default defineModule({
       range: "^1",
       element: '"pg"',
       when: "web:app-router",
+    },
+    {
+      op: "mergeJson",
+      target: "root",
+      file: "knip.json",
+      value: {
+        workspaces: {
+          ".": {
+            entry: [
+              "{{target:db}}/client.ts",
+              "{{target:db}}/database.ts",
+              "{{target:db}}/database-core.ts",
+              "{{target:db}}/database-types.ts",
+              "{{target:db}}/prisma.config.ts",
+              "{{target:db}}/prisma/schema.prisma",
+            ],
+          },
+        },
+      },
+      when: "unused-code",
+    },
+    {
+      op: "mergeJson",
+      target: "root",
+      file: "knip.json",
+      value: {
+        workspaces: {
+          "{{target:db}}": {
+            entry: ["client.ts", "database.ts", "database-core.ts", "database-types.ts"],
+          },
+        },
+      },
+      when: "unused-code",
     },
   ],
   extensionPoints: [

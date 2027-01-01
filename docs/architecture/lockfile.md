@@ -194,7 +194,7 @@ The root `AGENTS.md` and `CLAUDE.md` are Region files: they are `managed`, and t
 | `unknown`  | On disk under a Target a Module writes to, but absent from the Lockfile (created by the user), or in the Lockfile with no readable hash. Every `<name>.aokit-new` file is reported as `unknown`. |
 | `volatile` | A file whose bytes are expected to change outside aokit, such as the package-manager lockfile. It is never reported as drift and its content is never merged: the user's version is kept.        |
 
-The states are computed fresh on every run and are **never stored** in the Lockfile. `ejected` files report no drift. Outside git, `unknown` is found by walking the Targets with a fixed exclusion list (`node_modules`, `.git`, `dist`, `.env*`); inside git it comes from `git ls-files --others --exclude-standard`, so ignored files are not reported.
+The states are computed fresh on every run and are **never stored** in the Lockfile. `ejected` files report no drift. Outside git, `unknown` is found by walking the Project, skipping what its `.gitignore` files ignore and a fixed exclusion list (`node_modules`, `.git`, `dist`, `.env*`); inside git it comes from `git ls-files --others --exclude-standard`, so ignored files are not reported.
 
 Three commands use this:
 
