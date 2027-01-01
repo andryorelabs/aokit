@@ -257,7 +257,7 @@ async function waitUntilDead(pid: number): Promise<boolean> {
   return !isAlive(pid);
 }
 
-describe("interrupting the real build", () => {
+describe.skipIf(process.platform === "win32")("interrupting the real build", () => {
   afterEach(resetInterruption);
 
   test("refuses further commands but still runs the cleanup", async () => {
@@ -272,7 +272,7 @@ describe("interrupting the real build", () => {
   });
 });
 
-describe("processes", () => {
+describe.skipIf(process.platform === "win32")("processes", () => {
   const spawnChild = "sleep 30 & echo $!; ";
 
   test.each([

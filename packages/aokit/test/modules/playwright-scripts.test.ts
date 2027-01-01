@@ -117,7 +117,7 @@ test("lint:quarantine names the file and test of each problem and fails", async 
       },
     });
     expect(code).toBe(1);
-    expect(errors).toBe(`e2e/pay.e2e.ts: "pays": ${expired} expired on 2000-01-01\n`);
+    expect(errors).toBe(`${join("e2e", "pay.e2e.ts")}: "pays": ${expired} expired on 2000-01-01\n`);
   });
 });
 

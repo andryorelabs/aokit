@@ -2,7 +2,7 @@ import { defineModule } from "@aokit/module";
 
 export default defineModule({
   name: "vitest",
-  version: "1.1.2",
+  version: "1.1.3",
   description: "Unit tests with Vitest.",
   provides: [
     { capability: "test-runner", cardinality: { max: 1 } },
@@ -19,6 +19,13 @@ export default defineModule({
     },
   },
   ops: [
+    {
+      op: "appendRegion",
+      target: "root",
+      file: ".gitignore",
+      region: "vitest",
+      content: "coverage\n",
+    },
     {
       op: "appendRegion",
       target: "root",

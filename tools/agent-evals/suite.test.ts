@@ -134,7 +134,7 @@ describe("agent command", () => {
     await runSuite(await options({ model: "sonnet", registry: "/registry" }), stub.exec);
 
     const create = stub.commands.find((command) => command.includes("create")) ?? [];
-    expect(create).toContain("/workspace/packages/aokit/src/cli/main.ts");
+    expect(create).toContain(join("/workspace", "packages", "aokit", "src", "cli", "main.ts"));
     expect(create.join(" ")).toContain("--modules next --yes --json --no-git --registry /registry");
     const agent = stub.commands.find((command) => command[0] === "claude") ?? [];
     expect(agent.join(" ")).toContain("-p Do it --output-format stream-json --verbose");
