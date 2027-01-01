@@ -21,6 +21,7 @@
     "test:coverage": "bun tools/coverage/run-tests.ts",
     "build:package": "bun tools/build-package/main.ts",
     "build:binary": "bun tools/build-binary/main.ts",
+    "agent-evals": "bun tools/agent-evals/main.ts",
     "brand:export": "bun tools/brand/brand-export.ts",
     "registry:build": "bun tools/registry-build/main.ts",
     "check:regions": "bun tools/registry-build/region-budget-main.ts",
