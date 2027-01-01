@@ -8,6 +8,7 @@ import { defineModule, parseManifest } from "@aokit/module";
 import { z } from "zod";
 
 import nextSource from "../../../../registry-src/next/module.ts";
+import { checkRegionBudget } from "../../../../tools/registry-build/region-budget.ts";
 import type { EngineModule } from "../../src/engine/index.ts";
 import { buildProject } from "../../src/pipeline/index.ts";
 import { buildSelection, draftCatalog } from "./support/index.ts";
@@ -180,6 +181,21 @@ describe("next", () => {
     expect(ignore).not.toContain("<!--");
   });
 
+  test.each([
+    ["single", "./node_modules/next/dist/docs/"],
+    ["monorepo", "apps/web/node_modules/next/dist/docs/"],
+  ] as const)(
+    "the Region points to the installed docs and names no subfolder (%s)",
+    async (layout, pointer) => {
+      const { plan } = await build(layout);
+      expect(String(plan.vfs.read("AGENTS.md"))).toContain(`\`${pointer}\``);
+    },
+  );
+
+  test("keeps the Region within the budget", () => {
+    expect(checkRegionBudget([next])).toEqual([]);
+  });
+
   test("ships a Skill with valid frontmatter", async () => {
     const { plan } = await build("single");
     expect(String(plan.vfs.read(".claude/skills/next/SKILL.md"))).toMatch(
@@ -276,6 +292,8 @@ const headerSchema = z.object({
 });
 
 const configSchema = z.looseObject({
+  agentRules: z.boolean(),
+  experimental: z.looseObject({ agentUpgrade: z.boolean() }),
   poweredByHeader: z.boolean(),
   transpilePackages: z.array(z.string()),
   headers: z.custom<() => Promise<unknown>>((value) => typeof value === "function"),
@@ -397,6 +415,109 @@ async function reportError(error: unknown) {
     Reflect.deleteProperty(globalThis, "reported");
   }
 }
+
+describe("next dev agent files", () => {
+  afterAll(async () => {
+    await Promise.all(
+      temporaryDirectories.map((directory) => rm(directory, { recursive: true, force: true })),
+    );
+  });
+
+  test.each(["single", "monorepo"] as const)(
+    "turns off the blocks Next writes, also when another Module extends the config (%s)",
+    async (layout) => {
+      const built = await buildWithFixture(layout, {
+        ops: [
+          {
+            op: "registerAt",
+            target: "web",
+            extensionPoint: "next.config",
+            range: "^1",
+            key: "skipTrailingSlashRedirect",
+            expression: "true",
+          },
+          contribution("next.plugins", "async (config) => ({ ...config })"),
+        ],
+      });
+
+      const config = await resolvedConfig(await writeRender(built, layout));
+
+      expect(config).toMatchObject({
+        agentRules: false,
+        experimental: { agentUpgrade: false },
+        skipTrailingSlashRedirect: true,
+      });
+    },
+  );
+});
+
+const healthModuleSchema = z.object({
+  GET: z.custom<() => Response>((value) => typeof value === "function"),
+});
+
+const serverDataSchema = z.object({
+  contributedServer: z.object({
+    server: z.object({ command: z.string(), readyPath: z.string() }).optional(),
+  }),
+});
+
+const proxyBypassSchema = z.object({ proxyBypass: z.array(z.string()) });
+
+describe("next health route", () => {
+  afterAll(async () => {
+    await Promise.all(
+      temporaryDirectories.map((directory) => rm(directory, { recursive: true, force: true })),
+    );
+  });
+
+  test.each(["single", "monorepo"] as const)(
+    "is absent without playwright (%s)",
+    async (layout) => {
+      const built = await build(layout);
+      const directory = await writeRender(built, layout);
+
+      expect(built.plan.vfs.paths().filter((path) => path.includes("health"))).toEqual([]);
+      const { proxyBypass } = await importFrom(join(directory, "src/proxy.ts"), proxyBypassSchema);
+      expect(proxyBypass).toEqual([]);
+    },
+  );
+
+  test.each(["single", "monorepo"] as const)(
+    "is the E2E ready path, skips the proxy and answers ok (%s)",
+    async (layout) => {
+      const built = await build(layout, ["next", "playwright"]);
+      const directory = await writeRender(built, layout);
+      const root = layout === "single" ? directory : join(directory, "..", "..");
+
+      const route = join(directory, "src/app/api/health/route.ts");
+      const { GET } = await importFrom(route, healthModuleSchema);
+      const response = GET();
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({ status: "ok" });
+      expect(await readFile(route, "utf8")).not.toMatch(/\bimport\b|\brequire\(/u);
+
+      const server = await importFrom(join(root, "e2e/server.ts"), serverDataSchema);
+      expect(server.contributedServer.server).toEqual({
+        command: "bun run build && bun run start",
+        readyPath: "/api/health",
+      });
+      const { proxyBypass } = await importFrom(join(directory, "src/proxy.ts"), proxyBypassSchema);
+      expect(proxyBypass).toEqual(["/api/health"]);
+    },
+  );
+
+  test.each(["single", "monorepo"] as const)(
+    "renders the same in either Module order (%s)",
+    async (layout) => {
+      const render = async (names: readonly string[]) => {
+        const { plan } = await build(layout, names);
+        return plan.vfs.paths().map((path) => [path, plan.vfs.read(path)]);
+      };
+
+      expect(await render(["playwright", "next"])).toEqual(await render(["next", "playwright"]));
+    },
+  );
+});
 
 describe("next request pipeline", () => {
   afterAll(async () => {
