@@ -15,7 +15,7 @@ import {
   served,
   snapshotTree,
   temporaryDirectory,
-  registryCopyTimeoutMs,
+  multiCommandTimeoutMs,
 } from "./support.ts";
 
 afterEach(cleanUp);
@@ -70,7 +70,7 @@ test(
     const error: unknown = await result.catch((thrown: unknown) => thrown);
     expect(error).toMatchObject({ code: "REGISTRY_UNTRUSTED" });
   },
-  registryCopyTimeoutMs,
+  multiCommandTimeoutMs,
 );
 
 test(
@@ -119,7 +119,7 @@ test(
       trusted: true,
     });
   },
-  registryCopyTimeoutMs,
+  multiCommandTimeoutMs,
 );
 
 /** The parsed `add` input with every default. */
@@ -145,34 +145,42 @@ async function failureOf(run: Promise<unknown>): Promise<unknown> {
   );
 }
 
-test("add --registry github:…#<other ref> never moves the Pin of the primary Registry", async () => {
-  const { adapters } = await githubFixture();
-  const { directory, context, result } = await createFromGithub(adapters, ["github:acme/mods"]);
-  await result;
-  const before = await snapshotTree(directory);
-  const error = await failureOf(
-    runAdd(context, addInput(directory, ["knip"], "github:acme/mods#v2"), adapters),
-  );
-  expect(error).toMatchObject({ code: "INVALID_INPUT" });
-  expect(String(Reflect.get(Object(error), "fix"))).toContain("update --registry");
-  expect(await snapshotTree(directory)).toEqual(before);
-});
+test(
+  "add --registry github:…#<other ref> never moves the Pin of the primary Registry",
+  async () => {
+    const { adapters } = await githubFixture();
+    const { directory, context, result } = await createFromGithub(adapters, ["github:acme/mods"]);
+    await result;
+    const before = await snapshotTree(directory);
+    const error = await failureOf(
+      runAdd(context, addInput(directory, ["knip"], "github:acme/mods#v2"), adapters),
+    );
+    expect(error).toMatchObject({ code: "INVALID_INPUT" });
+    expect(String(Reflect.get(Object(error), "fix"))).toContain("update --registry");
+    expect(await snapshotTree(directory)).toEqual(before);
+  },
+  multiCommandTimeoutMs,
+);
 
-test("add --registry github:…#<other ref> never moves the Pin of a secondary Registry", async () => {
-  const { adapters } = await githubFixture();
-  const context = await isolatedContext();
-  const project = await createBundledProject(context);
-  await runAdd(context, addInput(project, ["knip"], "github:acme/mods#v1"), adapters);
-  const pinned = await readLockfileJson(project);
-  expect(pinned.registries.acme?.source).toBe(`github:acme/mods#${v1}`);
-  const before = await snapshotTree(project);
-  const error = await failureOf(
-    runAdd(context, addInput(project, ["docker"], "github:acme/mods#v2"), adapters),
-  );
-  expect(error).toMatchObject({ code: "INVALID_INPUT" });
-  expect(await snapshotTree(project)).toEqual(before);
-  await runAdd(context, addInput(project, ["docker"], "github:acme/mods#v1"), adapters);
-  const after = await readLockfileJson(project);
-  expect(after.registries.acme?.source).toBe(`github:acme/mods#${v1}`);
-  expect(after.modules.docker?.registry).toBe("acme");
-});
+test(
+  "add --registry github:…#<other ref> never moves the Pin of a secondary Registry",
+  async () => {
+    const { adapters } = await githubFixture();
+    const context = await isolatedContext();
+    const project = await createBundledProject(context);
+    await runAdd(context, addInput(project, ["knip"], "github:acme/mods#v1"), adapters);
+    const pinned = await readLockfileJson(project);
+    expect(pinned.registries.acme?.source).toBe(`github:acme/mods#${v1}`);
+    const before = await snapshotTree(project);
+    const error = await failureOf(
+      runAdd(context, addInput(project, ["docker"], "github:acme/mods#v2"), adapters),
+    );
+    expect(error).toMatchObject({ code: "INVALID_INPUT" });
+    expect(await snapshotTree(project)).toEqual(before);
+    await runAdd(context, addInput(project, ["docker"], "github:acme/mods#v1"), adapters);
+    const after = await readLockfileJson(project);
+    expect(after.registries.acme?.source).toBe(`github:acme/mods#${v1}`);
+    expect(after.modules.docker?.registry).toBe("acme");
+  },
+  multiCommandTimeoutMs,
+);
