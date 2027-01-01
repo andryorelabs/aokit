@@ -2,11 +2,26 @@ import { defineModule } from "@aokit/module";
 
 export default defineModule({
   name: "axe",
-  version: "1.0.1",
+  version: "1.1.0",
   description: "Accessibility checks with axe-core for your Playwright end-to-end tests.",
   provides: [{ capability: "a11y-test", cardinality: { max: 1 } }],
   requires: ["e2e"],
-  files: [{ from: "files/a11y.e2e.ts", to: "e2e/a11y.e2e.ts", target: "root", ownership: "seed" }],
+  files: [
+    {
+      from: "files/e2e/accessibility.ts",
+      to: "e2e/accessibility.ts",
+      target: "root",
+      ownership: "managed",
+    },
+    {
+      from: "files/e2e/accessibility-report.ts",
+      to: "e2e/accessibility-report.ts",
+      target: "root",
+      ownership: "managed",
+    },
+    { from: "files/e2e/a11y.e2e.ts.txt", to: "e2e/a11y.e2e.ts", target: "root", ownership: "seed" },
+    { from: "files/ACCESSIBILITY.md", to: "ACCESSIBILITY.md", target: "root", ownership: "seed" },
+  ],
   deps: {
     devDependencies: {
       "@axe-core/playwright": { range: "catalog" },
@@ -19,7 +34,7 @@ export default defineModule({
       file: "AGENTS.md",
       region: "agents",
       content:
-        "\n## axe\n\nAxe checks pages for accessibility violations inside the Playwright suite.\n\nKey files:\n\n- `e2e/a11y.e2e.ts`: a starter accessibility spec run by `bun run test:e2e`, yours to extend.\n",
+        "\n## axe\n\n- Check each page and changed state with `expectAccessible(page)` from `e2e/accessibility.ts`.\n- Fix a violation at any impact; exempt a rule only with a reason.\n- Automated checks are partial: do the manual checks in `ACCESSIBILITY.md` for new UI.\n",
     },
   ],
 });
