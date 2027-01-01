@@ -70,6 +70,8 @@ type Outcome = Pick<RunRecord, "status" | "costUsd" | "turns" | "detail">;
 interface AgentResult {
   readonly costUsd: number;
   readonly turns: number;
+  /** The agent ended in an error other than its own budget stop, so there is no work to grade. */
+  readonly failed: boolean;
 }
 
 /** The most a suite can spend. */
@@ -205,7 +207,9 @@ function readAgentResult(output: string): AgentResult | undefined {
       "num_turns" in message &&
       typeof message.num_turns === "number"
     ) {
-      return { costUsd: message.total_cost_usd, turns: message.num_turns };
+      const stoppedByBudget = "subtype" in message && message.subtype === "error_max_budget_usd";
+      const failed = "is_error" in message && message.is_error === true && !stoppedByBudget;
+      return { costUsd: message.total_cost_usd, turns: message.num_turns, failed };
     }
   }
   return undefined;
@@ -254,7 +258,11 @@ async function runOnce(
     const detail = "the agent printed no result; the whole run budget is counted as spent";
     return { status: "run-error", costUsd: budgetUsd, turns: 0, detail };
   }
-  return { ...result, ...(await grade(task, project)) };
+  const { failed, ...spent } = result;
+  if (failed) {
+    return { status: "run-error", ...spent, detail: "the agent ended in an error" };
+  }
+  return { ...spent, ...(await grade(task, project)) };
 }
 
 async function writeReport(report: SuiteReport): Promise<void> {

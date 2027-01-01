@@ -216,6 +216,46 @@ describe("report", () => {
   });
 });
 
+function errorLine(subtype: string): string {
+  return JSON.stringify({
+    type: "result",
+    subtype,
+    is_error: true,
+    total_cost_usd: 0.5,
+    num_turns: 1,
+  });
+}
+
+describe("agent error results", () => {
+  test("reports an API error result as a run error without grading it", async () => {
+    let graded = 0;
+    const task: SeededTask = {
+      ...passing,
+      grade: () => {
+        graded += 1;
+        return Promise.resolve({ pass: true, detail: "ok" });
+      },
+    };
+
+    const report = await runSuite(
+      await options({ tasks: [task] }),
+      stubExec(() => errorLine("success")).exec,
+    );
+
+    expect(report.runs[0]).toMatchObject({ status: "run-error", costUsd: 0.5, turns: 1 });
+    expect(graded).toBe(0);
+  });
+
+  test("grades a run that its budget stopped", async () => {
+    const report = await runSuite(
+      await options(),
+      stubExec(() => errorLine("error_max_budget_usd")).exec,
+    );
+
+    expect(report.runs[0]).toMatchObject({ status: "passed", costUsd: 0.5 });
+  });
+});
+
 describe("budgets", () => {
   test("starts no run after the total is spent and caps each run by what is left", async () => {
     const stub = stubExec(() => resultLine(0.75, 2));
