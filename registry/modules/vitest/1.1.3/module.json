@@ -1,0 +1,78 @@
+{
+  "$schema": "https://aokit.andryore.dev/schema/module/v1.json",
+  "conflicts": [],
+  "deps": {
+    "devDependencies": {
+      "@vitest/coverage-v8": {
+        "range": "catalog"
+      },
+      "vitest": {
+        "range": "catalog"
+      }
+    }
+  },
+  "description": "Unit tests with Vitest.",
+  "env": [],
+  "extensionPoints": [],
+  "files": [
+    {
+      "from": "files/vitest.config.ts",
+      "ownership": "seed",
+      "target": "root",
+      "to": "vitest.config.ts"
+    },
+    {
+      "from": "files/smoke.test.ts",
+      "ownership": "seed",
+      "target": "root",
+      "to": "tests/smoke.test.ts"
+    }
+  ],
+  "migrations": [],
+  "name": "vitest",
+  "ops": [
+    {
+      "content": "coverage\n",
+      "file": ".gitignore",
+      "op": "appendRegion",
+      "region": "vitest",
+      "target": "root"
+    },
+    {
+      "content": "\n## vitest\n\n- `bun run test` runs the unit tests once.\n- `bun run test:coverage` runs them with V8 coverage.\n",
+      "file": "AGENTS.md",
+      "op": "appendRegion",
+      "region": "agents",
+      "target": "root"
+    },
+    {
+      "file": "package.json",
+      "op": "mergeJson",
+      "target": "root",
+      "value": {
+        "scripts": {
+          "test": "vitest run",
+          "test:coverage": "vitest run --coverage"
+        }
+      }
+    }
+  ],
+  "override": [],
+  "provides": [
+    {
+      "capability": "test-runner",
+      "cardinality": {
+        "max": 1
+      }
+    },
+    {
+      "capability": "test-runner:vitest",
+      "cardinality": {
+        "max": 1
+      }
+    }
+  ],
+  "requires": [],
+  "schemaVersion": 1,
+  "version": "1.1.3"
+}

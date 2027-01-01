@@ -17,7 +17,7 @@ import {
   serveRegistry,
 } from "./served-registry.ts";
 
-const context = { cliVersion: "0.5.0" };
+const context = { cliVersion: "0.5.1" };
 const servers: ServedRegistry[] = [];
 const fixtureIndexShape = z.looseObject({
   release: z.string(),

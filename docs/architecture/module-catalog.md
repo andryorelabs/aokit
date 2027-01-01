@@ -177,6 +177,10 @@ Release `2026.12.4` publishes the Next.js stack Modules at parity: `better-auth`
 
 Release `2026.12.5` publishes the agent base of spec AO-4180: the new `agent-hooks`, `agent-setup`, `codex` and `emet` Modules at 1.0.0, and a new minor or patch version of every Module the spec changed. Its Catalog, `registry-src/catalog/2026.12.5.json`, keeps the dependencies and pin groups of `2026.12.4`; all Catalog fragments are deleted. The composed root scripts and the skills mirror live in the Engine, so the index requires CLI `0.5.0`.
 
+## Added in Release 2027.1.0
+
+Release `2027.1.0` publishes the test layers of spec AO-4196: the new `integration-tests` and `vitest-browser` Modules at 1.0.0, new minor versions of `axe`, `bun-test`, `github-ci`, `next`, `playwright` and `prisma`, and `vitest` 1.1.3. Its Catalog, `registry-src/catalog/2027.1.0.json`, keeps the dependencies and pin groups of `2026.12.5`; all Catalog fragments are deleted. CLI `0.5.1` orders a Module that contributes to an Extension point after the Module that declares it, so the index requires it.
+
 ## Consistency checks
 
 Every row above should satisfy, and a reviewer can check mechanically:

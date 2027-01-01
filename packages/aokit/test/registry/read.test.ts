@@ -20,7 +20,7 @@ import {
 import { registryIndexSchema } from "../../src/registry/schema.ts";
 import { parseJsonRecord } from "../helpers/registry-json.ts";
 
-const options = { cliVersion: "0.5.0" };
+const options = { cliVersion: "0.5.1" };
 const loadedScriptSchema = z.object({
   default: z.custom<(input: unknown) => unknown>((value) => typeof value === "function"),
 });
@@ -135,7 +135,7 @@ test("a minCliVersion above the CLI version fails telling the user to update the
   const error = await captureError(() => readLocalRegistry(root, options));
   expect(error.code).toBe("REGISTRY_CLI_TOO_OLD");
   expect(error.message).toContain('"official"');
-  expect(error.message).toContain("expected >= 0.6.0, actual 0.5.0");
+  expect(error.message).toContain("expected >= 0.6.0, actual 0.5.1");
   expect(error.fix).toContain("Update the aokit CLI");
   expect(error.fix).toContain("bunx aokit@0.6.0");
   expect(error.fix).toContain("https://github.com/andryorelabs/aokit/releases");
@@ -144,9 +144,9 @@ test("a minCliVersion above the CLI version fails telling the user to update the
 test("a pre-release CLI of the minCliVersion core version reads the Registry", async () => {
   const root = await builtRegistry();
   await editJson(join(root, "index.json"), (index) => {
-    index.minCliVersion = "0.5.0";
+    index.minCliVersion = "0.5.1";
   });
-  const registry = await readLocalRegistry(root, { cliVersion: "0.5.0-next.0" });
+  const registry = await readLocalRegistry(root, { cliVersion: "0.5.1-next.0" });
   expect(registry.name).toBe("official");
 });
 
@@ -155,9 +155,9 @@ test("a pre-release CLI below the minCliVersion core version still fails", async
   await editJson(join(root, "index.json"), (index) => {
     index.minCliVersion = "0.6.0";
   });
-  const error = await captureError(() => readLocalRegistry(root, { cliVersion: "0.5.0-next.0" }));
+  const error = await captureError(() => readLocalRegistry(root, { cliVersion: "0.5.1-next.0" }));
   expect(error.code).toBe("REGISTRY_CLI_TOO_OLD");
-  expect(error.message).toContain("expected >= 0.6.0, actual 0.5.0-next.0");
+  expect(error.message).toContain("expected >= 0.6.0, actual 0.5.1-next.0");
 });
 
 test("a CLI at or above minCliVersion reads the Registry", async () => {
@@ -270,8 +270,8 @@ test("an invalid renames.json fails naming the file", async () => {
 test("the committed first-party Registry reads cleanly", async () => {
   const registry = await readLocalRegistry(join(import.meta.dir, "../../../../registry"), options);
   expect(registry.name).toBe("official");
-  expect(registry.release).toBe("2026.12.5");
-  expect(registry.currentCatalog.release).toBe("2026.12.5");
+  expect(registry.release).toBe("2027.1.0");
+  expect(registry.currentCatalog.release).toBe("2027.1.0");
 });
 
 async function bumpedRegistry(): Promise<string> {

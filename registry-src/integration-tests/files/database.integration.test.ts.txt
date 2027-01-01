@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { createPrismaClient } from "../{{target:db}}/database-core";
+import { createPrismaClient } from "./support/database-client";
 import { withTestDatabase } from "./support/integration-database";
 
 test("a test database has the committed migrations and answers queries", async () => {

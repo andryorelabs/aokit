@@ -23,6 +23,12 @@ export default defineModule({
       ownership: "managed",
     },
     {
+      from: "files/support/database-client.ts.txt",
+      to: "tests/support/database-client.ts",
+      target: "root",
+      ownership: "managed",
+    },
+    {
       from: "files/support/integration-database.ts",
       to: "tests/support/integration-database.ts",
       target: "root",

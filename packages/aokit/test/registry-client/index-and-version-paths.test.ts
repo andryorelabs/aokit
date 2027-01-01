@@ -39,7 +39,7 @@ function computeModuleIntegrity(manifestText: string, files: ReadonlyMap<string,
   return `sha256-${hash.digest("hex")}`;
 }
 
-const context = { cliVersion: "0.5.0" };
+const context = { cliVersion: "0.5.1" };
 const sourceContext = { projectDir: "/work/app", bundledRegistryPath: "/unused" };
 
 afterEach(removeTemporaryDirectories);
