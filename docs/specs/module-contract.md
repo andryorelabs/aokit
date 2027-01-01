@@ -41,3 +41,11 @@ Source: #AO-4168 S1
 - WHEN Module `a` has an Op guarded by `when: web` on a point declared by Module `z`, and both are selected THEN `z` comes before `a` and the edit is applied
 - WHEN `z` is absent THEN `a` resolves and renders without the edit
 - WHEN the added edges form a cycle THEN resolution fails with `dependency_cycle`.
+
+### Requirement: Registry build enforces the Region budget
+
+Source: #AO-4196 S2
+
+#### Scenario: Registry build enforces the Region budget
+
+- WHEN the Registry is built with a Region of 7 content lines, more than 700 characters or a `Key files` list THEN the build fails and names the Module, the measured value and the limit, and every current Module passes
