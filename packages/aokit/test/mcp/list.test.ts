@@ -41,11 +41,11 @@ describe("list tool", () => {
     expect([...(tool?.inputSchema.required ?? [])].toSorted()).toEqual(["registry", "trust"]);
   });
 
-  test("returns the 58 Modules of the bundled Registry", async () => {
+  test("returns the 60 Modules of the bundled Registry", async () => {
     const client = await connectClient();
     const result = await callTool(client, "list", { registry: null, trust: null });
     expect(result.ok).toBe(true);
-    expect(result.data?.modules).toHaveLength(58);
+    expect(result.data?.modules).toHaveLength(60);
   });
 
   test("returns the descriptions of a given Registry", async () => {

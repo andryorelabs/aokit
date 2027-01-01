@@ -1,0 +1,63 @@
+{
+  "$schema": "https://aokit.andryore.dev/schema/module/v1.json",
+  "conflicts": [],
+  "deps": {
+    "devDependencies": {
+      "@axe-core/playwright": {
+        "range": "catalog"
+      }
+    }
+  },
+  "description": "Accessibility checks with axe-core for your Playwright end-to-end tests.",
+  "env": [],
+  "extensionPoints": [],
+  "files": [
+    {
+      "from": "files/e2e/accessibility.ts",
+      "ownership": "managed",
+      "target": "root",
+      "to": "e2e/accessibility.ts"
+    },
+    {
+      "from": "files/e2e/accessibility-report.ts",
+      "ownership": "managed",
+      "target": "root",
+      "to": "e2e/accessibility-report.ts"
+    },
+    {
+      "from": "files/e2e/a11y.e2e.ts.txt",
+      "ownership": "seed",
+      "target": "root",
+      "to": "e2e/a11y.e2e.ts"
+    },
+    {
+      "from": "files/ACCESSIBILITY.md",
+      "ownership": "seed",
+      "target": "root",
+      "to": "ACCESSIBILITY.md"
+    }
+  ],
+  "migrations": [],
+  "name": "axe",
+  "ops": [
+    {
+      "content": "\n## axe\n\n- Check each page and changed state with `expectAccessible(page)` from `e2e/accessibility.ts`.\n- Fix a violation at any impact; exempt a rule only with a reason.\n- Automated checks are partial: do the manual checks in `ACCESSIBILITY.md` for new UI.\n",
+      "file": "AGENTS.md",
+      "op": "appendRegion",
+      "region": "agents",
+      "target": "root"
+    }
+  ],
+  "override": [],
+  "provides": [
+    {
+      "capability": "a11y-test",
+      "cardinality": {
+        "max": 1
+      }
+    }
+  ],
+  "requires": ["e2e"],
+  "schemaVersion": 1,
+  "version": "1.1.0"
+}

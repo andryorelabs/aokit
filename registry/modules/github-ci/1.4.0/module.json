@@ -1,0 +1,196 @@
+{
+  "$schema": "https://aokit.andryore.dev/schema/module/v1.json",
+  "answers": {
+    "trunk": {
+      "choices": ["main", "develop"],
+      "default": "main",
+      "message": "Trunk branch that pull requests target",
+      "type": "select"
+    }
+  },
+  "conflicts": [],
+  "deps": {
+    "devDependencies": {
+      "@types/bun": {
+        "range": "catalog",
+        "target": "root"
+      }
+    }
+  },
+  "description": "GitHub Actions workflows for CI, commit and PR title linting, markdown link checks, security analysis and labels.",
+  "env": [],
+  "extensionPoints": [],
+  "files": [
+    {
+      "from": "files/workflows/ci.yml",
+      "ownership": "managed",
+      "target": "root",
+      "to": ".github/workflows/ci.yml"
+    },
+    {
+      "from": "files/workflows/codeql.yml",
+      "ownership": "managed",
+      "target": "root",
+      "to": ".github/workflows/codeql.yml"
+    },
+    {
+      "from": "files/workflows/scorecard.yml",
+      "ownership": "managed",
+      "target": "root",
+      "to": ".github/workflows/scorecard.yml"
+    },
+    {
+      "from": "files/workflows/lint-pr.yml",
+      "ownership": "managed",
+      "target": "root",
+      "to": ".github/workflows/lint-pr.yml"
+    },
+    {
+      "from": "files/workflows/lint-workflows.yml",
+      "ownership": "managed",
+      "target": "root",
+      "to": ".github/workflows/lint-workflows.yml"
+    },
+    {
+      "from": "files/workflows/lint-docs.yml",
+      "ownership": "managed",
+      "target": "root",
+      "to": ".github/workflows/lint-docs.yml"
+    },
+    {
+      "from": "files/workflows/labels.yml",
+      "ownership": "managed",
+      "target": "root",
+      "to": ".github/workflows/labels.yml"
+    },
+    {
+      "from": "files/scripts/plan-layers.ts",
+      "ownership": "managed",
+      "target": "root",
+      "to": "scripts/ci/plan-layers.ts"
+    },
+    {
+      "from": "files/scripts/lint-docs.ts",
+      "ownership": "managed",
+      "target": "root",
+      "to": "scripts/ci/lint-docs.ts"
+    },
+    {
+      "from": "files/scripts.tsconfig.json",
+      "ownership": "seed",
+      "target": "root",
+      "to": "scripts/ci/tsconfig.json"
+    },
+    {
+      "from": "files/labels.yml",
+      "ownership": "seed",
+      "target": "root",
+      "to": ".github/labels.yml"
+    },
+    {
+      "from": "files/pull_request_template.md",
+      "ownership": "seed",
+      "target": "root",
+      "to": ".github/PULL_REQUEST_TEMPLATE.md"
+    },
+    {
+      "from": "files/issue-config.yml",
+      "ownership": "seed",
+      "target": "root",
+      "to": ".github/ISSUE_TEMPLATE/config.yml"
+    },
+    {
+      "from": "files/bug_report.yml",
+      "ownership": "seed",
+      "target": "root",
+      "to": ".github/ISSUE_TEMPLATE/bug_report.yml"
+    },
+    {
+      "from": "files/feature_request.yml",
+      "ownership": "seed",
+      "target": "root",
+      "to": ".github/ISSUE_TEMPLATE/feature_request.yml"
+    }
+  ],
+  "migrations": [],
+  "name": "github-ci",
+  "ops": [
+    {
+      "file": ".github/workflows/ci.yml",
+      "op": "mergeYaml",
+      "target": "root",
+      "value": {
+        "on": {
+          "push": {
+            "branches": ["{{trunk}}"]
+          }
+        }
+      }
+    },
+    {
+      "file": ".github/workflows/codeql.yml",
+      "op": "mergeYaml",
+      "target": "root",
+      "value": {
+        "on": {
+          "push": {
+            "branches": ["{{trunk}}"]
+          }
+        }
+      }
+    },
+    {
+      "file": ".github/workflows/lint-workflows.yml",
+      "op": "mergeYaml",
+      "target": "root",
+      "value": {
+        "on": {
+          "push": {
+            "branches": ["{{trunk}}"]
+          }
+        }
+      }
+    },
+    {
+      "file": ".github/workflows/labels.yml",
+      "op": "mergeYaml",
+      "target": "root",
+      "value": {
+        "on": {
+          "push": {
+            "branches": ["{{trunk}}"]
+          }
+        }
+      }
+    },
+    {
+      "content": "\n## github-ci\n\n- The required check \"CI passed\" covers `check`, `test`, `lint:commits` and each layer the root scripts have: `test:integration`, `test:browser`, `test:e2e`, `db:drift`.\n- Database layers start Postgres with `db:up`. No CI job gets secrets.\n- `bun run lint:docs` checks Markdown links and anchors offline, as CI does.\n- Pin every action by commit SHA. Pull request jobs run on `BLACKSMITH_RUNNER` when it is set.\n- Pushes to `main` and to the trunk `{{trunk}}` run CI.\n",
+      "file": "AGENTS.md",
+      "op": "appendRegion",
+      "region": "agents",
+      "target": "root"
+    },
+    {
+      "file": "package.json",
+      "op": "mergeJson",
+      "target": "root",
+      "value": {
+        "scripts": {
+          "lint:docs": "bun scripts/ci/lint-docs.ts"
+        }
+      }
+    }
+  ],
+  "override": [],
+  "provides": [
+    {
+      "capability": "ci",
+      "cardinality": {
+        "max": 1
+      }
+    }
+  ],
+  "requires": [],
+  "schemaVersion": 1,
+  "version": "1.4.0"
+}

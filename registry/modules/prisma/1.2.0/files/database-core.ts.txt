@@ -1,0 +1,47 @@
+import { PrismaPg } from "@prisma/adapter-pg";
+
+import { PrismaClient } from "./generated/client";
+
+const defaultPoolMax = 10;
+
+/**
+ * Reads the pool cap from `DATABASE_POOL_MAX`, 10 when it is unset or empty.
+ */
+function poolMaxFromEnv(): number {
+  const value = process.env.DATABASE_POOL_MAX;
+  if (value === undefined || value === "") {
+    return defaultPoolMax;
+  }
+  const poolMax = Number(value);
+  if (!Number.isInteger(poolMax) || poolMax < 1) {
+    throw new Error("DATABASE_POOL_MAX must be a positive integer.");
+  }
+  return poolMax;
+}
+
+/**
+ * Builds a `PrismaClient` on the `pg` driver adapter with a capped connection pool.
+ *
+ * @param connectionString - The Postgres connection string, usually `DATABASE_URL`.
+ * @param options - `max` caps the pool of this client; it defaults to `DATABASE_POOL_MAX`.
+ */
+export function createPrismaClient(
+  connectionString: string,
+  options: { max?: number } = {},
+): PrismaClient {
+  const max = options.max ?? poolMaxFromEnv();
+  return new PrismaClient({ adapter: new PrismaPg({ connectionString, max }) });
+}
+
+const globalStore: typeof globalThis & { prisma?: PrismaClient } = globalThis;
+
+/**
+ * The shared client of this process, connected to `DATABASE_URL` on its first query. Development
+ * reloads reuse it, so they do not open a new pool each time.
+ */
+export const prisma: PrismaClient =
+  globalStore.prisma ?? createPrismaClient(process.env.DATABASE_URL ?? "");
+
+if (process.env.NODE_ENV !== "production") {
+  globalStore.prisma = prisma;
+}

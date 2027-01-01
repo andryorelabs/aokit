@@ -285,7 +285,11 @@ test.each([
   async (layout, dbPath, extra) => {
     const vfs = await render([...selection, ...extra], layout);
     const example = String(vfs.read("tests/database.integration.test.ts"));
-    expect(example).toContain(`from "../${dbPath}/database-core"`);
+    expect(example).toContain('from "./support/database-client"');
+    expect(String(vfs.read("tests/support/database-client.ts"))).toContain(
+      `from "../../${dbPath}/database-core"`,
+    );
+    expect(vfs.get("tests/support/database-client.ts")?.ownership).toBe("managed");
     expect(vfs.get("tests/database.integration.test.ts")?.ownership).toBe("seed");
     expect(vfs.get("tests/support/integration-database.ts")?.ownership).toBe("managed");
     expect(vfs.get("tests/support/database-clones.ts")?.ownership).toBe("managed");

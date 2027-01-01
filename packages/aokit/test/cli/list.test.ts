@@ -77,7 +77,7 @@ describe("aokit list", () => {
     expect(result.exitCode).toBe(0);
     const envelope = listEnvelope.parse(parseJson(result.stdout));
     expect(envelope.ok).toBe(true);
-    expect(envelope.data.modules).toHaveLength(58);
+    expect(envelope.data.modules).toHaveLength(60);
     for (const entry of envelope.data.modules) {
       expect(entry.version).toMatch(/^\d+\.\d+\.\d+/);
     }
