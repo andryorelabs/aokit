@@ -66,11 +66,14 @@ export const headers: HeaderRule[] = [
 export const transpilePackages: string[] = [];
 
 /**
- * The base Next configuration.
+ * The base Next configuration. `agentRules` and `experimental.agentUpgrade` are off so `next dev`
+ * leaves the agent files alone; `AGENTS.md` already points to the installed docs.
  */
 export const nextConfig: NextConfig = {
   reactCompiler: true,
   poweredByHeader: false,
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   transpilePackages,
   headers: () => Promise.resolve(headers),
   rewrites: () => Promise.resolve(rewrites),
