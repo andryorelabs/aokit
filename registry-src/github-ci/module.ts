@@ -24,7 +24,7 @@ const pushOnTrunk = (workflow: string) => ({
 
 export default defineModule({
   name: "github-ci",
-  version: "1.3.0",
+  version: "1.4.0",
   description:
     "GitHub Actions workflows for CI, commit and PR title linting, markdown link checks, security analysis and labels.",
   provides: [{ capability: "ci", cardinality: { max: 1 } }],
@@ -44,12 +44,20 @@ export default defineModule({
     managed("workflows/lint-workflows.yml", ".github/workflows/lint-workflows.yml"),
     managed("workflows/lint-docs.yml", ".github/workflows/lint-docs.yml"),
     managed("workflows/labels.yml", ".github/workflows/labels.yml"),
+    managed("scripts/plan-layers.ts", "scripts/ci/plan-layers.ts"),
+    managed("scripts/lint-docs.ts", "scripts/ci/lint-docs.ts"),
+    seed("scripts.tsconfig.json", "scripts/ci/tsconfig.json"),
     seed("labels.yml", ".github/labels.yml"),
     seed("pull_request_template.md", ".github/PULL_REQUEST_TEMPLATE.md"),
     seed("issue-config.yml", ".github/ISSUE_TEMPLATE/config.yml"),
     seed("bug_report.yml", ".github/ISSUE_TEMPLATE/bug_report.yml"),
     seed("feature_request.yml", ".github/ISSUE_TEMPLATE/feature_request.yml"),
   ],
+  deps: {
+    devDependencies: {
+      "@types/bun": { range: "catalog", target: "root" },
+    },
+  },
   ops: [
     pushOnTrunk("ci"),
     pushOnTrunk("codeql"),
@@ -61,7 +69,13 @@ export default defineModule({
       file: "AGENTS.md",
       region: "agents",
       content:
-        '\n## github-ci\n\nGitHub Actions workflows with every action pinned by commit SHA. Package scripts run with `--if-present` and the commit lint job skips its work without a commitlint configuration, so the workflows work for any selection. Jobs on the pull request path run on the `BLACKSMITH_RUNNER` repository variable when it is set and on `ubuntu-latest` otherwise. A superseded run is cancelled only on a pull request. The trunk is `{{trunk}}`: CI, CodeQL, workflow lint and label sync run on a push to `main` and to the trunk; Scorecard runs on `main` only.\n\nKey files:\n\n- `.github/workflows/ci.yml`: job "check" runs `bun run check` and `bun run test`, each only when the Project has that script; job "Commitlint" lints the commits of a pull request when the Project has a commitlint configuration; job "CI passed" fails when either one fails or is cancelled.\n- `.github/workflows/codeql.yml`, `scorecard.yml`: security analysis on public repositories.\n- `.github/workflows/lint-pr.yml`: job "Validate PR title", conventional PR titles.\n- `.github/workflows/lint-workflows.yml`: job "actionlint + zizmor".\n- `.github/workflows/lint-docs.yml`: job "Check markdown links", lychee over every markdown file, offline, with heading anchors.\n- `.github/workflows/labels.yml` and `.github/labels.yml`: job "Sync labels", the label set, synced on a push.\n- `.github/PULL_REQUEST_TEMPLATE.md` and `.github/ISSUE_TEMPLATE/`: templates you own.\n',
+        '\n## github-ci\n\n- The required check "CI passed" covers `check`, `test`, `lint:commits` and each layer the root scripts have: `test:integration`, `test:browser`, `test:e2e`, `db:drift`.\n- Database layers start Postgres with `db:up`. No CI job gets secrets.\n- `bun run lint:docs` checks Markdown links and anchors offline, as CI does.\n- Pin every action by commit SHA. Pull request jobs run on `BLACKSMITH_RUNNER` when it is set.\n- Pushes to `main` and to the trunk `{{trunk}}` run CI.\n',
+    },
+    {
+      op: "mergeJson",
+      target: "root",
+      file: "package.json",
+      value: { scripts: { "lint:docs": "bun scripts/ci/lint-docs.ts" } },
     },
   ],
 });

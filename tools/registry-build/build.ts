@@ -20,6 +20,7 @@ import {
   releaseModulesSchema,
   yankedListSchema,
 } from "../../packages/aokit/src/registry/schema.ts";
+import { checkRegionBudget } from "./region-budget.ts";
 
 /**
  * Name of the first-party Registry, recorded in the Lockfile `registry` field.
@@ -539,9 +540,19 @@ async function isUnpublishedVersion(
   return !Object.hasOwn(published.versions, manifest.version);
 }
 
+function validateRegionBudget(manifests: readonly ModuleManifest[]): void {
+  const problems = checkRegionBudget(manifests).map(
+    ({ module, rule, actual, limit }) => `${module}: ${rule} is ${actual}, limit ${limit}`,
+  );
+  if (problems.length > 0) {
+    throw new Error(`registry:build: Region budget exceeded\n${problems.join("\n")}`);
+  }
+}
+
 /**
- * Fails when a `conflicts` entry of any Module names neither a Module in the Registry nor a
- * Capability one of them provides, so a typo or a removed Module cannot linger unnoticed.
+ * Fails when a Region of any Module breaks the Region budget (ADR 0034), or when a `conflicts` entry
+ * names neither a Module in the Registry nor a Capability one of them provides, so a typo or a
+ * removed Module cannot linger unnoticed.
  */
 async function validateManifests(
   sourceDir: string,
@@ -552,6 +563,7 @@ async function validateManifests(
       async (name) => (await compileModule(join(sourceDir, name, moduleSourceFile))).manifest,
     ),
   );
+  validateRegionBudget(manifests);
   const known = new Set<string>();
   for (const manifest of manifests) {
     known.add(manifest.name);

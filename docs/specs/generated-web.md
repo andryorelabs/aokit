@@ -208,3 +208,27 @@ Source: #AO-4168 S12
 - WHEN no prefix is listed THEN the gate never redirects
 - WHEN `/dashboard` is listed and there is no session cookie THEN it redirects to `/sign-in?callbackUrl=<path and query>`
 - WHEN better-auth renders THEN `auth-core.ts` does not import `server-only`, `auth` replaces `@better-auth/cli`, and `renames.json` maps the old auth path.
+
+### Requirement: Regions point to installed docs
+
+Source: #AO-4196 S3
+
+#### Scenario: Regions point to installed docs
+
+- WHEN a Project with `next`, `trigger-dev` or `posthog` is installed THEN each docs path named in its Region exists in the installed package
+
+### Requirement: next dev leaves agent files unchanged
+
+Source: #AO-4196 S4
+
+#### Scenario: next dev leaves agent files unchanged
+
+- WHEN `next dev` starts in a generated Project THEN `AGENTS.md` is byte-identical, no other `AGENTS.md` appears, and `aokit doctor` reports no drift
+
+### Requirement: E2E waits for a declared ready path
+
+Source: #AO-4196 S12
+
+#### Scenario: E2E waits for a declared ready path
+
+- WHEN `next` and `playwright` are both selected, in any order, THEN the server data has ready path `/api/health` and that route answers 200 without a database; WHEN `playwright` is absent THEN no health route is added for it

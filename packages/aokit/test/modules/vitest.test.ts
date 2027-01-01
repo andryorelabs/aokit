@@ -34,6 +34,15 @@ test.each(["single", "monorepo"] as const)(
   },
 );
 
+test.each(["single", "monorepo"] as const)(
+  "vitest ignores the coverage report it writes (%s)",
+  async (layout) => {
+    const built = await buildSelection(["vitest"], layout);
+    if (!built.ok) throw new Error(built.error.message);
+    expect(String(built.plan.vfs.read(".gitignore")).split("\n")).toContain("coverage");
+  },
+);
+
 test("vitest appends its agents Region", async () => {
   const built = await buildSelection(["vitest"], "single");
   if (!built.ok) throw new Error(built.error.message);

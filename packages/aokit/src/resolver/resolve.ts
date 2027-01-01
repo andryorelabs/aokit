@@ -556,13 +556,19 @@ class Resolution {
   order(): readonly ResolvedModule[] {
     const pool = this.selectedManifests();
     const capabilities = selectedCapabilities(pool.map((manifest) => ({ manifest })));
+    const declarers = new Map(
+      pool.map((module) => [module.name, addressedDeclarers(module, pool, capabilities)]),
+    );
     const dependencies = new Map<string, Set<string>>();
     for (const module of pool) {
-      const after = new Set(addressedDeclarers(module, pool, capabilities));
+      const after = new Set(declarers.get(module.name));
       for (const raw of module.requires) {
         const requirement = parseRequirement(raw);
         for (const other of pool) {
-          if (other.name !== module.name && provides(other, requirement)) {
+          const reversesContribution =
+            requirement.extensionPoint === undefined &&
+            declarers.get(other.name)?.includes(module.name) === true;
+          if (other.name !== module.name && provides(other, requirement) && !reversesContribution) {
             after.add(other.name);
           }
         }

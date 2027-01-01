@@ -2,7 +2,7 @@ import { defineModule } from "@aokit/module";
 
 export default defineModule({
   name: "prisma",
-  version: "1.1.0",
+  version: "1.2.0",
   description: "Prisma ORM with a PostgreSQL schema, client and migrations.",
   provides: [
     { capability: "orm", cardinality: { max: 1 } },
@@ -26,6 +26,18 @@ export default defineModule({
     {
       from: "files/database-types.ts.txt",
       to: "database-types.ts",
+      target: "db",
+      ownership: "managed",
+    },
+    {
+      from: "files/scripts/drift.ts",
+      to: "scripts/drift.ts",
+      target: "db",
+      ownership: "managed",
+    },
+    {
+      from: "files/scripts/drift-check.ts",
+      to: "scripts/drift-check.ts",
       target: "db",
       ownership: "managed",
     },
@@ -70,7 +82,7 @@ export default defineModule({
       file: "AGENTS.md",
       region: "agents",
       content:
-        '\n## prisma\n\nPrisma 7 with the `pg` driver adapter is the ORM. `DATABASE_URL` is the only connection setting, so hosted Postgres works without `postgres-compose`.\n\nCommands:\n\n- `bun run db:migrate`: create and apply a migration locally.\n- `bun run db:generate`: regenerate the client after a schema change. `bun install` also runs it, and it needs no `DATABASE_URL`.\n- `bun run db:deploy`: apply committed migrations.\n\nKey files, in the db Target (`{{target:db}}`):\n\n- `prisma/schema.prisma`: the schema; other Modules add models through the `db.schema` Extension point.\n- `prisma.config.ts`: the Prisma CLI config; reads `DATABASE_URL`.\n- `database.ts`: the shared `prisma` client for Next server code; a client component that imports it fails the build.\n- `database-core.ts`: the same client for jobs and scripts, and `createPrismaClient`. `DATABASE_POOL_MAX` caps its pool, 10 by default.\n- `database-types.ts`: model types and enums that are safe in the browser.\n- `client.ts`: re-exports `createPrismaClient` for existing imports.\n- `generated/`: the generated client, ignored by Git.\n\nUpgrading from 1.0: a `client.ts` you already have is kept, and the clients it builds ignore `DATABASE_POOL_MAX`; to cap them, replace its content with `export { createPrismaClient } from "./database-core";`. If the generated client is committed, run `git rm -r --cached {{target:db}}/generated`. An install without the db Target files, such as a container layer that copies only `package.json`, needs `bun install --ignore-scripts`, then `bun run db:generate` once they are there.\n\nSkills:\n\n- `.claude/skills/prisma/SKILL.md`: how to query, change the schema and run migrations.\n',
+        "\n## prisma\n\n- `bun run db:migrate` creates and applies a migration; `bun run db:deploy` applies the committed ones.\n- `bun run db:drift` fails when the schema and the migrations differ. It needs a running Postgres.\n- `bun run db:generate` regenerates the client; `bun install` also runs it, without `DATABASE_URL`.\n- In `{{target:db}}`, import `database.ts` from Next server code, `database-core.ts` from jobs, scripts and tests, and `database-types.ts` from the browser.\n- Read `.claude/skills/prisma/SKILL.md` before you change the schema, upgrade or build a container.\n",
     },
     {
       op: "appendRegion",
@@ -99,6 +111,7 @@ export default defineModule({
           "db:migrate": "bun run --cwd {{target:db}} prisma migrate dev --config prisma.config.ts",
           "db:deploy":
             "bun run --cwd {{target:db}} prisma migrate deploy --config prisma.config.ts",
+          "db:drift": "bun run {{target:db}}/scripts/drift.ts",
         },
       },
       unless: "env:encryption",
@@ -113,6 +126,7 @@ export default defineModule({
             "bun run env:run bun run --cwd {{target:db}} prisma migrate dev --config prisma.config.ts",
           "db:deploy":
             "bun run env:run bun run --cwd {{target:db}} prisma migrate deploy --config prisma.config.ts",
+          "db:drift": "bun run env:run bun run {{target:db}}/scripts/drift.ts",
         },
       },
       when: "env:encryption",
