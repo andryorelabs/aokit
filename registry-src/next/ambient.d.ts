@@ -2,6 +2,8 @@ declare module "next" {
   export interface NextConfig {
     reactCompiler?: boolean;
     poweredByHeader?: boolean;
+    agentRules?: boolean;
+    experimental?: { agentUpgrade?: false };
     transpilePackages?: string[];
     headers?: () => Promise<{ source: string; headers: { key: string; value: string }[] }[]>;
     rewrites?: () => Promise<

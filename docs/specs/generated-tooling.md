@@ -258,3 +258,67 @@ Source: #AO-4180 S24
 
 - WHEN a Project selects none of `codex`, `agent-setup`, `agent-hooks` and `emet` THEN it gets no file from them
 - THEN renders stay deterministic and the curated digest baseline is current
+
+### Requirement: Playwright has CI settings
+
+Source: #AO-4196 S11
+
+#### Scenario: Playwright has CI settings
+
+- WHEN `CI` is set THEN `test.only` fails, there is one retry, a trace is kept on first retry, a screenshot on failure, and an existing server is not reused; WHEN it is not set THEN there are no retries
+
+### Requirement: Browser problems fail tests
+
+Source: #AO-4196 S13
+
+#### Scenario: Browser problems fail tests
+
+- WHEN a page logs a console error, throws, or gets a same-origin response of 400 or more THEN the test fails unless an allowlist entry with a non-empty reason matches
+
+### Requirement: Flaky tests are quarantined with an expiry
+
+Source: #AO-4196 S14
+
+#### Scenario: Flaky tests are quarantined with an expiry
+
+- WHEN a test is tagged `@quarantine:<ticket>:<YYYY-MM-DD>` THEN normal runs skip it, and WHEN the tag is malformed or its date has passed THEN `bun run check` fails and names the test
+
+### Requirement: Accessibility checks cover WCAG 2.2 AA
+
+Source: #AO-4196 S15
+
+#### Scenario: Accessibility checks cover WCAG 2.2 AA
+
+- WHEN a page violates a WCAG 2.2 AA or best-practice rule at any impact THEN the axe helper fails, unless the rule is exempted with a reason
+
+### Requirement: vitest-browser runs component tests in Chromium
+
+Source: #AO-4196 S16
+
+#### Scenario: vitest-browser runs component tests in Chromium
+
+- WHEN it is selected with a React web Target THEN `bun run test:browser` runs `*.browser-test.tsx` files, and WHEN `vitest-react` is also selected THEN resolution fails and explains the conflict
+
+### Requirement: Integration tests get one database per worker
+
+Source: #AO-4196 S17
+
+#### Scenario: Integration tests get one database per worker
+
+- WHEN two workers run at once THEN each uses its own clone of a migrated template database, and both clones are dropped afterwards even if a test fails
+
+### Requirement: CI runs exactly the layers a Project has
+
+Source: #AO-4196 S18
+
+#### Scenario: CI runs exactly the layers a Project has
+
+- WHEN a Project has no `test:e2e` script THEN the E2E job is skipped and `CI passed` succeeds; WHEN an existing layer fails, is cancelled or is skipped THEN `CI passed` fails
+
+### Requirement: Projects without the new test Modules gain no files
+
+Source: #AO-4196 S24
+
+#### Scenario: Projects without the new test Modules gain no files
+
+- WHEN a Project selects neither `vitest-browser` nor `integration-tests` THEN it gets no file from them, and the curated digest baseline is current with no `# pending:` line

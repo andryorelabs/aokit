@@ -1,0 +1,7 @@
+import { expectAccessible } from "./accessibility";
+import { test } from "./fixtures";
+
+test("the home page has no detectable accessibility violations", async ({ page }) => {
+  await page.goto("/");
+  await expectAccessible(page);
+});

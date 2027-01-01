@@ -14,3 +14,11 @@ Source: #AO-4180 S10
 
 - WHEN an agent calls `doctor` on a Project with drift and a leftover stash THEN both are reported in the standard envelope
 - THEN no file in the directory changes
+
+### Requirement: Agent files can be evaluated
+
+Source: #AO-4196 S22
+
+#### Scenario: Agent files can be evaluated
+
+- WHEN the eval command runs a task under two variants with a budget THEN it writes a JSON report with pass or fail, cost and turns for each run, and stops starting runs once the budget is spent

@@ -2,7 +2,7 @@ import { defineModule } from "@aokit/module";
 
 export default defineModule({
   name: "bun-test",
-  version: "1.2.0",
+  version: "1.3.0",
   description: "Unit tests with Bun's built-in test runner.",
   provides: [
     { capability: "test-runner", cardinality: { max: 1 } },
@@ -44,13 +44,15 @@ export default defineModule({
       file: "AGENTS.md",
       region: "agents",
       content:
-        "\n## bun-test\n\nBun's test runner runs the unit tests; each source file needs 0.8 line and function coverage.\n\n- `bun run test`: tests and coverage.\n- A `src/` module that no test imports needs a reason in `tests/coverage-exemptions.ts`.\n",
+        "\n## bun-test\n\nBun's test runner runs the unit tests; each source file needs 0.8 line and function coverage.\n\n- `bun run test`: tests and coverage, without `*.integration.test.ts`.\n- A `src/` module that no test imports needs a reason in `tests/coverage-exemptions.ts`.\n",
     },
     {
       op: "mergeJson",
       target: "root",
       file: "package.json",
-      value: { scripts: { test: "bun test" } },
+      value: {
+        scripts: { test: 'bun test --path-ignore-patterns "**/*.integration.test.ts"' },
+      },
     },
   ],
 });
