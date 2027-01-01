@@ -22,7 +22,8 @@ function isRealDate(date: string): boolean {
 
 /** Reads a `@quarantine:<ticket>:<YYYY-MM-DD>` tag; expiry is not checked here. */
 export function parseQuarantineTag(tag: string): QuarantineTag {
-  const [, ticket = "", date = "", ...rest] = tag.split(":");
+  const [marker, ticket = "", date = "", ...rest] = tag.split(":");
+  if (marker !== "@quarantine") return { ok: false, problem: `is misspelled; ${format}` };
   if (ticket === "" || datePattern.test(ticket)) {
     return { ok: false, problem: `has no ticket; ${format}` };
   }
@@ -133,7 +134,7 @@ export function findQuarantineProblems(source: string, today: Date): QuarantineP
     if (kind !== "text") continue;
     const title = taggedTitle(tokens, index, frames);
     if (title === undefined) continue;
-    for (const [tag] of value.matchAll(/@quarantine(?![\w-])\S*/gu)) {
+    for (const [tag] of value.matchAll(/@quarantine\S*/giu)) {
       const message = problemWith(tag, date);
       if (message !== undefined) problems.push({ title, message });
     }

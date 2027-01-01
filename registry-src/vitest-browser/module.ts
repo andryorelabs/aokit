@@ -54,5 +54,20 @@ export default defineModule({
         },
       },
     },
+    {
+      op: "mergeJson",
+      target: "root",
+      file: "knip.json",
+      value: {
+        workspaces: {
+          "{{target:web}}": {
+            vitest: {
+              config: ["vitest.config.ts", "vite.config.ts", "vitest.browser.config.ts"],
+            },
+          },
+        },
+      },
+      when: "unused-code",
+    },
   ],
 });

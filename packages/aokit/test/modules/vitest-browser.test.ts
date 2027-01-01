@@ -97,3 +97,14 @@ test("vitest-browser with vitest-react fails resolution naming the conflict", as
   expect(message).toContain("vitest-react");
   expect(message.toLowerCase()).toContain("conflict");
 });
+
+test.each(["single", "monorepo"] as const)(
+  "vitest-browser tells Knip about its config in %s",
+  async (layout) => {
+    const vfs = await build([...selection, "knip", "oxc"], layout);
+    const workspace = layout === "monorepo" ? "apps/web" : ".";
+    const knip: unknown = JSON.parse(String(vfs.read("knip.json")));
+    expect(knip).toHaveProperty(["workspaces", workspace, "vitest", "config"]);
+    expect(JSON.stringify(knip)).toContain("vitest.browser.config.ts");
+  },
+);

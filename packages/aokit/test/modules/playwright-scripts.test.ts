@@ -50,6 +50,16 @@ test.each([
   expect(problem?.message).toStartWith(`${tag} ${complaint}`);
 });
 
+test.each(["@Quarantine:AO-1:2027-03-10", "@quarantined:AO-1:2027-03-10", "@quarantine-AO-1"])(
+  "%s is skipped by the run, so it is reported",
+  (tag) => {
+    const source = `test("pays", { tag: "${tag}" }, async () => {});`;
+    const messages = findQuarantineProblems(source, lastDay).map(({ message }) => message);
+    expect(messages.join("")).toStartWith(`${tag} is misspelled`);
+    expect(messages).toHaveLength(1);
+  },
+);
+
 const expired = "@quarantine:AO-1:2000-01-01";
 
 test.each([

@@ -40,6 +40,12 @@ export default defineModule({
     { from: "files/e2e/allowlist.ts", to: "e2e/allowlist.ts", target: "root", ownership: "seed" },
     { from: "files/e2e/smoke.e2e.ts", to: "e2e/smoke.e2e.ts", target: "root", ownership: "seed" },
     {
+      from: "files/scripts.tsconfig.json",
+      to: "scripts/e2e/tsconfig.json",
+      target: "root",
+      ownership: "seed",
+    },
+    {
       from: "files/scripts/e2e/lint-quarantine.ts",
       to: "scripts/e2e/lint-quarantine.ts",
       target: "root",
