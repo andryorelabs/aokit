@@ -10,7 +10,7 @@ const sourceRoot = join(import.meta.dir, "..", "..", "..", "..", "..", "registry
 
 test("the draft Catalog keeps every dependency of the latest Release Catalog", () => {
   const raw: unknown = JSON.parse(
-    readFileSync(join(sourceRoot, "catalog", "2027.1.0.json"), "utf8"),
+    readFileSync(join(sourceRoot, "catalog", "2027.1.1.json"), "utf8"),
   );
   if (typeof raw !== "object" || raw === null) throw new Error("the Catalog is not an object");
   const latest = catalogSchema.parse(

@@ -1,0 +1,342 @@
+{
+  "$schema": "https://aokit.andryore.dev/schema/module/v1.json",
+  "conflicts": [],
+  "deps": {
+    "dependencies": {
+      "next": {
+        "range": "catalog"
+      },
+      "react": {
+        "range": "catalog"
+      },
+      "react-dom": {
+        "range": "catalog"
+      }
+    },
+    "devDependencies": {
+      "@types/node": {
+        "range": "catalog"
+      },
+      "@types/react": {
+        "range": "catalog"
+      },
+      "@types/react-dom": {
+        "range": "catalog"
+      },
+      "babel-plugin-react-compiler": {
+        "range": "catalog"
+      },
+      "typescript": {
+        "range": "npm:@typescript/typescript6@6.0.2"
+      },
+      "typescript7": {
+        "pinGroup": "typescript7",
+        "range": "catalog"
+      }
+    }
+  },
+  "description": "Next.js web app using the App Router and the React Compiler.",
+  "env": [],
+  "extensionPoints": [
+    {
+      "anchor": "providers",
+      "file": "src/providers.tsx",
+      "kind": "array",
+      "name": "web.providers",
+      "target": "web",
+      "version": "1.0.0"
+    },
+    {
+      "anchor": "root",
+      "file": "src/styles.ts",
+      "kind": "import-list",
+      "name": "web.styles",
+      "target": "web",
+      "version": "1.0.0"
+    },
+    {
+      "anchor": "nextConfig",
+      "file": "next.config.ts",
+      "kind": "object",
+      "name": "next.config",
+      "target": "web",
+      "version": "1.0.0"
+    },
+    {
+      "anchor": "configPlugins",
+      "file": "next.config.ts",
+      "kind": "array",
+      "name": "next.plugins",
+      "target": "web",
+      "version": "1.1.0"
+    },
+    {
+      "anchor": "proxySteps",
+      "file": "src/proxy.ts",
+      "kind": "array",
+      "name": "next.proxy",
+      "target": "web",
+      "version": "1.0.0"
+    },
+    {
+      "anchor": "proxyBypass",
+      "file": "src/proxy.ts",
+      "kind": "array",
+      "name": "next.proxy-bypass",
+      "target": "web",
+      "version": "1.0.0"
+    },
+    {
+      "anchor": "rewrites",
+      "file": "next.config.ts",
+      "kind": "array",
+      "name": "next.rewrites",
+      "target": "web",
+      "version": "1.0.0"
+    },
+    {
+      "anchor": "headers",
+      "file": "next.config.ts",
+      "kind": "array",
+      "name": "next.headers",
+      "target": "web",
+      "version": "1.0.0"
+    },
+    {
+      "anchor": "transpilePackages",
+      "file": "next.config.ts",
+      "kind": "array",
+      "name": "next.transpile-packages",
+      "target": "web",
+      "version": "1.0.0"
+    },
+    {
+      "anchor": "requestErrorHandlers",
+      "file": "src/instrumentation.ts",
+      "kind": "array",
+      "name": "next.request-error-handlers",
+      "target": "web",
+      "version": "1.0.0"
+    },
+    {
+      "anchor": "startupChecks",
+      "file": "src/instrumentation.ts",
+      "kind": "array",
+      "name": "next.startup-checks",
+      "target": "web",
+      "version": "1.0.0"
+    }
+  ],
+  "files": [
+    {
+      "from": "files/next.config.ts",
+      "ownership": "managed",
+      "target": "web",
+      "to": "next.config.ts"
+    },
+    {
+      "from": "files/tsconfig.json",
+      "ownership": "seed",
+      "target": "web",
+      "to": "tsconfig.json"
+    },
+    {
+      "from": "files/app/layout.tsx",
+      "ownership": "managed",
+      "target": "web",
+      "to": "src/app/layout.tsx"
+    },
+    {
+      "from": "files/app/page.tsx",
+      "ownership": "seed",
+      "target": "web",
+      "to": "src/app/page.tsx"
+    },
+    {
+      "from": "files/providers.tsx",
+      "ownership": "managed",
+      "target": "web",
+      "to": "src/providers.tsx"
+    },
+    {
+      "from": "files/styles.ts",
+      "ownership": "managed",
+      "target": "web",
+      "to": "src/styles.ts"
+    },
+    {
+      "from": "files/css.d.ts",
+      "ownership": "seed",
+      "target": "web",
+      "to": "src/css.d.ts"
+    },
+    {
+      "from": "files/proxy.ts",
+      "ownership": "managed",
+      "target": "web",
+      "to": "src/proxy.ts"
+    },
+    {
+      "from": "files/proxy-chain.ts",
+      "ownership": "managed",
+      "target": "web",
+      "to": "src/proxy-chain.ts"
+    },
+    {
+      "from": "files/health-route.ts",
+      "ownership": "managed",
+      "target": "web",
+      "to": "src/app/api/health/route.ts",
+      "when": ["e2e"]
+    },
+    {
+      "from": "files/instrumentation.ts",
+      "ownership": "managed",
+      "target": "web",
+      "to": "src/instrumentation.ts"
+    },
+    {
+      "from": "files/skill/SKILL.md",
+      "ownership": "managed",
+      "target": "root",
+      "to": ".claude/skills/next/SKILL.md"
+    },
+    {
+      "from": "files/version-check.bun.ts",
+      "ownership": "seed",
+      "target": "root",
+      "to": "tests/next-typescript.test.ts",
+      "when": ["test-runner:bun"]
+    },
+    {
+      "from": "files/version-check.vitest.ts",
+      "ownership": "seed",
+      "target": "root",
+      "to": "tests/next-typescript.test.ts",
+      "when": ["test-runner:vitest"]
+    }
+  ],
+  "migrations": [],
+  "name": "next",
+  "ops": [
+    {
+      "content": "\n## next\n\n- Next 16 App Router is the web Target, with React Compiler on; use the `next` skill.\n- `src/proxy.ts` replaces `middleware.ts`; Modules add its steps and bypass prefixes.\n- Server-only code goes in `src/server/`.\n- Before writing Next code, read `{{target:web}}/node_modules/next/dist/docs/`.\n",
+      "file": "AGENTS.md",
+      "op": "appendRegion",
+      "region": "agents",
+      "target": "root"
+    },
+    {
+      "content": "node_modules\n.next\nout\nnext-env.d.ts\n*.tsbuildinfo\n",
+      "file": ".gitignore",
+      "op": "appendRegion",
+      "region": "next",
+      "target": "root"
+    },
+    {
+      "file": "package.json",
+      "op": "mergeJson",
+      "target": "root",
+      "value": {
+        "scripts": {
+          "typecheck": "bun run --cwd {{target:web}} node_modules/typescript7/bin/tsc --noEmit"
+        }
+      }
+    },
+    {
+      "file": "package.json",
+      "op": "mergeJson",
+      "target": "root",
+      "unless": ["env:encryption"],
+      "value": {
+        "scripts": {
+          "build": "bun run --cwd {{target:web}} next build",
+          "dev": "bun run --cwd {{target:web}} next dev",
+          "start": "bun run --cwd {{target:web}} next start"
+        }
+      }
+    },
+    {
+      "file": "package.json",
+      "op": "mergeJson",
+      "target": "root",
+      "value": {
+        "scripts": {
+          "build": "bun run env:run bun run --cwd {{target:web}} next build",
+          "dev": "bun run env:run bun run --cwd {{target:web}} next dev",
+          "start": "bun run env:run bun run --cwd {{target:web}} next start"
+        }
+      },
+      "when": ["env:encryption"]
+    },
+    {
+      "file": "knip.json",
+      "op": "mergeJson",
+      "target": "root",
+      "value": {
+        "ignoreDependencies": ["typescript7"]
+      },
+      "when": ["unused-code"]
+    },
+    {
+      "expression": "{ command: \"bun run build && bun run start\", readyPath: \"/api/health\" }",
+      "extensionPoint": "e2e.server",
+      "key": "server",
+      "op": "registerAt",
+      "range": "^1",
+      "target": "root",
+      "when": ["e2e"]
+    },
+    {
+      "element": "\"/api/health\"",
+      "extensionPoint": "next.proxy-bypass",
+      "op": "addToArray",
+      "range": "^1",
+      "target": "web",
+      "when": ["e2e"]
+    },
+    {
+      "file": "knip.json",
+      "op": "mergeJson",
+      "target": "root",
+      "value": {
+        "workspaces": {
+          "{{target:web}}": {
+            "entry": ["src/providers.tsx", "src/proxy-chain.ts"]
+          }
+        }
+      },
+      "when": ["unused-code"]
+    }
+  ],
+  "override": [],
+  "provides": [
+    {
+      "capability": "web",
+      "cardinality": {
+        "max": 1
+      }
+    },
+    {
+      "capability": "web:ssr",
+      "cardinality": {
+        "max": 1
+      }
+    },
+    {
+      "capability": "web:react",
+      "cardinality": {
+        "max": 1
+      }
+    },
+    {
+      "capability": "web:app-router",
+      "cardinality": {
+        "max": 1
+      }
+    }
+  ],
+  "requires": [],
+  "schemaVersion": 1,
+  "version": "1.4.1"
+}

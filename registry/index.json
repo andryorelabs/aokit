@@ -222,7 +222,7 @@
       }
     },
     "better-auth": {
-      "latest": "2.0.1",
+      "latest": "2.0.2",
       "versions": {
         "1.0.0": {
           "files": {
@@ -275,6 +275,21 @@
           },
           "integrity": "sha256-4ce4e14154ae1a6c4d2a722e98c134890ab2493e46a78fb99f49b09165b1b6b1",
           "manifest": "modules/better-auth/2.0.1/module.json",
+          "provides": ["auth"],
+          "schemaVersion": 1
+        },
+        "2.0.2": {
+          "files": {
+            "files/auth-client.ts.txt": "sha256-49410e6d7125fecc577c14c431a20ecc64c8d4afb62d80ba05d4a27c62d0d71a",
+            "files/auth-core.ts.txt": "sha256-4e50e68a96eb7bfafc161017b0f636091eda7ec706a031b058229275efeccf0b",
+            "files/auth-gate.ts.txt": "sha256-d463988a367834ccdb3a27236218dea66fcf344d7dcf33768b899c8313e56867",
+            "files/auth.ts.txt": "sha256-c885c7660277eea330fab1e3366e03e152902b000b5fb06b6c75a68f1259dcc6",
+            "files/route.ts.txt": "sha256-c82063aec18a62d4b2beb16189d524a3ea1e9d3268cbcecb2e3c33ff383c9ad1",
+            "files/skill/SKILL.md": "sha256-689cc6e2f9089369200f7e596b1b9cd4ef0a43b6285dcd4cb01c0abeb1c0b369",
+            "renames.json": "sha256-26a64520f280dc28b5cceeef7f3acb2d023f410973a83c33b244ba7a602192dc"
+          },
+          "integrity": "sha256-4e356f0e4a132e61474cf75d2675a4358363fb27989ea1c6010739dcc232497c",
+          "manifest": "modules/better-auth/2.0.2/module.json",
           "provides": ["auth"],
           "schemaVersion": 1
         }
@@ -1165,7 +1180,7 @@
       }
     },
     "next": {
-      "latest": "1.4.0",
+      "latest": "1.4.1",
       "versions": {
         "1.0.0": {
           "files": {
@@ -1260,6 +1275,28 @@
           },
           "integrity": "sha256-6d6d867e342fa4886a3ff2c001d7818a310712fee7b6ab75b1927caeff0d2c6a",
           "manifest": "modules/next/1.4.0/module.json",
+          "provides": ["web", "web:ssr", "web:react", "web:app-router"],
+          "schemaVersion": 1
+        },
+        "1.4.1": {
+          "files": {
+            "files/app/layout.tsx": "sha256-7c68b96e7c97e16bd53730dda614a3d91f3c352dc1ea397395cef2b7f66d4064",
+            "files/app/page.tsx": "sha256-16bb0d5ec819ac657aacaff888e2b41ba79ce63b5872d903cb2714cccca3da1f",
+            "files/css.d.ts": "sha256-35d26ea66c86da9701e4f4b467913481ffeae910761cea34c775c5dacb7f8eaa",
+            "files/health-route.ts": "sha256-a919efbf4fed84ba7b8cdc6e192189d78ea673a9b40b16ea6468c6c4790186f1",
+            "files/instrumentation.ts": "sha256-9005d358095c184b2412ad2a5fe20607b062423c490f715f7ff4475a8d74ffb0",
+            "files/next.config.ts": "sha256-50a60512715752125b9276ee374d966e47ba3d98230f233d8a636fc5a26957cc",
+            "files/providers.tsx": "sha256-43e5eadb5aa4f4ee42347fc8b6ba0eb8d11d3f562fcfb7db9524811b9ca7e79a",
+            "files/proxy-chain.ts": "sha256-d806c02345f01b8a2732757420b9aa1fd1b6715eb4a3899d0e0e7632247b37d3",
+            "files/proxy.ts": "sha256-9d94a2a66de98e1820a36fb3a07435782561561d3d4ea0794b8cf35b4f7aac53",
+            "files/skill/SKILL.md": "sha256-b6dc4621ca050e4f180320701189eb0954172333f55388f6474cf4adc0298145",
+            "files/styles.ts": "sha256-9ba76bbbccdd5fdbe8ea89b35e21a25f071c8b668e82b6c9dbdf412d1b5d64eb",
+            "files/tsconfig.json": "sha256-99bf61c3bf7ef863699d31cc2c0d23df8f0e0142a2c162f38577467f286420d6",
+            "files/version-check.bun.ts": "sha256-501af3a4726bfd5656a71a984abf1fe69a3a51a454740adec0132e287b85ca37",
+            "files/version-check.vitest.ts": "sha256-7dcc2791368bf5539d526d0b460f4b0d0faeb97ab3dfabfe4cfbc7230b06eb1e"
+          },
+          "integrity": "sha256-3304948ae8a105483d5cac36f54d532698ee7927e635a1ec223c9f7ab5cb0f9c",
+          "manifest": "modules/next/1.4.1/module.json",
           "provides": ["web", "web:ssr", "web:react", "web:app-router"],
           "schemaVersion": 1
         }
@@ -1672,7 +1709,7 @@
       }
     },
     "prisma": {
-      "latest": "1.2.0",
+      "latest": "1.2.1",
       "versions": {
         "1.0.0": {
           "files": {
@@ -1727,6 +1764,23 @@
           },
           "integrity": "sha256-1a113abca8c51667642ab59c4f79e67f42436f94141c5d3b44467904f5bad2f6",
           "manifest": "modules/prisma/1.2.0/module.json",
+          "provides": ["orm", "orm:prisma"],
+          "schemaVersion": 1
+        },
+        "1.2.1": {
+          "files": {
+            "files/SKILL.md": "sha256-778cf29390011fd964c3bebb37de1ad003bc54d087c55d63d00535c3a2895e79",
+            "files/client.ts.txt": "sha256-3a228e4792680749a1b6b7adfffca45b2965d076e9b48af1ca4a83e9b86a3260",
+            "files/database-core.ts.txt": "sha256-358694d820bd8100d6f0fbbf3dbc2049168c2407bbc6832f0814fe05ef973b9b",
+            "files/database-types.ts.txt": "sha256-ca7407520d587cb7b7dfd88af2f971064f78bc7af3d3925225e480716caa4a87",
+            "files/database.ts.txt": "sha256-c15a9e5b5bcbc6326bfe9789b03dd830f90248303a1223e4630ba18c917d238a",
+            "files/prisma.config.ts": "sha256-0eaa1391657b6f3a41cdda765b944f6ce031d47e24f8364ec4c4b49edddd6022",
+            "files/schema.prisma": "sha256-edd7b3b023d6b0d21e6aff355582f9fc2e9e66a6d8c7cd5ff977a320cdd5e426",
+            "files/scripts/drift-check.ts": "sha256-df5d563b803e597b414011626331b625c985ffb37ea882f957815b42db3783de",
+            "files/scripts/drift.ts": "sha256-df81090b1aa86126a37de6df5fb77ce0f2b99ecc36523883d71e907e2fb2401a"
+          },
+          "integrity": "sha256-31b6c8e2f66ed4fa632e3bf6204fdbbf91e02117defbaa4bb596ecf17efa0ce5",
+          "manifest": "modules/prisma/1.2.1/module.json",
           "provides": ["orm", "orm:prisma"],
           "schemaVersion": 1
         }
@@ -2089,7 +2143,7 @@
       }
     },
     "t3-env": {
-      "latest": "1.1.1",
+      "latest": "1.1.2",
       "versions": {
         "1.0.0": {
           "files": {
@@ -2132,6 +2186,19 @@
           },
           "integrity": "sha256-1010d5a6c5260c03e21b9d6faafa3b07df726bd736effdf5a55649688a9bae22",
           "manifest": "modules/t3-env/1.1.1/module.json",
+          "provides": ["env:validation"],
+          "schemaVersion": 1
+        },
+        "1.1.2": {
+          "files": {
+            "files/env-meta.d.ts.txt": "sha256-70c823ae39a67b39003e7d4d147cf3adf2f58dfe0e620b153a7ae3f005f621c7",
+            "files/env.astro.ts.txt": "sha256-25faec03c9e9ea3749c4821a1d21dbdd3300cc52cdd1acd376e64966adbf0a82",
+            "files/env.next.ts.txt": "sha256-c94b3f9e2382a917c677cdbd605c686ba22662d9bc5325293b52ca4a8b31e7ce",
+            "files/env.server.ts.txt": "sha256-ffb585c1aa2cfa4a066152f9e3b059490c3e1ad514661c8328cf61baed6d0221",
+            "files/env.vite.ts.txt": "sha256-d177ecb8dc006445779adad46b66dc09404382b90d4fb2aef4a9861a8b2a9d68"
+          },
+          "integrity": "sha256-bc2ad4e9b1dd22eb0c893fe4c954a799ffffb893d3252945d9aba89f0420579f",
+          "manifest": "modules/t3-env/1.1.2/module.json",
           "provides": ["env:validation"],
           "schemaVersion": 1
         }
@@ -2803,7 +2870,7 @@
     }
   },
   "name": "official",
-  "release": "2027.1.0",
+  "release": "2027.1.1",
   "releases": {
     "2026.11.0": {
       "integrity": "sha256-311a21c45fe4c05a051c42696b855036cb52ee3bd83b435ff53c4c2461256730",
@@ -2844,6 +2911,10 @@
     "2027.1.0": {
       "integrity": "sha256-55034225a8950246e41ff93ae1f9174352534b2b81fd29b806406ccc2a7502a5",
       "path": "catalog/2027.1.0.json"
+    },
+    "2027.1.1": {
+      "integrity": "sha256-c220307bc6f70041892e2e725c5ce6c62575b0c1226ed4b8ba6ad28c167cb25c",
+      "path": "catalog/2027.1.1.json"
     }
   },
   "schemaVersion": 1
