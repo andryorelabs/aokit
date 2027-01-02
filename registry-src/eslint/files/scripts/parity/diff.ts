@@ -1,11 +1,15 @@
-/** One lint finding. `rule` is the ESLint rule id. */
+/**
+ * One lint finding. `rule` is the ESLint rule id.
+ */
 export interface Finding {
   readonly file: string;
   readonly line: number;
   readonly rule: string;
 }
 
-/** A documented difference. Without `line` it covers every line of that rule in the file. */
+/**
+ * A documented difference. Without `line` it covers every line of that rule in the file.
+ */
 export interface AcceptedEntry {
   readonly file: string;
   readonly line?: number;
@@ -13,7 +17,9 @@ export interface AcceptedEntry {
   readonly reason: string;
 }
 
-/** Two finding sets split by `(file, line, rule)`; `relocated` pairs differ only by a few lines. */
+/**
+ * Two finding sets split by `(file, line, rule)`; `relocated` pairs differ only by a few lines.
+ */
 export interface FindingsDiff {
   readonly common: Finding[];
   readonly eslintOnly: Finding[];
@@ -21,10 +27,14 @@ export interface FindingsDiff {
   readonly relocated: { eslint: Finding; oxlint: Finding }[];
 }
 
-/** A finding only one linter reports. */
+/**
+ * A finding only one linter reports.
+ */
 export type OneSidedFinding = Finding & { readonly linter: "eslint" | "oxlint" };
 
-/** What `accepted.json` leaves unexplained, what it explains, and its entries that match nothing. */
+/**
+ * What `accepted.json` leaves unexplained, what it explains, and its entries that match nothing.
+ */
 export interface AcceptedResult {
   readonly unexplained: OneSidedFinding[];
   readonly explained: (OneSidedFinding & { readonly reason: string })[];
@@ -71,7 +81,9 @@ function pairRelocated(
   return pairs;
 }
 
-/** Compares the findings of both linters. Duplicates collapse and every list comes back sorted. */
+/**
+ * Compares the findings of both linters. Duplicates collapse and every list comes back sorted.
+ */
 export function diffFindings(eslint: readonly Finding[], oxlint: readonly Finding[]): FindingsDiff {
   const eslintUnique = uniqueSorted(eslint);
   const oxlintUnique = uniqueSorted(oxlint);
@@ -94,7 +106,9 @@ const isCovering = (entry: AcceptedEntry, finding: Finding): boolean =>
   entry.rule === finding.rule &&
   (entry.line === undefined || entry.line === finding.line);
 
-/** Applies the accepted differences to the one-sided findings of a diff. */
+/**
+ * Applies the accepted differences to the one-sided findings of a diff.
+ */
 export function applyAccepted(
   diff: FindingsDiff,
   accepted: readonly AcceptedEntry[],
@@ -116,7 +130,9 @@ export function applyAccepted(
   return { unexplained, explained, stale };
 }
 
-/** Whether a parsed JSON value is an object with keys. */
+/**
+ * Whether a parsed JSON value is an object with keys.
+ */
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -136,7 +152,9 @@ function parseEntry(value: unknown, index: number): AcceptedEntry {
   return { file, line, rule, reason };
 }
 
-/** Reads `accepted.json`. A difference is never accepted without a reason. */
+/**
+ * Reads `accepted.json`. A difference is never accepted without a reason.
+ */
 export function parseAccepted(text: string): AcceptedEntry[] {
   const document: unknown = JSON.parse(text);
   if (!Array.isArray(document)) throw new TypeError("accepted.json must be a JSON array");
@@ -176,7 +194,9 @@ const reactHooksRules = [
   "use-memo",
 ];
 
-/** Core rules that ESLint runs through their `@typescript-eslint` extension. */
+/**
+ * Core rules that ESLint runs through their `@typescript-eslint` extension.
+ */
 const extensionRules = [
   "no-array-constructor",
   "no-empty-function",
@@ -196,7 +216,9 @@ const ruleAliases = new Map([
   ),
 ]);
 
-/** The ESLint id of an Oxlint rule, given as `plugin(rule)` or `plugin/rule`. */
+/**
+ * The ESLint id of an Oxlint rule, given as `plugin(rule)` or `plugin/rule`.
+ */
 export function normalizeOxlintRule(name: string): string {
   const code = /^(?<plugin>[^()]+)\((?<rule>.+)\)$/u.exec(name)?.groups;
   const path = code === undefined ? name : `${code.plugin}/${code.rule}`;

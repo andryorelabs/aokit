@@ -68,7 +68,8 @@ async function unicornJsReference() {
 
 /**
  * Stands in for the `eslint-plugin-unicorn` package: every rule the config names exists and
- * reports nothing.
+ * reports nothing, except `expiring-todo-comments`. That one reads a type through a proxy that
+ * overrides `context.sourceCode`, as the real rule does.
  */
 function unicornDouble(vfs: Render): string {
   const config = oxlintConfigSchema.parse(readJson(vfs, ".oxlintrc.json"));
@@ -77,9 +78,31 @@ function unicornDouble(vfs: Render): string {
     .map((id) => id.slice("unicorn-js/".length));
   return `const rule = { meta: { schema: false }, create: () => ({}) };
 
+const typed = {
+  meta: { schema: false },
+  create: (context) => {
+    const sourceCode = Object.create(context.sourceCode);
+    const proxy = new Proxy(context, {
+      get: (target, property, receiver) =>
+        property === "sourceCode" ? sourceCode : Reflect.get(target, property, receiver),
+    });
+    return {
+      VariableDeclarator: (node) => {
+        const { parserServices } = proxy.sourceCode;
+        if (!context.filename.endsWith("sample.ts")) return;
+        const { flags } = parserServices.getTypeAtLocation(node.id);
+        context.report({ node, message: String(flags) });
+      },
+    };
+  },
+};
+
 export default {
   meta: { name: "eslint-plugin-unicorn" },
-  rules: Object.fromEntries(${JSON.stringify(names)}.map((name) => [name, rule])),
+  rules: {
+    ...Object.fromEntries(${JSON.stringify(names)}.map((name) => [name, rule])),
+    "expiring-todo-comments": typed,
+  },
 };
 `;
 }
@@ -316,9 +339,39 @@ describe("oxlint-strict", () => {
     expect(inSample.map((diagnostic) => diagnostic.code).toSorted()).toEqual([
       "typescript-js(no-unused-vars)",
       "typescript-js(prefer-optional-chain)",
+      "unicorn-js(expiring-todo-comments)",
     ]);
     expect(diagnostics.filter((diagnostic) => diagnostic.filename !== "sample.ts")).toEqual([]);
   });
+
+  test.each([
+    ["single", ".oxlintrc.json"],
+    ["monorepo", "packages/config/.oxlintrc.json"],
+  ] as const)(
+    "%s keeps the unicorn-js rules off the shipped files that cannot follow them",
+    async (layout, oxlintrc) => {
+      const { plan } = await build(layout);
+      const config = oxlintConfigSchema
+        .extend({ ignorePatterns: z.array(z.string()) })
+        .parse(readJson(plan.vfs, oxlintrc));
+
+      expect(config.ignorePatterns).toContain("**/oxlint-plugin.ts");
+      expect(config.ignorePatterns).toContain("**/type-information.mjs");
+      expect(config.overrides).toContainEqual({
+        files: ["**/src/main.tsx"],
+        rules: { "unicorn-js/prefer-global-this": "off" },
+      });
+      expect(config.overrides).toContainEqual({
+        files: ["**/*.astro"],
+        rules: {
+          "unicorn-js/name-replacements": [
+            "error",
+            { allowList: { generateStaticParams: true, docs: true, Props: true } },
+          ],
+        },
+      });
+    },
+  );
 
   test("appends the agents Region", async () => {
     const { plan } = await build("single");

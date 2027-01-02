@@ -421,12 +421,35 @@ const unusedVariablesOverride = {
   rules: { "eslint/no-unused-vars": "off" },
 };
 
+/**
+ * `globalThis` is not applied to the web base's entry point, and `Props` is the name Astro gives a
+ * component's properties. Both files are shipped, so a Project cannot rewrite them.
+ */
+const shippedFileOverrides = [
+  { files: ["**/src/main.tsx"], rules: { "unicorn-js/prefer-global-this": "off" } },
+  {
+    files: ["**/*.astro"],
+    rules: {
+      "unicorn-js/name-replacements": [
+        "error",
+        { allowList: { generateStaticParams: true, docs: true, Props: true } },
+      ],
+    },
+  },
+];
+
 export default defineModule({
   name: "oxlint-strict",
   version: "1.0.0",
   description:
     "Strict Oxlint rules, including typescript-eslint and unicorn rules that run with types.",
-  requires: ["lint", "ext:lint.js-plugins@^1", "ext:lint.rules@^1", "ext:lint.overrides@^1"],
+  requires: [
+    "lint",
+    "ext:lint.ignores@^1",
+    "ext:lint.js-plugins@^1",
+    "ext:lint.rules@^1",
+    "ext:lint.overrides@^1",
+  ],
   files: [
     {
       from: "files/type-information.mjs",
@@ -477,7 +500,13 @@ export default defineModule({
       op: "mergeJson",
       extensionPoint: "lint.overrides",
       range: "^1",
-      value: [typescriptOverride, unusedVariablesOverride],
+      value: [typescriptOverride, unusedVariablesOverride, ...shippedFileOverrides],
+    },
+    {
+      op: "mergeJson",
+      extensionPoint: "lint.ignores",
+      range: "^1",
+      value: ["**/oxlint-plugin.ts", "**/type-information.mjs"],
     },
   ],
 });

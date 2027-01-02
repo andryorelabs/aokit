@@ -9,17 +9,21 @@ import {
   oxlintRules,
   parseEslintReport,
   parseOxlintReport,
-  unusedDirectiveRule,
+  unusedDirectiveRules,
 } from "./linters.ts";
 
-/** What `parity:lint` needs from outside: the project, its Oxlint config and a process runner. */
+/**
+ * What `parity:lint` needs from outside: the project, its Oxlint config and a process runner.
+ */
 export interface ParityOptions {
   readonly root: string;
   readonly oxlintConfig: string;
   readonly run: (argv: readonly string[]) => Promise<CommandResult>;
 }
 
-/** The report to print, and 0 for parity, 1 for a difference, 2 for an error. */
+/**
+ * The report to print, and 0 for parity, 1 for a difference, 2 for an error.
+ */
 export interface ParityOutcome {
   readonly exitCode: 0 | 1 | 2;
   readonly output: string;
@@ -27,7 +31,9 @@ export interface ParityOutcome {
 
 const acceptedPath = "parity/accepted.json";
 
-/** Oxlint does not lint `.astro` templates, so only script files are compared. */
+/**
+ * Oxlint does not lint `.astro` templates, so only script files are compared.
+ */
 const scriptFile = /\.[cm]?[jt]sx?$/u;
 
 function oxlintCommand(options: ParityOptions, extra: readonly string[]): string[] {
@@ -64,7 +70,9 @@ async function sharedFiles(
   return new Set(shared);
 }
 
-/** ESLint resolves rules per file, so one file of each extension is asked. */
+/**
+ * ESLint resolves rules per file, so one file of each extension is asked.
+ */
 async function eslintEnabled(
   options: ParityOptions,
   files: ReadonlySet<string>,
@@ -103,7 +111,7 @@ async function compare(options: ParityOptions): Promise<ParityOutcome> {
   const compared = inEslint.intersection(inOxlint);
   const skipped = inEslint.union(inOxlint).size - compared.size;
   const ruleCount = compared.size;
-  compared.add(unusedDirectiveRule);
+  for (const rule of unusedDirectiveRules) compared.add(rule);
   const isInScope = (finding: Finding): boolean =>
     files.has(finding.file) && compared.has(finding.rule);
   const diff = diffFindings(
@@ -124,7 +132,9 @@ async function compare(options: ParityOptions): Promise<ParityOutcome> {
   return { exitCode: isClean ? 0 : 1, output: lines.join("\n") };
 }
 
-/** Compares what ESLint and Oxlint find on the files and rules they share. */
+/**
+ * Compares what ESLint and Oxlint find on the files and rules they share.
+ */
 export async function parityLint(options: ParityOptions): Promise<ParityOutcome> {
   try {
     return await compare(options);
@@ -134,7 +144,9 @@ export async function parityLint(options: ParityOptions): Promise<ParityOutcome>
   }
 }
 
-/** Runs a command and collects what it printed. */
+/**
+ * Runs a command and collects what it printed.
+ */
 export async function spawnCommand(argv: readonly string[]): Promise<CommandResult> {
   const child = Bun.spawn([...argv], { stdout: "pipe", stderr: "pipe" });
   const [stdout, stderr, exitCode] = await Promise.all([
@@ -145,7 +157,9 @@ export async function spawnCommand(argv: readonly string[]): Promise<CommandResu
   return { exitCode, stdout, stderr };
 }
 
-/** Prints the parity report of the project in `root` and returns the exit code. */
+/**
+ * Prints the parity report of the project in `root` and returns the exit code.
+ */
 export async function main(root: string, oxlintConfig = ".oxlintrc.json"): Promise<number> {
   const { exitCode, output } = await parityLint({ root, oxlintConfig, run: spawnCommand });
   console.log(output);

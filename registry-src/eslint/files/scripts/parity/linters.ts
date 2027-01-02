@@ -2,19 +2,30 @@ import path from "node:path";
 
 import { type Finding, isRecord, normalizeOxlintRule } from "./diff.ts";
 
-/** What a linter process left behind. */
+/**
+ * What a linter process left behind.
+ */
 export interface CommandResult {
   readonly exitCode: number;
   readonly stdout: string;
   readonly stderr: string;
 }
 
-/** Pseudo rule for unused disable directives, which neither linter names. */
-export const unusedDirectiveRule = "unused-disable-directive";
+/**
+ * Pseudo rules for unused disable and enable directives, which neither linter names.
+ */
+export const unusedDirectiveRules = ["unused-disable-directive", "unused-enable-directive"];
 
 const unusedDirective = /^Unused (?:eslint|oxlint)-(?<kind>disable|enable) directive/u;
 
-/** Both linters exit 1 for findings; anything above that is a crash. */
+function directiveRule(message: string): string | undefined {
+  const kind = unusedDirective.exec(message)?.groups?.kind;
+  return kind === undefined ? undefined : `unused-${kind}-directive`;
+}
+
+/**
+ * Both linters exit 1 for findings; anything above that is a crash.
+ */
 function outputOf(linter: string, result: CommandResult): string {
   if ([0, 1].includes(result.exitCode)) return result.stdout;
   throw new Error(
@@ -22,7 +33,9 @@ function outputOf(linter: string, result: CommandResult): string {
   );
 }
 
-/** Parses a linter's JSON; text that is not JSON means the linter crashed. */
+/**
+ * Parses a linter's JSON; text that is not JSON means the linter crashed.
+ */
 export function jsonOf(linter: string, result: CommandResult): unknown {
   const output = outputOf(linter, result);
   try {
@@ -43,14 +56,15 @@ function eslintFinding(file: string, value: unknown): Finding[] {
   if (message.fatal === true) {
     throw new Error(`ESLint could not lint ${file}: ${textOf(message.message)}`);
   }
-  const directive = unusedDirective.test(textOf(message.message)) ? unusedDirectiveRule : "";
-  const rule = textOf(message.ruleId) || directive;
+  const rule = textOf(message.ruleId) || (directiveRule(textOf(message.message)) ?? "");
   return rule === "" || typeof message.line !== "number"
     ? []
     : [{ file, line: message.line, rule }];
 }
 
-/** The files ESLint linted and its findings, from `eslint --format json`. */
+/**
+ * The files ESLint linted and its findings, from `eslint --format json`.
+ */
 export function parseEslintReport(
   report: unknown,
   root: string,
@@ -70,12 +84,14 @@ export function parseEslintReport(
 function oxlintRule(code: string, message: string): string {
   if (code.includes("tsconfig-error")) throw new Error(`Oxlint crashed: ${message}`);
   if (code !== "") return normalizeOxlintRule(code);
-  const kind = unusedDirective.exec(message)?.groups?.kind;
-  if (kind === undefined) throw new Error(`Oxlint could not lint a file: ${message}`);
-  return `unused-${kind}-directive`;
+  const rule = directiveRule(message);
+  if (rule === undefined) throw new Error(`Oxlint could not lint a file: ${message}`);
+  return rule;
 }
 
-/** Oxlint's findings, from `oxlint --format json`. */
+/**
+ * Oxlint's findings, from `oxlint --format json`.
+ */
 export function parseOxlintReport(report: unknown, root: string): Finding[] {
   const { diagnostics } = recordOf(report);
   if (!Array.isArray(diagnostics)) throw new TypeError("Oxlint's report has no diagnostics");
@@ -100,7 +116,9 @@ const enabledNames = (rules: unknown): string[] =>
     .filter(([, setting]) => isEnabled(setting))
     .map(([name]) => name);
 
-/** The rules one `eslint --print-config` output enables. */
+/**
+ * The rules one `eslint --print-config` output enables.
+ */
 export function eslintRules(config: unknown): string[] {
   return enabledNames(recordOf(config).rules);
 }

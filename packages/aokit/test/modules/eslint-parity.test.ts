@@ -246,6 +246,22 @@ describe("parityLint", () => {
     expect(outcome.exitCode).toBe(1);
   });
 
+  test.each(["disable", "enable"])("compares unused %s directives under one name", async (kind) => {
+    const message = `Unused eslint-${kind} directive (no problems)`;
+    const matching = await run({
+      eslint: { exitCode: 1, messages: [eslintMessage(6, null, message)] },
+      oxlint: { exitCode: 1, diagnostics: [oxlintDiagnostic(6, null, "a.ts", message)] },
+    });
+    expect(matching.output).toContain("1 common");
+    expect(matching.exitCode).toBe(0);
+
+    const oneSided = await run({
+      oxlint: { exitCode: 1, diagnostics: [oxlintDiagnostic(6, null, "a.ts", message)] },
+    });
+    expect(oneSided.output).toContain(`only oxlint: a.ts:6 unused-${kind}-directive`);
+    expect(oneSided.exitCode).toBe(1);
+  });
+
   test("fails on a stale accepted entry", async () => {
     const outcome = await run({
       accepted: [{ file: "a.ts", line: 5, rule: "unicorn/no-null", reason: "gone" }],
