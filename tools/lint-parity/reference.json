@@ -549,7 +549,7 @@
   { "rule": "unicorn-js/prefer-observer-apis", "owner": "oxlint-strict" },
   {
     "rule": "unicorn-js/prefer-options-parameter",
-    "reason": "added after eslint-plugin-unicorn 79, the Catalog's major; a released dependency is never redefined (ADR-0024)"
+    "reason": "needs eslint-plugin-unicorn 80, past the Catalog's ^79.0.0; a released dependency is never redefined (ADR-0024)"
   },
   { "rule": "unicorn-js/prefer-path2d", "owner": "oxlint-strict" },
   { "rule": "unicorn-js/prefer-private-class-fields", "owner": "oxlint-strict" },
@@ -559,7 +559,7 @@
   { "rule": "unicorn-js/prefer-queue-microtask", "owner": "oxlint-strict" },
   {
     "rule": "unicorn-js/prefer-regexp-exec",
-    "reason": "added after eslint-plugin-unicorn 79, the Catalog's major; a released dependency is never redefined (ADR-0024)"
+    "reason": "needs eslint-plugin-unicorn 80, past the Catalog's ^79.0.0; a released dependency is never redefined (ADR-0024)"
   },
   { "rule": "unicorn-js/prefer-scoped-selector", "owner": "oxlint-strict" },
   { "rule": "unicorn-js/prefer-set-methods", "owner": "oxlint-strict" },
@@ -595,7 +595,7 @@
   { "rule": "unicorn-js/require-proxy-trap-boolean-return", "owner": "oxlint-strict" },
   {
     "rule": "unicorn-js/require-spread-parentheses",
-    "reason": "added after eslint-plugin-unicorn 79, the Catalog's major; a released dependency is never redefined (ADR-0024)"
+    "reason": "needs eslint-plugin-unicorn 80, past the Catalog's ^79.0.0; a released dependency is never redefined (ADR-0024)"
   },
   { "rule": "unicorn-js/require-text-decoder-streaming", "owner": "oxlint-strict" },
   { "rule": "unicorn-js/single-line-block-comment-style", "owner": "oxlint-strict" },
