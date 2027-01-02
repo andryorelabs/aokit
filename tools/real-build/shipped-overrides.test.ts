@@ -22,3 +22,27 @@ test("oxlint-strict turns off exactly the rules the shipped pre-push script brea
     },
   });
 });
+
+/**
+ * A `husky` Project gets the published `commitlint` files byte for byte (spec S2), so the rules
+ * those files break are off for them alone instead of fixed in the code.
+ */
+test("oxlint-strict turns off exactly the rules the shipped commitlint files break", () => {
+  const overrides = oxlintStrict.ops.flatMap((op) =>
+    op.op === "mergeJson" && op.extensionPoint === "lint.overrides" ? [op.value] : [],
+  );
+  expect(overrides.flat()).toContainEqual({
+    files: ["**/commitlint.config.mjs"],
+    rules: { "import/no-anonymous-default-export": "off" },
+  });
+  expect(overrides.flat()).toContainEqual({
+    files: ["**/scripts/lint-commits.ts"],
+    rules: {
+      "unicorn-js/name-replacements": "off",
+      "unicorn-js/no-incorrect-template-string-interpolation": "off",
+      "unicorn-js/prefer-simple-condition-first": "off",
+      "unicorn-js/prefer-ternary": "off",
+      "unicorn-js/single-line-block-comment-style": "off",
+    },
+  });
+});
