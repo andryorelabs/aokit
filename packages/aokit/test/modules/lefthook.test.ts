@@ -47,7 +47,7 @@ test.each(["single", "monorepo"] as const)(
 );
 
 test("lefthook without commitlint has no commit-msg job", async () => {
-  const { hooks } = await render(["lefthook"], "single");
+  const { hooks } = await render(["lefthook", "oxc"], "single");
   expect(hooks).not.toHaveProperty("commit-msg");
   expect(hooks["pre-push"]).toEqual(prePushHook("main"));
 });
@@ -55,7 +55,7 @@ test("lefthook without commitlint has no commit-msg job", async () => {
 test.each(["single", "monorepo"] as const)(
   "lefthook installs its hooks from the prepare script (%s)",
   async (layout) => {
-    const { manifest, paths } = await render(["lefthook"], layout);
+    const { manifest, paths } = await render(["lefthook", "oxc"], layout);
     expect(manifest.scripts.prepare).toBe("bun scripts/prepare.ts");
     expect(manifest.devDependencies.lefthook).toBe("^2.3.3");
     expect(manifest.devDependencies["@types/bun"]).toBeDefined();
@@ -66,7 +66,7 @@ test.each(["single", "monorepo"] as const)(
 );
 
 test("the trunk Answer reaches the pre-push job and the agents Region", async () => {
-  const { hooks, agents } = await render(["lefthook"], "single", {
+  const { hooks, agents } = await render(["lefthook", "oxc"], "single", {
     lefthook: { trunk: "develop" },
   });
   expect(hooks["pre-push"]).toEqual(prePushHook("develop"));
@@ -86,8 +86,15 @@ test("lefthook declares the same trunk Answer as husky and commitlint", async ()
   expect(lefthook?.default.answers.trunk).toEqual(commitlint?.default.answers.trunk);
 });
 
+test("lefthook without a linter and a formatter fails naming the Capability", async () => {
+  const built = await buildSelection(["lefthook"], "single");
+  expect(built.ok).toBe(false);
+  if (built.ok) return;
+  expect(built.error.message).toMatch(/"(lint|format)"/);
+});
+
 test.each([
-  ["husky", ["lefthook", "husky"], "git-hooks"],
+  ["husky", ["lefthook", "oxc", "husky"], "git-hooks"],
   ["lint-staged", ["lefthook", "oxc", "lint-staged"], "staged-checks"],
 ])("lefthook with %s fails on the shared Capability", async (other, selection, capability) => {
   const built = await buildSelection(selection, "single");

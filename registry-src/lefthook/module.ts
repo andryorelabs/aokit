@@ -9,6 +9,7 @@ export default defineModule({
     { capability: "staged-checks", cardinality: { max: 1 } },
     { capability: "git-hooks:lefthook", cardinality: { max: 1 } },
   ],
+  requires: ["lint", "format"],
   answers: {
     trunk: {
       type: "select",

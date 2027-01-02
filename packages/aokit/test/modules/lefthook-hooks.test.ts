@@ -76,7 +76,9 @@ afterEach(() => {
  * `run` line in a shell at the root, with the refs on standard input.
  */
 async function repositoryWithHook(): Promise<string> {
-  const built = await buildSelection(["lefthook"], "single", { lefthook: { trunk: "develop" } });
+  const built = await buildSelection(["lefthook", "oxc"], "single", {
+    lefthook: { trunk: "develop" },
+  });
   if (!built.ok) throw new Error(built.error.message);
   const { vfs } = built.plan;
   const directory = join(temporaryDirectory(), "project");
