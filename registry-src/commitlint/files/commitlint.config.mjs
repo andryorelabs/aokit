@@ -1,8 +1,3 @@
-/**
- * The rules every commit message follows.
- */
-const config = {
+export default {
   extends: ["@commitlint/config-conventional"],
 };
-
-export default config;

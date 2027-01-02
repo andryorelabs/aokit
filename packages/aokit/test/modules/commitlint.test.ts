@@ -1,4 +1,6 @@
 import { expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 
 import { z } from "zod";
 
@@ -8,6 +10,8 @@ const packageSchema = z.object({
   scripts: z.record(z.string(), z.string()),
   devDependencies: z.record(z.string(), z.string()),
 });
+
+const publishedFiles = join(import.meta.dir, "../../../../registry/modules/commitlint/1.1.0/files");
 
 test.each(["single", "monorepo"] as const)(
   "commitlint writes the commit-msg hook and config (%s)",
@@ -70,5 +74,18 @@ test.each(["single", "monorepo"] as const)(
       ".husky/pre-push": "bun scripts/pre-push.ts main\n",
     });
     expect(vfs.has("lefthook.yml")).toBe(false);
+  },
+);
+
+test.each(["single", "monorepo"] as const)(
+  "a husky Project gets the published commitlint files byte for byte (%s)",
+  async (layout) => {
+    const built = await buildSelection(["oxc", "husky", "commitlint", "lint-staged"], layout);
+    if (!built.ok) throw new Error(built.error.message);
+    for (const path of ["commitlint.config.mjs", "scripts/lint-commits.ts"]) {
+      expect(String(built.plan.vfs.read(path))).toBe(
+        readFileSync(join(publishedFiles, path), "utf8"),
+      );
+    }
   },
 );
