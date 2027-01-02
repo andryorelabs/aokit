@@ -6,6 +6,15 @@ The notes of each [GitHub Release](https://github.com/andryorelabs/aokit/release
 
 ## [Unreleased]
 
+### Added
+
+- The bundled Registry is 2027.1.1, so the `integration-tests` and `vitest-browser` Modules are available by default.
+
+### Fixed
+
+- `doctor` honors every `.gitignore` of a Project that is not a git repository, so generated files are no longer reported as unknown.
+- `knip` passes on a freshly generated Project with `next`, `prisma`, `better-auth` and `t3-env`.
+
 ## [0.5.1] - 2027-01-01
 
 ### Fixed
