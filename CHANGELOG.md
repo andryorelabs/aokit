@@ -6,6 +6,17 @@ The notes of each [GitHub Release](https://github.com/andryorelabs/aokit/release
 
 ## [Unreleased]
 
+## [0.5.2] - 2027-01-02
+
+### Added
+
+- The bundled Registry is 2027.1.1, so the `integration-tests` and `vitest-browser` Modules are available by default.
+
+### Fixed
+
+- `doctor` honors every `.gitignore` of a Project that is not a git repository, so generated files are no longer reported as unknown.
+- `knip` passes on a freshly generated Project with `next`, `prisma`, `better-auth` and `t3-env`.
+
 ## [0.5.1] - 2027-01-01
 
 ### Fixed
@@ -102,7 +113,8 @@ The first release of the `aokit` CLI, `create-aokit` and `@aokit/module`.
 - An MCP server (`aokit mcp`, `aokit mcp init`) for Claude, Cursor, VS Code and Codex, and a shadcn Registry adapter.
 - Standalone binaries for Linux, macOS and Windows with checksums and build provenance attestations, and no telemetry.
 
-[Unreleased]: https://github.com/andryorelabs/aokit/compare/v0.5.1...HEAD
+[Unreleased]: https://github.com/andryorelabs/aokit/compare/v0.5.2...HEAD
+[0.5.2]: https://github.com/andryorelabs/aokit/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/andryorelabs/aokit/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/andryorelabs/aokit/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/andryorelabs/aokit/compare/v0.3.1...v0.4.0
