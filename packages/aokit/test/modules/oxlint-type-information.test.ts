@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 
 import { z } from "zod";
 
@@ -183,6 +183,10 @@ describe("oxlint-strict type information", () => {
     ]);
   });
 
+  /**
+   * Only the end of the path is compared: macOS reports the temporary directory behind its link, and
+   * TypeScript writes Windows paths with forward slashes.
+   */
   test("names the path of an unreadable tsconfig", async () => {
     const directory = await project({
       "broken/tsconfig.json": "{ not json",
@@ -191,6 +195,8 @@ describe("oxlint-strict type information", () => {
 
     const { output } = await lint(directory, "broken/sample.ts");
 
-    expect(output).toContain(`cannot read ${join(directory, "broken", "tsconfig.json")}`);
+    expect(output).toMatch(
+      new RegExp(String.raw`cannot read .+/${basename(directory)}/broken/tsconfig\.json: `, "u"),
+    );
   });
 });

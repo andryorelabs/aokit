@@ -1,11 +1,11 @@
 import { describe, expect, test } from "bun:test";
-import { mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
 import { z } from "zod";
 
-import { buildSelection } from "./support/index.ts";
+import { buildSelection, linkTypeAwareLinter } from "./support/index.ts";
 
 type Layout = "single" | "monorepo";
 
@@ -209,11 +209,7 @@ export function Sample({ open }) {
         await writeFile(join(directory, path), content);
       }),
     );
-    await symlink(
-      join(repositoryRoot, "node_modules", ".bin"),
-      join(directory, "node_modules", ".bin"),
-      "dir",
-    );
+    await linkTypeAwareLinter(directory);
     const lint = Bun.spawn(
       [process.execPath, oxlint, "-c", configPaths[layout], ...args, "sample.jsx"],
       { cwd: directory, stdout: "pipe", stderr: "pipe" },

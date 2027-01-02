@@ -82,12 +82,13 @@ function isSameEntry(left: Entry, right: Entry): boolean {
 }
 
 /**
- * Makes a path hold `entry`; a path that already does is not touched.
+ * Makes a path hold `entry`; a path that already does is not touched. The location is absolute,
+ * because on Windows Bun fails to create the directory `.`, even recursively.
  */
 function writeEntry(directory: string, path: string, entry: Entry): void {
   const current = readEntry(directory, path);
   if (isSameEntry(current, entry)) return;
-  const location = nodePath.join(directory, path);
+  const location = nodePath.resolve(directory, path);
   if (current.kind !== entry.kind) rmSync(location, { force: true });
   if (entry.kind === "missing") return;
   mkdirSync(nodePath.dirname(location), { recursive: true });

@@ -124,8 +124,14 @@ async function lintProject(choose: (installed: readonly string[]) => string | un
   return { context: contextOf(directory, exec), bin, commands };
 }
 
+/**
+ * The proof puts `sh` scripts in front of the extensionless links in `node_modules/.bin`. Windows
+ * has executables there instead, and the real build only runs on Linux.
+ */
+const posixTest = test.skipIf(process.platform === "win32");
+
 describe("checkTypeAwareBackend", () => {
-  test("proves tsrs-lint with the Module and tsgolint after removing it", async () => {
+  posixTest("proves tsrs-lint with the Module and tsgolint after removing it", async () => {
     const { context, bin, commands } = await lintProject((installed) => installed[0]);
     expect(await checkTypeAwareBackend(context)).toEqual(passed);
     expect(commands).toEqual([
@@ -136,7 +142,7 @@ describe("checkTypeAwareBackend", () => {
     expect(await readFile(join(bin, "tsgolint"), "utf8")).toBe("#!/bin/sh\nexit 0\n");
   });
 
-  test("fails when Oxlint runs another backend than the expected one", async () => {
+  posixTest("fails when Oxlint runs another backend than the expected one", async () => {
     const { context } = await lintProject(() => "tsgolint");
     const result = await checkTypeAwareBackend(context);
     expect(result.exitCode).toBe(1);
