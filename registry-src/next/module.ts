@@ -2,7 +2,7 @@ import { defineModule } from "@aokit/module";
 
 export default defineModule({
   name: "next",
-  version: "1.4.1",
+  version: "1.4.2",
   description: "Next.js web app using the App Router and the React Compiler.",
   provides: [
     { capability: "web", cardinality: { max: 1 } },

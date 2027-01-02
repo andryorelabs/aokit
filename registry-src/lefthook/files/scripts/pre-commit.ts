@@ -10,15 +10,19 @@ import {
   symlinkSync,
   writeFileSync,
 } from "node:fs";
-import { basename, dirname, join, resolve } from "node:path";
+import nodePath from "node:path";
 
-/** The staged files, split by whether the working tree holds more changes to them. */
+/**
+ * The staged files, split by whether the working tree holds more changes to them.
+ */
 export interface StagedFixPlan {
   readonly full: string[];
   readonly partial: string[];
 }
 
-/** Separates the staged files whose unstaged changes must be set aside during the fix. */
+/**
+ * Separates the staged files whose unstaged changes must be set aside during the fix.
+ */
 export function planStagedFix(
   staged: readonly string[],
   unstaged: readonly string[],
@@ -30,7 +34,9 @@ export function planStagedFix(
   };
 }
 
-/** What the working tree holds at a path. */
+/**
+ * What the working tree holds at a path.
+ */
 type Entry =
   | { readonly kind: "missing" }
   | { readonly kind: "symlink"; readonly target: string }
@@ -49,11 +55,11 @@ function readEntry(directory: string, path: string): Entry {
   const segments = path.split("/");
   for (let depth = 1; depth < segments.length; depth += 1) {
     const parent = segments.slice(0, depth).join("/");
-    const stats = lstatSync(join(directory, parent), { throwIfNoEntry: false });
+    const stats = lstatSync(nodePath.join(directory, parent), { throwIfNoEntry: false });
     if (stats === undefined) return { kind: "missing" };
     if (!stats.isDirectory()) return refuse(parent);
   }
-  const location = join(directory, path);
+  const location = nodePath.join(directory, path);
   const stats = lstatSync(location, { throwIfNoEntry: false });
   if (stats === undefined) return { kind: "missing" };
   if (stats.isSymbolicLink()) return { kind: "symlink", target: readlinkSync(location) };
@@ -67,7 +73,7 @@ function readFile(directory: string, path: string): FileEntry {
   return entry;
 }
 
-function sameEntry(left: Entry, right: Entry): boolean {
+function isSameEntry(left: Entry, right: Entry): boolean {
   if (left.kind === "file" && right.kind === "file") {
     return left.mode === right.mode && left.content.equals(right.content);
   }
@@ -75,14 +81,16 @@ function sameEntry(left: Entry, right: Entry): boolean {
   return left.kind === right.kind;
 }
 
-/** Makes a path hold `entry`; a path that already does is not touched. */
+/**
+ * Makes a path hold `entry`; a path that already does is not touched.
+ */
 function writeEntry(directory: string, path: string, entry: Entry): void {
   const current = readEntry(directory, path);
-  if (sameEntry(current, entry)) return;
-  const location = join(directory, path);
+  if (isSameEntry(current, entry)) return;
+  const location = nodePath.join(directory, path);
   if (current.kind !== entry.kind) rmSync(location, { force: true });
   if (entry.kind === "missing") return;
-  mkdirSync(dirname(location), { recursive: true });
+  mkdirSync(nodePath.dirname(location), { recursive: true });
   if (entry.kind === "symlink") {
     rmSync(location, { force: true });
     symlinkSync(entry.target, location);
@@ -97,11 +105,11 @@ interface GitOptions {
   readonly environment?: Readonly<Record<string, string>>;
 }
 
-type Git = (args: readonly string[], options?: GitOptions) => Buffer;
+type Git = (gitArguments: readonly string[], options?: GitOptions) => Buffer;
 
 function gitIn(directory: string): Git {
-  return (args, { input = "", environment = {} } = {}) => {
-    const { exitCode, stdout, stderr } = Bun.spawnSync(["git", ...args], {
+  return (gitArguments, { input = "", environment = {} } = {}) => {
+    const { exitCode, stdout, stderr } = Bun.spawnSync(["git", ...gitArguments], {
       cwd: directory,
       env: { ...process.env, ...environment },
       stdin: typeof input === "string" ? Buffer.from(input) : input,
@@ -109,20 +117,22 @@ function gitIn(directory: string): Git {
       stderr: "pipe",
     });
     if (exitCode !== 0) {
-      throw new Error(`git ${args[0] ?? ""} failed: ${stderr.toString().trim()}`);
+      throw new Error(`git ${gitArguments[0] ?? ""} failed: ${stderr.toString().trim()}`);
     }
     return stdout;
   };
 }
 
-/** Maps each staged regular file to its mode; links, submodules and deletions have no text to fix. */
+/**
+ * Maps each staged regular file to its mode; links, submodules and deletions have no text to fix.
+ */
 function stagedModes(git: Git): Map<string, string> {
   const fields = git(["diff", "--cached", "--raw", "--no-renames", "--no-relative", "-z"])
     .toString()
     .split("\0");
   const modes = new Map<string, string>();
   for (let index = 0; index + 1 < fields.length; index += 2) {
-    const mode = fields[index]?.split(" ")[1];
+    const mode = fields[index]?.split(" ", 2)[1];
     const path = fields[index + 1];
     if (path !== undefined && mode?.startsWith("100") === true) modes.set(path, mode);
   }
@@ -133,29 +143,35 @@ function unstagedPaths(git: Git): string[] {
   return git(["diff", "--name-only", "--no-renames", "--no-relative", "-z"]).toString().split("\0");
 }
 
-/** lefthook hides unstaged hunks itself unless told not to, and puts them back by line number. */
+/**
+ * lefthook hides unstaged hunks itself unless told not to, and puts them back by line number.
+ */
 function assertLefthookHidNothing(directory: string, git: Git): void {
   const patch = git(["rev-parse", "--git-path", "info/lefthook-unstaged.patch"]).toString().trim();
-  if (!existsSync(resolve(directory, patch))) return;
+  if (!existsSync(nodePath.resolve(directory, patch))) return;
   throw new Error(
     `lefthook set unstaged changes aside in ${patch}. Commit again, or run lefthook with --no-stage-fixed. If no lefthook is running, the file is left from an interrupted run: apply or delete it first`,
   );
 }
 
-/** Makes a new directory for the backup under the git directory, where no commit can pick it up. */
+/**
+ * Makes a new directory for the backup under the git directory, where no commit can pick it up.
+ */
 function createBackup(git: Git): string {
   const gitDirectory = git(["rev-parse", "--absolute-git-dir"])
     .toString()
     .replace(/\r?\n$/u, "");
-  return mkdtempSync(join(gitDirectory, "aokit-pre-commit-"));
+  return mkdtempSync(nodePath.join(gitDirectory, "aokit-pre-commit-"));
 }
 
 const commandLengthLimit = 20_000;
 
-/** Groups the paths so that no command line exceeds what every platform accepts. */
+/**
+ * Groups the paths so that no command line exceeds what every platform accepts.
+ */
 function batches(paths: readonly string[]): string[][] {
   const groups: string[][] = [];
-  let length = Number.POSITIVE_INFINITY;
+  let length = Infinity;
   for (const path of paths) {
     length += path.length + 3;
     if (length > commandLengthLimit) {
@@ -171,7 +187,9 @@ function assertNotInterrupted(signal: AbortSignal): void {
   if (signal.aborted) throw new Error("interrupted, so the working tree was restored");
 }
 
-/** Runs a package script in its own process group, so an interrupt also stops what it started. */
+/**
+ * Runs a package script in its own process group, so an interrupt also stops what it started.
+ */
 async function runScript(
   directory: string,
   command: readonly string[],
@@ -199,20 +217,26 @@ async function runScript(
   if (exitCode !== 0) throw new Error(`\`bun run ${command[0] ?? ""}\` failed on the staged files`);
 }
 
-/** The linter goes first, because its fixes are not formatted. */
+/**
+ * The linter goes first, because its fixes are not formatted.
+ */
 const fixCommands = [
   ["lint:fix", "--deny-warnings", "--no-error-on-unmatched-pattern"],
   ["format:write", "--no-error-on-unmatched-pattern"],
 ] as const;
 
-/** One fixed file: the content to stage, and what the working tree gets. */
+/**
+ * One fixed file: the content to stage, and what the working tree gets.
+ */
 interface Fix {
   readonly path: string;
   readonly staged: FileEntry;
   readonly working: Entry;
 }
 
-/** Reapplies the unstaged changes of a file on top of its fixed staged content. */
+/**
+ * Reapplies the unstaged changes of a file on top of its fixed staged content.
+ */
 function reapply(
   git: Git,
   backup: string,
@@ -221,7 +245,7 @@ function reapply(
 ): FileEntry {
   const { fixed, base, working } = versions;
   const files = Object.entries({ fixed, base, working }).map(([name, { content }]) => {
-    const location = join(backup, name);
+    const location = nodePath.join(backup, name);
     writeFileSync(location, content);
     return location;
   });
@@ -235,7 +259,9 @@ function reapply(
   }
 }
 
-/** Points the index at the fixed contents. This is the last step, so a failure needs no undo here. */
+/**
+ * Points the index at the fixed contents. This is the last step, so a failure needs no undo here.
+ */
 function stageFixes(git: Git, fixes: readonly Fix[], modes: ReadonlyMap<string, string>): void {
   const input = fixes
     .map(({ path, staged }) => {
@@ -252,13 +278,15 @@ function stageFixes(git: Git, fixes: readonly Fix[], modes: ReadonlyMap<string, 
     });
   };
   const index = process.env.GIT_INDEX_FILE;
-  if (index !== undefined && basename(index).startsWith("next-index-")) {
-    update({ GIT_INDEX_FILE: join(dirname(index), "index.lock") });
+  if (index !== undefined && nodePath.basename(index).startsWith("next-index-")) {
+    update({ GIT_INDEX_FILE: nodePath.join(nodePath.dirname(index), "index.lock") });
   }
   update();
 }
 
-/** Fixes the staged files whose working tree copies are in `original`, and stages the result. */
+/**
+ * Fixes the staged files whose working tree copies are in `original`, and stages the result.
+ */
 async function applyFixes(
   context: {
     readonly directory: string;
@@ -270,7 +298,7 @@ async function applyFixes(
   original: ReadonlyMap<string, Entry>,
 ): Promise<void> {
   const { directory, git, backup, signal } = context;
-  const paths = [...modes.keys()];
+  const paths = [...modes].map(([path]) => path);
   const { partial } = planStagedFix(paths, unstagedPaths(git));
   if (partial.length > 0) {
     git(["checkout-index", "--force", "-z", "--stdin"], { input: partial.join("\0") });
@@ -302,7 +330,9 @@ async function applyFixes(
   stageFixes(git, fixes, modes);
 }
 
-/** Puts back every file. The backup outlives a failure, because it may hold the only copy. */
+/**
+ * Puts back every file. The backup outlives a failure, because it may hold the only copy.
+ */
 function restore(directory: string, backup: string, original: ReadonlyMap<string, Entry>): void {
   const failures: string[] = [];
   for (const [path, entry] of original) {
@@ -314,7 +344,7 @@ function restore(directory: string, backup: string, original: ReadonlyMap<string
   }
   if (failures.length > 0) {
     throw new Error(
-      `could not restore ${failures.join(", ")}; your files are kept in ${join(backup, "files")}`,
+      `could not restore ${failures.join(", ")}; your files are kept in ${nodePath.join(backup, "files")}`,
     );
   }
 }
@@ -324,10 +354,10 @@ async function fixStaged(directory: string, signal: AbortSignal): Promise<void> 
   const modes = stagedModes(git);
   if (modes.size === 0) return;
   assertLefthookHidNothing(directory, git);
-  const original = new Map([...modes.keys()].map((path) => [path, readEntry(directory, path)]));
+  const original = new Map([...modes].map(([path]) => [path, readEntry(directory, path)]));
   const backup = createBackup(git);
   try {
-    for (const [path, entry] of original) writeEntry(join(backup, "files"), path, entry);
+    for (const [path, entry] of original) writeEntry(nodePath.join(backup, "files"), path, entry);
     await applyFixes({ directory, git, backup, signal }, modes, original);
   } catch (error) {
     restore(directory, backup, original);
@@ -337,7 +367,9 @@ async function fixStaged(directory: string, signal: AbortSignal): Promise<void> 
   rmSync(backup, { recursive: true, force: true });
 }
 
-/** Where {@link preCommit} works, what interrupts it and where it reports a refusal. */
+/**
+ * Where {@link preCommit} works, what interrupts it and where it reports a refusal.
+ */
 export interface PreCommitOptions {
   readonly directory?: string;
   readonly signal?: AbortSignal;
@@ -367,7 +399,9 @@ export async function preCommit({
 const workerFlag = "--worker";
 const interrupts = ["SIGINT", "SIGTERM", "SIGHUP"] as const;
 
-/** Calls `interrupt` on each signal that would otherwise end the process half way, until undone. */
+/**
+ * Calls `interrupt` on each signal that would otherwise end the process half way, until undone.
+ */
 function onInterrupt(interrupt: () => void): () => void {
   for (const name of interrupts) process.on(name, interrupt);
   return () => {
@@ -395,7 +429,9 @@ export async function supervise(directory = "."): Promise<number> {
   return exitCode;
 }
 
-/** The supervised side: the end of `supervisor`, which outlasts the fix otherwise, interrupts it. */
+/**
+ * The supervised side: the end of `supervisor`, which outlasts the fix otherwise, interrupts it.
+ */
 export async function work(
   supervisor: NodeJS.ReadableStream = process.stdin,
   options: Omit<PreCommitOptions, "signal"> = {},
@@ -409,7 +445,9 @@ export async function work(
   supervisor.resume();
   const exitCode = await preCommit({ ...options, signal: controller.signal });
   undo();
+  supervisor.pause();
   return exitCode;
 }
 
-if (import.meta.main) process.exit(await (process.argv[2] === workerFlag ? work() : supervise()));
+const isWorker = process.argv[2] === workerFlag;
+if (import.meta.main) process.exitCode = isWorker ? await work() : await supervise();

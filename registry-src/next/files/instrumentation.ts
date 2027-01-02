@@ -25,15 +25,15 @@ export const startupChecks: StartupCheck[] = [];
  * Runs every check, one at a time, and throws the failures together.
  */
 export async function runStartupChecks(checks: readonly StartupCheck[]): Promise<void> {
-  const failures = await checks.reduce<Promise<unknown[]>>(async (previous, check) => {
-    const collected = await previous;
+  const failures: unknown[] = [];
+  for (const check of checks) {
     try {
+      // oxlint-disable-next-line eslint/no-await-in-loop -- checks run one at a time, in order
       await check();
     } catch (error) {
-      collected.push(error);
+      failures.push(error);
     }
-    return collected;
-  }, Promise.resolve([]));
+  }
   if (failures.length === 0) return;
   const messages = failures.map((failure) =>
     failure instanceof Error ? failure.message : String(failure),

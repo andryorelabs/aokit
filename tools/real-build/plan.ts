@@ -99,7 +99,14 @@ export function combinationLabel(combination: Combination): string {
 }
 
 /** The checks that prove a built Project works; each is a step of the same name. */
-type ProofStep = "docs-pointers" | "dev-agent-files" | "test-browser" | "test-integration";
+type ProofStep =
+  | "docs-pointers"
+  | "dev-agent-files"
+  | "test-browser"
+  | "test-integration"
+  | "rule-fixtures"
+  | "hooks-commit"
+  | "type-aware-backend";
 
 /** A command to run in a Project directory, relative to the Project root. */
 export interface Step {
@@ -199,6 +206,32 @@ function testSteps(
 }
 
 /**
+ * The steps that prove a Project passes its own rules. `check` and `typecheck:tsrs` run where the
+ * `tsrs` Module is selected, the fixtures where a Next app has the `oxlint-strict` plugins, and the
+ * commit where lefthook checks commit messages. The
+ * backend proof removes `tsrs`, so it comes last.
+ */
+function ruleSteps(files: readonly string[], rootManifest: unknown): Step[] {
+  const scripts = scriptsOf(rootManifest);
+  const usesTsrs = typeof scripts["typecheck:tsrs"] === "string";
+  const steps: Step[] = (usesTsrs ? ["check", "typecheck:tsrs"] : [])
+    .filter((name) => typeof scripts[name] === "string")
+    .map((name) => ({ name, cwd: "", kind: "script", args: ["run", name] }));
+  const nextConfig = files.find((path) => posix.basename(path) === "next.config.ts");
+  if (
+    nextConfig !== undefined &&
+    files.some((path) => posix.basename(path) === "typescript-eslint-plugin.mjs")
+  ) {
+    steps.push(proofStep("rule-fixtures", directoryOf(nextConfig)));
+  }
+  if (files.includes("lefthook.yml") && files.includes("commitlint.config.mjs")) {
+    steps.push(proofStep("hooks-commit", ""));
+  }
+  if (usesTsrs) steps.push(proofStep("type-aware-backend", ""));
+  return steps;
+}
+
+/**
  * The checks a created Project needs, in order: `bun install` at the root, `bun run db:generate`
  * in every package that declares it, `bun run build` in every package that declares a `build`
  * script, and a TypeScript typecheck. Each directory with a
@@ -211,7 +244,7 @@ function testSteps(
  *
  * A Project with a root `AGENTS.md` also gets `docs-pointers` right after the install. Last come
  * `dev-agent-files` when a package depends on `next`, then `test-browser` and `test-integration`
- * when the root declares `test:browser` and `test:integration`.
+ * when the root declares `test:browser` and `test:integration`, then the {@link ruleSteps}.
  *
  * @param files Project-relative POSIX paths, `node_modules` excluded.
  * @param packageManifests Parsed `package.json` content keyed by Project-relative path.
@@ -317,5 +350,9 @@ export function planSteps(
       });
     }
   }
-  return [...steps, ...testSteps([...packageDirectories].toSorted(byCodepoint), packageManifests)];
+  return [
+    ...steps,
+    ...testSteps([...packageDirectories].toSorted(byCodepoint), packageManifests),
+    ...ruleSteps(sorted, packageManifests["package.json"]),
+  ];
 }
