@@ -423,9 +423,33 @@ const unusedVariablesOverride = {
 
 /**
  * `globalThis` is not applied to the web base's entry point, and `Props` is the name Astro gives a
- * component's properties. Both files are shipped, so a Project cannot rewrite them.
+ * component's properties. `scripts/pre-push.ts` and the `commitlint` files keep the bytes a `husky`
+ * Project already has, so their findings are not fixed in the code. All are shipped files, so a
+ * Project cannot rewrite them.
  */
 const shippedFileOverrides = [
+  { files: ["**/commitlint.config.mjs"], rules: { "import/no-anonymous-default-export": "off" } },
+  {
+    files: ["**/scripts/lint-commits.ts"],
+    rules: {
+      "unicorn-js/name-replacements": "off",
+      "unicorn-js/no-incorrect-template-string-interpolation": "off",
+      "unicorn-js/prefer-simple-condition-first": "off",
+      "unicorn-js/prefer-ternary": "off",
+      "unicorn-js/single-line-block-comment-style": "off",
+    },
+  },
+  {
+    files: ["**/scripts/pre-push.ts"],
+    rules: {
+      "unicorn-js/consistent-boolean-name": "off",
+      "unicorn-js/name-replacements": "off",
+      "unicorn-js/no-duplicate-loops": "off",
+      "unicorn-js/no-negated-array-predicate": "off",
+      "unicorn-js/prefer-split-limit": "off",
+      "unicorn-js/single-line-block-comment-style": "off",
+    },
+  },
   { files: ["**/src/main.tsx"], rules: { "unicorn-js/prefer-global-this": "off" } },
   {
     files: ["**/*.astro"],

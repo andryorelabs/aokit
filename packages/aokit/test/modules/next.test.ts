@@ -605,7 +605,7 @@ describe("next request pipeline", () => {
     });
     const directory = await writeRender(built, "single");
     const path = join(directory, "next.config.ts");
-    const last = "export default plugins.reduce((config, plugin) => plugin(config), nextConfig);";
+    const last = "export default applyPlugins();";
     const source = await readFile(path, "utf8");
     expect(source).toContain(last);
     await writeFile(
