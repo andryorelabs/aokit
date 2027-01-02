@@ -46,6 +46,8 @@ Toolchain pin groups are pinned exactly (`rangeStrategy: "pin"`), each in its ow
 | `oxc`         | `oxlint`, `oxfmt`, the Oxlint type-aware backend, related oxc packages |
 | `typescript7` | the `typescript7` alias (`typescript@7.1.0-beta`)                      |
 
+The `tsrs` Module adds `tsrs` to the `oxc` group through its own `renovate.rules` entry.
+
 The `typescript7` rule sets `allowedVersions: "!/-dev\\./"`, so nightly `-dev.` builds are never proposed; only beta, rc and stable releases are.
 
 The real `typescript` 6.x dependency follows the normal range policy unless the Project's Catalog pins it.
