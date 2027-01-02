@@ -21,6 +21,25 @@ export default defineModule({
   files: [
     { from: "files/lefthook.yml", to: "lefthook.yml", target: "root", ownership: "managed" },
     {
+      from: "files/scripts/pre-commit.ts",
+      to: "scripts/pre-commit.ts",
+      target: "root",
+      ownership: "managed",
+    },
+    {
+      from: "files/scripts/refuse-env-keys.ts",
+      to: "scripts/refuse-env-keys.ts",
+      target: "root",
+      ownership: "managed",
+      when: "env:encryption",
+    },
+    {
+      from: "files/scripts/lefthook-rc.sh",
+      to: "scripts/lefthook-rc.sh",
+      target: "root",
+      ownership: "managed",
+    },
+    {
       from: "files/scripts/pre-push.ts",
       to: "scripts/pre-push.ts",
       target: "root",
@@ -50,6 +69,25 @@ export default defineModule({
       op: "mergeYaml",
       target: "root",
       file: "lefthook.yml",
+      when: "env:encryption",
+      value: {
+        "pre-commit": {
+          jobs: [{ name: "refuse-env-keys", run: "bun scripts/refuse-env-keys.ts" }],
+        },
+      },
+    },
+    {
+      op: "mergeYaml",
+      target: "root",
+      file: "lefthook.yml",
+      value: {
+        "pre-commit": { jobs: [{ name: "fix-staged", run: "bun scripts/pre-commit.ts" }] },
+      },
+    },
+    {
+      op: "mergeYaml",
+      target: "root",
+      file: "lefthook.yml",
       when: "commit-lint",
       value: {
         "commit-msg": {
@@ -63,7 +101,7 @@ export default defineModule({
       file: "AGENTS.md",
       region: "agents",
       content:
-        "\n## lefthook\n\n- lefthook runs the Git hooks in `lefthook.yml`. The `prepare` script installs them and keeps a custom `core.hooksPath`.\n- `pre-push` refuses pushes to `main` or the trunk (`{{trunk}}`) and badly named branches, then runs `typecheck` and `format:check` where those scripts exist. Its rules are in `scripts/pre-push.ts`.\n",
+        "\n## lefthook\n\n- lefthook runs the Git hooks in `lefthook.yml`. The `prepare` script installs them and keeps a custom `core.hooksPath`.\n- `pre-commit` runs `lint:fix` and `format:write` on the staged content only; unstaged hunks stay out of the commit. When it fails, fix the reported file, `git add` it and commit again.\n- `pre-push` refuses pushes to `main` or the trunk (`{{trunk}}`) and badly named branches, then runs `typecheck` and `format:check` where those scripts exist. Its rules are in `scripts/pre-push.ts`.\n",
     },
     {
       op: "mergeJson",
