@@ -54,7 +54,7 @@ function buildWith(selection: string[], contributors: EngineModule[]) {
     registry: {
       name: "official",
       source: "registry",
-      release: "2027.1.0",
+      release: "2027.1.1",
       minCliVersion: "0.1.0",
     },
   });
