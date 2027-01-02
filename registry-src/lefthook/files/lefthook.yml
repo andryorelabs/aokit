@@ -1,3 +1,6 @@
+rc: scripts/lefthook-rc.sh
+pre-commit:
+  piped: true
 pre-push:
   jobs:
     - name: pre-push
