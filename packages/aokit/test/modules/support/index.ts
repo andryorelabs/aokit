@@ -1,4 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { symlink } from "node:fs/promises";
 import { join } from "node:path";
 
 import { type Catalog, parseManifest } from "@aokit/module";
@@ -12,7 +13,8 @@ import type { AnswerMap } from "../../../src/project/answers.ts";
 
 type BuildResult = Awaited<ReturnType<typeof buildProject>>;
 
-const sourceRoot = join(import.meta.dir, "..", "..", "..", "..", "..", "registry-src");
+const repositoryRoot = join(import.meta.dir, "..", "..", "..", "..", "..");
+const sourceRoot = join(repositoryRoot, "registry-src");
 
 const context: EngineContext = { now: new Date(0), random: () => 0.5, env: {} };
 
@@ -41,6 +43,23 @@ async function loadAvailableModules(): Promise<EngineModule[]> {
     .map((entry) => entry.name)
     .toSorted();
   return Promise.all(names.map((name) => loadModule(name)));
+}
+
+/**
+ * Links the repository's `tsgolint` into the `node_modules` of a scratch Project. The package is
+ * linked next to `.bin`, because the shim Bun makes on Windows finds its script by a path relative
+ * to the shim.
+ */
+export async function linkTypeAwareLinter(directory: string): Promise<void> {
+  await Promise.all(
+    [".bin", "oxlint-tsgolint"].map((name) =>
+      symlink(
+        join(repositoryRoot, "node_modules", name),
+        join(directory, "node_modules", name),
+        "dir",
+      ),
+    ),
+  );
 }
 
 /**

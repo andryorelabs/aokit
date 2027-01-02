@@ -144,14 +144,30 @@ describe("planPrepare", () => {
   });
 });
 
-/** A directory whose installed `lefthook` records its arguments and exits with `exitCode`. */
+/**
+ * A directory whose installed `lefthook` records its arguments and exits with `exitCode`. Bun
+ * installs it, so `node_modules/.bin` gets the shim of the running platform: a link on POSIX, an
+ * executable on Windows.
+ */
 function projectWithLefthook(exitCode = 0): string {
   const directory = temporaryDirectory();
-  write(join(directory, "package.json"), "{}");
-  writeExecutable(
-    join(directory, "node_modules/.bin/lefthook"),
-    `#!/bin/sh\necho "$@" >> installed.txt\nexit ${exitCode}\n`,
+  write(
+    join(directory, "package.json"),
+    JSON.stringify({ devDependencies: { lefthook: "file:./vendor/lefthook" } }),
   );
+  write(
+    join(directory, "vendor/lefthook/package.json"),
+    JSON.stringify({ name: "lefthook", version: "0.0.0", bin: { lefthook: "cli.js" } }),
+  );
+  write(
+    join(directory, "vendor/lefthook/cli.js"),
+    `#!/usr/bin/env bun
+require("node:fs").appendFileSync("installed.txt", process.argv.slice(2).join(" ") + "\\n");
+process.exit(${exitCode});
+`,
+  );
+  const install = Bun.spawnSync([process.execPath, "install"], { cwd: directory, stderr: "pipe" });
+  if (install.exitCode !== 0) throw new Error(install.stderr.toString());
   return directory;
 }
 

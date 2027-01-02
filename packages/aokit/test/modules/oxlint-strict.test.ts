@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, posix } from "node:path";
 
 import { parseManifest } from "@aokit/module";
 import { z } from "zod";
@@ -233,7 +233,7 @@ describe("oxlint-strict", () => {
     "%s writes the jsPlugin files to the config Target and installs their dependencies at the root",
     async (layout, configDirectory) => {
       const { plan, lockfile } = await build(layout);
-      const path = (file: string) => join(configDirectory, file);
+      const path = (file: string) => posix.join(configDirectory, file);
 
       expect(plan.vfs.paths()).toContain(path("type-information.mjs"));
       expect(plan.vfs.paths()).toContain(path("typescript-eslint-plugin.mjs"));
