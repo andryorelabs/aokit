@@ -49,3 +49,12 @@ Source: #AO-4196 S2
 #### Scenario: Registry build enforces the Region budget
 
 - WHEN the Registry is built with a Region of 7 content lines, more than 700 characters or a `Key files` list THEN the build fails and names the Module, the measured value and the limit, and every current Module passes
+
+### Requirement: Modules extend the Oxlint config
+
+Source: #AO-4206 S7
+
+#### Scenario: Modules extend the Oxlint config
+
+- WHEN a Module contributes to `lint.plugins`, `lint.js-plugins`, `lint.rules` and `lint.overrides` THEN `.oxlintrc.json` contains them
+- WHEN nothing contributes THEN `.oxlintrc.json` is byte-identical to before
