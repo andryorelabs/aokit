@@ -48,8 +48,27 @@ test("commitlint appends its agents Region", async () => {
   expect(agents).toContain("## husky");
 });
 
-test("commitlint without git-hooks fails resolution", async () => {
+test("commitlint alone fails with an ambiguity error that lists both hook providers", async () => {
   const built = await buildSelection(["commitlint"], "single");
   expect(built.ok).toBe(false);
-  if (!built.ok) expect(built.error.message).toContain("git-hooks");
+  if (built.ok) return;
+  expect(built.error.code).toBe("requirement_ambiguous");
+  expect(built.error.message).toContain("git-hooks");
+  expect(built.error.message).toContain("providers: husky, lefthook");
 });
+
+test.each(["single", "monorepo"] as const)(
+  "husky with commitlint and lint-staged keeps its three hooks (%s)",
+  async (layout) => {
+    const built = await buildSelection(["oxc", "husky", "commitlint", "lint-staged"], layout);
+    if (!built.ok) throw new Error(built.error.message);
+    const { vfs } = built.plan;
+    const hooks = vfs.paths().filter((path) => path.startsWith(".husky/"));
+    expect(Object.fromEntries(hooks.map((path) => [path, String(vfs.read(path))]))).toEqual({
+      ".husky/commit-msg": 'bun x --no-install commitlint --edit "$1"\n',
+      ".husky/pre-commit": "bun x --no-install lint-staged\n",
+      ".husky/pre-push": "bun scripts/pre-push.ts main\n",
+    });
+    expect(vfs.has("lefthook.yml")).toBe(false);
+  },
+);

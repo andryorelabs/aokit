@@ -2,7 +2,7 @@ import { defineModule } from "@aokit/module";
 
 export default defineModule({
   name: "commitlint",
-  version: "1.1.0",
+  version: "1.1.1",
   description: "Conventional commit message linting with commitlint.",
   provides: [{ capability: "commit-lint", cardinality: { max: 1 } }],
   requires: ["git-hooks"],
@@ -15,7 +15,13 @@ export default defineModule({
     },
   },
   files: [
-    { from: "files/commit-msg", to: ".husky/commit-msg", target: "root", ownership: "managed" },
+    {
+      from: "files/commit-msg",
+      to: ".husky/commit-msg",
+      target: "root",
+      ownership: "managed",
+      unless: "git-hooks:lefthook",
+    },
     {
       from: "files/commitlint.config.mjs",
       to: "commitlint.config.mjs",
