@@ -2,6 +2,8 @@ import { describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 
+import { composeDraftCatalog } from "@aokit/module/catalog";
+
 const repoRoot = resolve(import.meta.dir, "../..");
 const toolingStandardPath = join(repoRoot, "docs", "standards", "tooling.md");
 const toolchainHeading = "### Toolchain versions (E15)";
@@ -12,6 +14,8 @@ export interface ToolchainSources {
   readonly manifest: unknown;
   /** The raw content of `.node-version`. */
   readonly nodeVersion: string;
+  /** The draft Catalog, which holds the versions of the tools only Modules ship. */
+  readonly catalog: unknown;
   /** Workflow file contents keyed by their repo-relative path. */
   readonly workflows: ReadonlyMap<string, string>;
 }
@@ -73,14 +77,20 @@ const exactPins = new Set([
   "oxlint-tsgolint",
   "typescript7",
   "typescript",
+  "tsrs",
 ]);
 
-/** Checks a `package.json` dependency row. */
-function checkPackageRow(tool: string, version: string, sources: ToolchainSources): string[] {
-  const range = declaredRange(sources.manifest, tool);
-  if (range === undefined) return [`package.json does not declare ${tool} (table: ${version})`];
+/** Checks a dependency row against `package.json` or, for a Module-only tool, the Catalog. */
+function checkPackageRow(
+  tool: string,
+  version: string,
+  manifest: unknown,
+  source = "package.json",
+): string[] {
+  const range = declaredRange(manifest, tool);
+  if (range === undefined) return [`${source} does not declare ${tool} (table: ${version})`];
   const declared = exactPins.has(tool) ? range : range.replace(/^\^/, "");
-  return declared === version ? [] : [`package.json ${tool} is ${range}, table says ${version}`];
+  return declared === version ? [] : [`${source} ${tool} is ${range}, table says ${version}`];
 }
 
 /** Collects every value of `pattern`'s first group across workflows, with the file it came from. */
@@ -145,8 +155,11 @@ function checkRow(tool: string, version: string, sources: ToolchainSources): str
       return checkWorkflowRow(tool, version, /^\s*ZIZMOR_VERSION:\s*(\S+)/gm, sources);
     case "lycheeverse/lychee-action":
       return checkWorkflowRow(tool, version, /lycheeverse\/lychee-action@([0-9a-f]+)/g, sources);
+    case "lefthook":
+    case "tsrs":
+      return checkPackageRow(tool, version, sources.catalog, "the draft Catalog");
     default:
-      return checkPackageRow(tool, version, sources);
+      return checkPackageRow(tool, version, sources.manifest);
   }
 }
 
@@ -166,7 +179,10 @@ function yamlFiles(directory: string): string[] {
     .map((name) => join(directory, name));
 }
 
-/** Loads the repo's real toolchain sources: root manifest, `.node-version` and every workflow. */
+/**
+ * Loads the repo's real toolchain sources: root manifest, `.node-version`, the draft Catalog and
+ * every workflow.
+ */
 function readRepoSources(): ToolchainSources {
   const workflowFiles = [
     ...yamlFiles(join(repoRoot, ".github", "workflows")),
@@ -175,6 +191,7 @@ function readRepoSources(): ToolchainSources {
   return {
     manifest: JSON.parse(readFileSync(join(repoRoot, "package.json"), "utf8")),
     nodeVersion: readFileSync(join(repoRoot, ".node-version"), "utf8"),
+    catalog: composeDraftCatalog(join(repoRoot, "registry-src")),
     workflows: new Map(
       workflowFiles.map((file) => [relative(repoRoot, file), readFileSync(file, "utf8")]),
     ),
@@ -208,6 +225,7 @@ function sampleSources(overrides: Partial<ToolchainSources> = {}): ToolchainSour
       devDependencies: { oxfmt: "0.75.0", "@types/bun": "^1.4.4" },
     },
     nodeVersion: "26\n",
+    catalog: { dependencies: { lefthook: "^2.3.3", tsrs: "7.1.0" } },
     workflows: new Map([
       [
         "ci.yml",
@@ -281,6 +299,20 @@ describe("toolchain drift (E15)", () => {
     ]);
   });
 
+  test("a tool only Modules ship is checked against the draft Catalog", () => {
+    const table = new Map([
+      ["lefthook", "2.3.3"],
+      ["tsrs", "7.1.0"],
+    ]);
+    expect(findToolchainDrift(table, sampleSources())).toEqual([]);
+    expect(
+      findToolchainDrift(table, sampleSources({ catalog: { dependencies: { tsrs: "^7.1.0" } } })),
+    ).toEqual([
+      "the draft Catalog does not declare lefthook (table: 2.3.3)",
+      "the draft Catalog tsrs is ^7.1.0, table says 7.1.0",
+    ]);
+  });
+
   test("a table row with no source is drift", () => {
     const drift = findToolchainDrift(
       parseToolchainTable(sampleTable),
@@ -292,7 +324,8 @@ describe("toolchain drift (E15)", () => {
 
   test("the repo matches the tooling standard's toolchain table", () => {
     const table = parseToolchainTable(readFileSync(toolingStandardPath, "utf8"));
-    expect(table.size).toBeGreaterThanOrEqual(12);
+    expect(table.size).toBeGreaterThanOrEqual(14);
+    expect(["lefthook", "tsrs"].filter((tool) => !table.has(tool))).toEqual([]);
     expect(findToolchainDrift(table, readRepoSources())).toEqual([]);
   });
 });
