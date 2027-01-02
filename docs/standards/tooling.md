@@ -6,7 +6,7 @@ The default lint and format toolchain is Oxc, with a small ESLint companion for 
 
 - **Formatter:** Oxfmt.
 - **Linter:** Oxlint with `--type-aware`.
-- **Original rules:** the original `unicorn` and `jsdoc` rules, and project-local rules, run through Oxlint `jsPlugins` aliases. The aliases keep the upstream rule names, so no rule is lost in the move.
+- **Native rules first:** Oxlint's native ports are the default. Original ESLint plugin rules, from optional rule Modules, and project-local rules run through Oxlint `jsPlugins` aliases. The aliases keep the upstream rule names, so no rule is lost in the move.
 - **Never relax a rule to pass.** A migration that cannot run a rule keeps it elsewhere (the companion below) or fixes the code. Lowering severity, disabling a rule or narrowing its scope to get a green run is not allowed.
 - **Oxfmt formats every file type** it recognizes, including Markdown, JSON and Astro. Set `ignorePatterns` explicitly so generated files, lockfiles, vendored assets and content that must stay byte-exact are never rewritten.
 - **Do not trust migration helpers blindly.** `@oxlint/migrate` and `oxfmt --migrate` produce configurations that can drop rules or change meaning (broken configs have been observed). Treat their output as a draft and verify it with the parity gate.
@@ -15,7 +15,7 @@ The default lint and format toolchain is Oxc, with a small ESLint companion for 
 
 ### Differential parity gate
 
-ESLint is cut only after a differential parity run shows the Oxc setup reports the same violations. The gate compares findings per file, line and rule between the old ESLint run and the new Oxlint run, over the whole repository including fixtures with known violations. Any difference is either fixed in the new setup, kept in the companion, or recorded as an accepted gap in an ADR. The gate stays in the repository so it can re-run when Oxc is bumped.
+ESLint is cut only after a differential parity run shows the Oxc setup reports the same violations. The gate compares findings per file, line and rule between the old ESLint run and the new Oxlint run, over the whole repository including fixtures with known violations. Any difference is either fixed in the new setup, kept in the companion, or recorded as an accepted gap with a reason. The gate stays in the repository so it can re-run when Oxc is bumped.
 
 ## The `eslint` companion
 
@@ -55,7 +55,7 @@ The aokit repo configures Oxlint in `oxlint.config.ts` (`defineConfig`) and Knip
 Each rule is marked **must**, **should** or **may**, names the project types it applies to, gives one sentence, then the reason. The type words are in the [legend](README.md#levels-and-project-types).
 
 - **E10** (V16, must, TS) One shared Oxlint baseline is encoded in aokit's `oxc` Module and copied by every repo into its `oxlint.config.ts`, with a per-repo drift test; violations are fixed, never disabled. The rules are in [the baseline](#oxlint-baseline-e10). Reason: one rule set catches the same bugs everywhere (five bare `.rejects` that could never fail were found this way).
-- **E11** (V17, must, while Oxlint and ESLint coexist) A `lint:parity` differential gate runs with an accepted-differences fixture. Reason: the gate in [Differential parity gate](#differential-parity-gate) stays executable.
+- **E11** (V17, must, while Oxlint and ESLint coexist) A `parity:lint` differential gate runs with an accepted-differences fixture. Reason: the gate in [Differential parity gate](#differential-parity-gate) stays executable.
 - **E12** (V18, should, TS) One lint-policy module is consumed by both linters, and the lint config itself has a test. Reason: the two linters cannot disagree.
 - **E13** (V19, must, all) The format scope includes `.mts`, `.cts` and `.jsonc`, and one `sortImports` group order is used, set in aokit (below). Reason: no file type or import order is a per-repo debate.
 - **E14** (V20, should, TS) The tsconfig `include` covers root `*.ts` and `*.mts` config files. Reason: config files are type-checked like source.
@@ -131,8 +131,8 @@ Astro repos add `customGroups` and this group order:
 
 ## Git hooks and commit messages
 
-- **E4** (must) `husky` runs `lint-staged` in pre-commit and `commitlint` in commit-msg; pre-push refuses trunk branches and names outside `<type>/<slug>`, `<prefix>-<n>-<slug>`, `renovate/*` and `worktree-*`, then runs the typecheck or more, and CI runs commitlint. Reason: a bad branch or message is stopped before it reaches the remote.
-- `husky` runs the hooks, `lint-staged` runs Oxfmt and Oxlint on staged files, `commitlint` checks the commit message.
+- **E4** (must) The Git hooks provider, `lefthook` by default, formats and lints the staged content in pre-commit and runs `commitlint` in commit-msg; pre-push refuses trunk branches and names outside `<type>/<slug>`, `<prefix>-<n>-<slug>`, `renovate/*` and `worktree-*`, then runs the typecheck or more, and CI runs commitlint. Reason: a bad branch or message is stopped before it reaches the remote.
+- `lefthook` is the default provider ([ADR 0037](../adr/0037-lefthook-is-the-default-hooks-provider.md)). A Project on `husky` uses `lint-staged` for the staged files. `commitlint` checks the commit message with either.
 - Commit messages are conventional commits. **Gitmoji is a convention, not enforced:** the common format is `type: <gitmoji> description`, but commitlint does not require the emoji. A repository may add enforcement.
 - Hooks never run the full test suite; CI does.
 

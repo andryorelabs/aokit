@@ -96,6 +96,8 @@ Every Markdown file under `docs/` has a row here; a test fails when one is missi
 | [adr/0034-agent-context-budget-and-docs-pointers.md](adr/0034-agent-context-budget-and-docs-pointers.md)                                 | 0034. Agent files have a context budget and point to installed docs                                   |
 | [adr/0035-test-layers-are-named-by-file-suffix.md](adr/0035-test-layers-are-named-by-file-suffix.md)                                     | 0035. Test layers are named by file suffix                                                            |
 | [adr/0036-root-scripts-are-composed-from-module-scripts.md](adr/0036-root-scripts-are-composed-from-module-scripts.md)                   | 0036. `check`, `fix` and `ci:local` are composed from Module scripts                                  |
+| [adr/0037-lefthook-is-the-default-hooks-provider.md](adr/0037-lefthook-is-the-default-hooks-provider.md)                                 | 0037. lefthook is the default Git hooks provider                                                      |
+| [adr/0038-tsrs-is-an-opt-in-type-aware-backend.md](adr/0038-tsrs-is-an-opt-in-type-aware-backend.md)                                     | 0038. tsrs is an opt-in type-aware backend                                                            |
 
 ## Brand
 

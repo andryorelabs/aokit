@@ -29,6 +29,10 @@ Under Bun, `node_modules/.bin/tsc` may resolve to the 6.x package, not to the al
 - Scripts never call bare `tsc`. They call the bin of the `typescript7` package explicitly, by its path under `node_modules/typescript7/`, never through `node_modules/.bin/tsc`.
 - A test asserts `--version` of the alias bin starts with `7.`. It fails the build when the wrong compiler is resolved, so a silent fallback to 6.x cannot pass.
 
+## tsrs
+
+`tsrs`, a Rust port of the TypeScript 7 compiler, is an optional per-Project backend ([ADR 0038](../adr/0038-tsrs-is-an-opt-in-type-aware-backend.md)). It adds `typecheck:tsrs` and switches Oxlint's type-aware backend; `typecheck` stays on `typescript7`.
+
 ## TypeScript 7 and the API
 
 TypeScript 7 has no classic JavaScript API. Tooling that uses the API (typescript-eslint type-aware rules in the ESLint companion, ts-morph, the Astro language tools) targets TypeScript 6. Oxlint `--type-aware` uses its own type-checking backend and does not need the API. Optional tools that need the API, such as ts-morph in the aokit engine, load lazily so a Project without them never pays for them.
