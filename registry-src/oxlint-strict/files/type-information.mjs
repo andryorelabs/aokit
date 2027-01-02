@@ -253,7 +253,9 @@ function withTypes(rule) {
       const sourceCode = typedSourceCode(context);
       if (sourceCode) {
         return rule.create(
-          Object.create(context, { sourceCode: { enumerable: true, value: sourceCode } }),
+          Object.create(context, {
+            sourceCode: { configurable: true, enumerable: true, value: sourceCode },
+          }),
         );
       }
       return rule.meta?.docs?.requiresTypeChecking ? {} : rule.create(context);

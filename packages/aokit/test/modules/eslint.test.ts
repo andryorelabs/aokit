@@ -67,6 +67,42 @@ test.each(["single", "monorepo"] as const)(
   },
 );
 
+test.each([
+  ["single", "oxlint-plugin.ts", "vite.config.ts"],
+  ["monorepo", "packages/config/oxlint-plugin.ts", "apps/web/vite.config.ts"],
+] as const)(
+  "eslint parses the shipped files that no tsconfig covers (%s)",
+  async (layout, plugin, appConfig) => {
+    const built = await buildSelection(["vite-react", "oxc", "eslint"], layout);
+    if (!built.ok) throw new Error(built.error.message);
+    const config = String(built.plan.vfs.read("eslint.config.mjs"));
+    const list = /allowDefaultProject: (?<patterns>\[[^\]]*\])/u.exec(config)?.groups?.patterns;
+    const patterns = z
+      .array(z.string())
+      .parse(JSON.parse(list?.replace(/,\s*\]$/u, "]") ?? "null"));
+
+    for (const file of [plugin, appConfig]) {
+      expect(built.plan.vfs.has(file)).toBe(true);
+      expect(patterns.some((pattern) => new Bun.Glob(pattern).match(file))).toBe(true);
+    }
+  },
+);
+
+test("eslint ships no block comment that unicorn would rewrite over several lines", async () => {
+  const built = await buildSelection(["oxc", "eslint"], "single");
+  if (!built.ok) throw new Error(built.error.message);
+  const shipped = [
+    "eslint.config.mjs",
+    "scripts/parity/diff.ts",
+    "scripts/parity/linters.ts",
+    "scripts/parity/parity-lint.ts",
+  ];
+
+  for (const file of shipped) {
+    expect(String(built.plan.vfs.read(file))).not.toMatch(/^[ \t]*\/\*\*.*\*\/$/mu);
+  }
+});
+
 test("eslint declares the eslint.configs region Extension point", () => {
   expect(parseManifest(eslint).extensionPoints).toEqual([
     {
@@ -78,4 +114,20 @@ test("eslint declares the eslint.configs region Extension point", () => {
       file: "eslint.config.mjs",
     },
   ]);
+});
+
+test.each([
+  ["single", "./.oxlintrc.json"],
+  ["monorepo", "packages/config/.oxlintrc.json"],
+] as const)("eslint ships parity:lint and keeps it out of check (%s)", async (layout, config) => {
+  const built = await buildSelection(["oxc", "eslint"], layout);
+  if (!built.ok) throw new Error(built.error.message);
+  const manifest = packageSchema.parse(JSON.parse(String(built.plan.vfs.read("package.json"))));
+  expect(manifest.scripts["parity:lint"]).toBe(`bun scripts/parity/parity-lint.ts ${config}`);
+  expect(manifest.scripts.check).toContain("lint:eslint");
+  expect(manifest.scripts.check).not.toContain("parity");
+  expect(built.plan.vfs.has("scripts/parity/parity-lint.ts")).toBe(true);
+  expect(built.plan.vfs.has("scripts/parity/linters.ts")).toBe(true);
+  expect(built.plan.vfs.has("scripts/parity/diff.ts")).toBe(true);
+  expect(String(built.plan.vfs.read("parity/accepted.json")).trim()).toBe("[]");
 });
