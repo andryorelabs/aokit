@@ -1,0 +1,5 @@
+pre-push:
+  jobs:
+    - name: pre-push
+      run: bun scripts/pre-push.ts {{trunk}}
+      use_stdin: true
