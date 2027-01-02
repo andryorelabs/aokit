@@ -25,15 +25,41 @@ export default withTypeInformation({
         },
       }),
     },
+    "require-types": {
+      meta: { docs: { requiresTypeChecking: true } },
+      create: (context) => {
+        if (!context.sourceCode.parserServices?.program) throw new Error("no type information");
+        return {
+          VariableDeclarator: (node) => context.report({ node, message: "has types" }),
+        };
+      },
+    },
+    "report-names": {
+      create: (context) => {
+        const services = context.sourceCode.parserServices;
+        const describe = (node) => {
+          const tsNode = services.esTreeNodeToTSNodeMap.get(node);
+          const type = services.program.getTypeChecker().typeToString(services.getTypeAtLocation(node));
+          const back = services.tsNodeToESTreeNodeMap.get(tsNode)?.type;
+          context.report({ node, message: [node.type, type, back].join(" ") });
+        };
+        return {
+          "VariableDeclarator > Identifier.id": describe,
+          "FunctionDeclaration, ChainExpression, LogicalExpression": describe,
+          "FunctionDeclaration > Identifier.params": describe,
+        };
+      },
+    },
   },
 });
 `;
 
-const oxlintConfig = JSON.stringify({
-  categories: { correctness: "off" },
-  jsPlugins: ["./synthetic-plugin.mjs"],
-  rules: { "synthetic/report-type": "error" },
-});
+const oxlintConfig = (rule: string) =>
+  JSON.stringify({
+    categories: { correctness: "off" },
+    jsPlugins: ["./synthetic-plugin.mjs"],
+    rules: { [`synthetic/${rule}`]: "error" },
+  });
 
 const reportSchema = z.object({
   diagnostics: z.array(z.object({ message: z.string(), filename: z.string() })),
@@ -49,7 +75,7 @@ async function project(files: Readonly<Record<string, string>>): Promise<string>
   const directory = await mkdtemp(join(tmpdir(), "aokit-type-information-"));
   directories.push(directory);
   const all = {
-    ".oxlintrc.json": oxlintConfig,
+    ".oxlintrc.json": oxlintConfig("report-type"),
     "synthetic-plugin.mjs": typeReadingPlugin,
     "type-information.mjs": await Bun.file(join(filesRoot, "type-information.mjs")).text(),
     ...files,
@@ -124,6 +150,36 @@ describe("oxlint-strict type information", () => {
     expect(await messages(directory, "included/excluded.ts", "orphan.ts")).toEqual([
       "included/excluded.ts: untyped",
       "orphan.ts: untyped",
+    ]);
+  });
+
+  test("skips a rule that requires types in a file outside every tsconfig", async () => {
+    const directory = await project({
+      ".oxlintrc.json": oxlintConfig("require-types"),
+      "included/tsconfig.json": tsconfig(["only.ts"]),
+      "included/only.ts": "export const only = 1;\n",
+      "orphan.ts": "export const orphan = 1;\n",
+    });
+
+    expect(await messages(directory, "included/only.ts", "orphan.ts")).toEqual([
+      "included/only.ts: has types",
+    ]);
+  });
+
+  test("pairs exported, annotated and unterminated nodes with their TypeScript nodes", async () => {
+    const directory = await project({
+      ".oxlintrc.json": oxlintConfig("report-names"),
+      "tsconfig.json": tsconfig(["sample.ts"]),
+      "sample.ts":
+        "export function read(input?: { name: string }) {\n  input && input.name\n  return input?.name;\n}\nexport const size: number | string = 1;\n",
+    });
+
+    expect(await messages(directory, "sample.ts")).toEqual([
+      "sample.ts: ChainExpression string | undefined ChainExpression",
+      "sample.ts: FunctionDeclaration (input?: { name: string; } | undefined) => string | undefined FunctionDeclaration",
+      "sample.ts: Identifier string | number Identifier",
+      "sample.ts: Identifier { name: string; } | undefined Identifier",
+      "sample.ts: LogicalExpression string | undefined LogicalExpression",
     ]);
   });
 

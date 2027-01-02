@@ -213,8 +213,8 @@ export default defineModule({
   ],
   deps: {
     devDependencies: {
-      typescript: { range: "npm:@typescript/typescript6@6.0.2", target: "config" },
-      "typescript-eslint": { range: "catalog", target: "config" },
+      typescript: { range: "npm:@typescript/typescript6@6.0.2" },
+      "typescript-eslint": { range: "catalog" },
     },
   },
   ops: [
@@ -224,7 +224,7 @@ export default defineModule({
       file: "AGENTS.md",
       region: "agents",
       content:
-        "\n## oxlint-strict\n\n- `bun run lint` also enforces strict `unicorn`, `eslint` and `import` rules.\n- `typescript-js/*` rules are typescript-eslint's and read types from the nearest `tsconfig.json`; a file outside it is linted without types.\n",
+        "\n## oxlint-strict\n\n- `bun run lint` also enforces strict `unicorn`, `eslint` and `import` rules.\n- `typescript-js/*` rules are typescript-eslint's and read types from the nearest `tsconfig.json`; the rules that need types skip a file outside it.\n",
     },
     {
       op: "mergeJson",

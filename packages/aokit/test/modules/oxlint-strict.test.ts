@@ -126,11 +126,11 @@ async function lintRender(vfs: Render, source: string) {
 
 describe("oxlint-strict", () => {
   test.each([
-    ["single", ".", "./"],
-    ["monorepo", "packages/config", "packages/config/"],
+    ["single", "."],
+    ["monorepo", "packages/config"],
   ] as const)(
-    "%s writes the jsPlugin files and dependencies to the config Target",
-    async (layout, configDirectory, prefix) => {
+    "%s writes the jsPlugin files to the config Target and installs their dependencies at the root",
+    async (layout, configDirectory) => {
       const { plan, lockfile } = await build(layout);
       const path = (file: string) => join(configDirectory, file);
 
@@ -141,7 +141,7 @@ describe("oxlint-strict", () => {
         name: "typescript-js",
         specifier: "./typescript-eslint-plugin.mjs",
       });
-      const packageJson = packageSchema.parse(readJson(plan.vfs, `${prefix}package.json`));
+      const packageJson = packageSchema.parse(readJson(plan.vfs, "package.json"));
       const dependencies = Object.keys(packageJson.devDependencies ?? {});
       expect(dependencies).toContain("typescript");
       expect(dependencies).toContain("typescript-eslint");
