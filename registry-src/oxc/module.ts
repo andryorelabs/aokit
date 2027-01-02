@@ -2,7 +2,7 @@ import { defineModule } from "@aokit/module";
 
 export default defineModule({
   name: "oxc",
-  version: "1.5.0",
+  version: "1.6.0",
   description: "Oxlint linting and Oxfmt formatting.",
   provides: [
     { capability: "lint", cardinality: { max: 1 } },
@@ -56,6 +56,38 @@ export default defineModule({
       target: "config",
       kind: "json",
       anchor: "/ignorePatterns",
+      file: ".oxlintrc.json",
+    },
+    {
+      name: "lint.plugins",
+      version: "1.0.0",
+      target: "config",
+      kind: "json",
+      anchor: "/plugins",
+      file: ".oxlintrc.json",
+    },
+    {
+      name: "lint.js-plugins",
+      version: "1.0.0",
+      target: "config",
+      kind: "json",
+      anchor: "/jsPlugins",
+      file: ".oxlintrc.json",
+    },
+    {
+      name: "lint.rules",
+      version: "1.0.0",
+      target: "config",
+      kind: "json",
+      anchor: "/rules",
+      file: ".oxlintrc.json",
+    },
+    {
+      name: "lint.overrides",
+      version: "1.0.0",
+      target: "config",
+      kind: "json",
+      anchor: "/overrides",
       file: ".oxlintrc.json",
     },
   ],
