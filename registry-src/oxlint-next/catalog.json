@@ -1,0 +1,5 @@
+{
+  "dependencies": {
+    "@next/eslint-plugin-next": "^16.5.3"
+  }
+}
