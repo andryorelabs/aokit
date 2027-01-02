@@ -14,11 +14,14 @@ export type ProxyStep = (
   context: ProxyContext,
 ) => Response | undefined | Promise<Response | undefined>;
 
-function runSteps(steps: readonly ProxyStep[], context: ProxyContext) {
-  return steps.reduce<Promise<Response | undefined>>(
-    async (previous, step) => (await previous) ?? step(context),
-    Promise.resolve(undefined),
-  );
+async function runSteps(steps: readonly ProxyStep[], context: ProxyContext) {
+  let response: Response | undefined;
+  for (const step of steps) {
+    // oxlint-disable-next-line eslint/no-await-in-loop -- a response ends the chain, so steps run in turn
+    response = await step(context);
+    if (response !== undefined) break;
+  }
+  return response;
 }
 
 function isBypassed(request: Request, bypass: readonly string[]) {

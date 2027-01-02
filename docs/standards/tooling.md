@@ -1,6 +1,6 @@
 # Tooling
 
-The default lint and format toolchain is Oxc, with a small ESLint companion for what Oxlint cannot yet do. It is encoded by the `oxc`, `eslint` companion, `commitlint`, `husky`, `lint-staged`, `knip`, `playwright` and `axe` Modules in the [module catalog](../architecture/module-catalog.md). TypeScript is in [typescript](typescript.md), version policy in [renovate](renovate.md). Index: [standards](README.md).
+The default lint and format toolchain is Oxc, with a small ESLint companion for what Oxlint cannot yet do. It is encoded by the `oxc`, `eslint` companion, `commitlint`, `lefthook`, `husky`, `lint-staged`, `knip`, `playwright` and `axe` Modules in the [module catalog](../architecture/module-catalog.md). The optional `oxlint-strict`, `oxlint-react` and `oxlint-next` Modules add stricter rules, and `tsrs` swaps the type-aware backend. TypeScript is in [typescript](typescript.md), version policy in [renovate](renovate.md). Index: [standards](README.md).
 
 ## Oxc default
 
@@ -128,6 +128,17 @@ Astro repos add `customGroups` and this group order:
 | actionlint                  | 1.7.12                                              |
 | zizmor                      | 1.32.0                                              |
 | `lycheeverse/lychee-action` | `e7477775783ea5526144ba13e8db5eec57747ce8` (v2.9.0) |
+| `lefthook`                  | 2.3.3                                               |
+| `tsrs`                      | 7.1.0                                               |
+
+`lefthook` and `tsrs` ship only through Modules, so aokit's `package.json` does not declare them and the drift check reads their rows from the draft Catalog.
+
+#### Versions to raise at the next Release cut
+
+A released dependency is never redefined inside a ticket ([ADR 0024](../adr/0024-pending-modules-catalog-fragments-and-release-cuts.md)), so the Release cut raises these in its new Catalog:
+
+- **`eslint-plugin-unicorn`**, from major 79 to 80. Then `oxlint-strict` can enable `unicorn-js/prefer-options-parameter`, `unicorn-js/prefer-regexp-exec` and `unicorn-js/require-spread-parentheses`, and their entries in `tools/lint-parity/reference.json` get an owner.
+- **The Oxc packages** (`oxlint`, `@oxlint/plugins`, `oxfmt` and `oxlint-tsgolint`), raised together. Then update the table above and re-run the [parity gate](#differential-parity-gate).
 
 ## Git hooks and commit messages
 

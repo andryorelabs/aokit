@@ -1,0 +1,14 @@
+{
+  "slug": "next-strict-lint",
+  "modules": [
+    "next",
+    "oxc",
+    "knip",
+    "lefthook",
+    "commitlint",
+    "tsrs",
+    "oxlint-strict",
+    "oxlint-react",
+    "oxlint-next"
+  ]
+}

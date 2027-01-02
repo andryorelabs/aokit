@@ -6,7 +6,9 @@ import unicorn from "eslint-plugin-unicorn";
 import tseslint from "typescript-eslint";
 
 // aokit:begin eslint:configs
-/** @type {import("eslint").Linter.Config[]} */
+/**
+ * @type {import("eslint").Linter.Config[]}
+ */
 const contributedConfigs = [];
 // aokit:end eslint:configs
 
@@ -18,7 +20,14 @@ export default defineConfig(
     languageOptions: {
       parserOptions: {
         projectService: {
-          allowDefaultProject: ["*.config.{ts,mts}", "e2e/*.ts", "tests/*.ts"],
+          allowDefaultProject: [
+            "*.config.{ts,mts}",
+            "apps/*/{astro,next,vite,vitest.browser,vitest.react}.config.ts",
+            "oxlint-plugin.ts",
+            "packages/config/oxlint-plugin.ts",
+            "e2e/*.ts",
+            "tests/*.ts",
+          ],
         },
       },
     },

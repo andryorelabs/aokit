@@ -322,3 +322,101 @@ Source: #AO-4196 S24
 #### Scenario: Projects without the new test Modules gain no files
 
 - WHEN a Project selects neither `vitest-browser` nor `integration-tests` THEN it gets no file from them, and the curated digest baseline is current with no `# pending:` line
+
+### Requirement: lefthook provides the Git hooks
+
+Source: #AO-4206 S1
+
+#### Scenario: lefthook provides the Git hooks
+
+- WHEN `lefthook`, `oxc` and `commitlint` are selected THEN `lefthook.yml` has pre-commit, commit-msg and pre-push jobs and no `.husky/` file exists
+- WHEN `husky` or `lint-staged` is also selected THEN resolution fails naming the shared Capability
+
+### Requirement: Husky Projects stay unchanged
+
+Source: #AO-4206 S2
+
+#### Scenario: Husky Projects stay unchanged
+
+- WHEN a Project with `husky`, `lint-staged` and `commitlint` is rendered THEN its hooks and commitlint files are what they were before `lefthook` existed
+
+### Requirement: lefthook pre-push matches Husky
+
+Source: #AO-4206 S3
+
+#### Scenario: lefthook pre-push matches Husky
+
+- WHEN a push targets the trunk or a badly named branch THEN the hook refuses with the same message as the Husky one
+- WHEN it only pushes tags or deletes branches THEN no check runs
+
+### Requirement: Pre-commit touches staged content only
+
+Source: #AO-4206 S4
+
+#### Scenario: Pre-commit touches staged content only
+
+- WHEN a file has staged and unstaged hunks THEN the commit holds only the fixed staged hunks and the unstaged ones remain
+- WHEN the hook is interrupted or the patch fails to reapply THEN the original working tree is restored
+
+### Requirement: prepare never breaks an install
+
+Source: #AO-4206 S5
+
+#### Scenario: prepare never breaks an install
+
+- WHEN it runs outside git THEN it exits 0
+- WHEN `core.hooksPath` is `.husky/_` THEN it is unset and hooks are installed
+- WHEN it is any other value THEN it is kept, a warning is printed and the exit code is 0
+
+### Requirement: tsrs is opt-in and reversible
+
+Source: #AO-4206 S6
+
+#### Scenario: tsrs is opt-in and reversible
+
+- WHEN `tsrs` is selected THEN it is pinned exactly, `typecheck:tsrs` has the Project arguments of `typecheck`, `typecheck` is unchanged and Oxlint uses `tsrs-lint`
+- WHEN it is removed THEN Oxlint uses `oxlint-tsgolint` again
+
+### Requirement: Every reference lint rule is accounted for
+
+Source: #AO-4206 S8
+
+#### Scenario: Every reference lint rule is accounted for
+
+- WHEN the reference selection is rendered THEN each reference rule is enabled with equal options or has an accepted entry with a non-empty reason
+- WHEN any other rule is missing THEN the test fails naming it
+
+### Requirement: React and Next rule Modules
+
+Source: #AO-4206 S9
+
+#### Scenario: React and Next rule Modules
+
+- WHEN `oxlint-react` is selected with a React base THEN a conditional hook and an image without alt text are reported
+- WHEN `oxlint-next` is selected without `web:app-router` THEN resolution fails naming it
+
+### Requirement: Strict rules run with types
+
+Source: #AO-4206 S10
+
+#### Scenario: Strict rules run with types
+
+- WHEN `oxlint-strict` is selected and code violates a unicorn rule that reads types THEN Oxlint reports it under `unicorn-js/`
+
+### Requirement: Parity of lint findings can be checked
+
+Source: #AO-4206 S11
+
+#### Scenario: Parity of lint findings can be checked
+
+- WHEN `parity:lint` finds a difference that `parity/accepted.json` does not explain THEN it exits non-zero with file, line and rule
+- WHEN an accepted entry has a blank reason or no longer matches THEN it fails
+- THEN `bun run check` never runs it
+
+### Requirement: The curated strict Next Project passes its own rules
+
+Source: #AO-4206 S12
+
+#### Scenario: The curated strict Next Project passes its own rules
+
+- WHEN the curated Project with `next`, `oxc`, `knip`, `lefthook`, `commitlint`, `tsrs` and the three rule Modules is installed THEN `bun run check` and `bun run typecheck:tsrs` pass

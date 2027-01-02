@@ -21,11 +21,12 @@ Every Markdown file under `docs/` has a row here; a test fails when one is missi
 
 ## How-to guides
 
-| Doc                                                    | Title           |
-| ------------------------------------------------------ | --------------- |
-| [how-to/README.md](how-to/README.md)                   | How-to guides   |
-| [how-to/cut-a-release.md](how-to/cut-a-release.md)     | Cut a release   |
-| [how-to/run-agent-evals.md](how-to/run-agent-evals.md) | Run agent evals |
+| Doc                                                          | Title                         |
+| ------------------------------------------------------------ | ----------------------------- |
+| [how-to/README.md](how-to/README.md)                         | How-to guides                 |
+| [how-to/cut-a-release.md](how-to/cut-a-release.md)           | Cut a release                 |
+| [how-to/run-agent-evals.md](how-to/run-agent-evals.md)       | Run agent evals               |
+| [how-to/switch-to-lefthook.md](how-to/switch-to-lefthook.md) | Switch from Husky to lefthook |
 
 ## Reference
 
