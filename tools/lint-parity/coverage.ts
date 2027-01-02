@@ -63,12 +63,13 @@ export function normalizeRuleId(rule: string): string {
 const offSeverities: ReadonlySet<unknown> = new Set(["off", "allow", 0]);
 
 /**
- * The options of every enabled rule. The first override that enables a rule
- * wins over the top-level setting, as the override is the narrower one.
+ * The options of every enabled rule. The top-level setting wins, and an override
+ * only supplies a rule the top level does not enable, so options meant for a
+ * narrower set of files never stand in for the ones the Project runs with.
  */
 function enabledRules(resolved: ResolvedRules): Map<string, unknown> {
   const enabled = new Map<string, unknown>();
-  const tables = [...(resolved.overrides ?? []).map((override) => override.rules), resolved.rules];
+  const tables = [resolved.rules, ...(resolved.overrides ?? []).map((override) => override.rules)];
   for (const table of tables) {
     for (const [rawRule, setting] of Object.entries(table ?? {})) {
       const rule = normalizeRuleId(rawRule);

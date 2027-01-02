@@ -75,16 +75,8 @@ export default {
 }
 
 /**
- * Whether an override only reaches `.astro` files, which the reference selection has none of. Its
- * options are for another web base and would shadow the ones the rules run with here.
- */
-function isAstroOnly({ files = [] }: OxlintConfig["overrides"][number]): boolean {
-  return files.length > 0 && files.every((glob) => glob.endsWith(".astro"));
-}
-
-/**
  * Rewrites a rendered config so this repo can resolve it: every installed or wrapped jsPlugin
- * points at a stand-in next to it, and `.astro` overrides are left out.
+ * points at a stand-in next to it.
  */
 async function makeResolvable(configPath: string): Promise<void> {
   const raw: unknown = await Bun.file(configPath).json();
@@ -98,10 +90,9 @@ async function makeResolvable(configPath: string): Promise<void> {
       return { name, specifier: `./${file}` };
     }),
   );
-  const overrides = config.overrides.filter((override) => !isAstroOnly(override));
   await writeFile(
     configPath,
-    JSON.stringify({ ...ruleTableSchema.parse(raw), jsPlugins, overrides }),
+    JSON.stringify({ ...ruleTableSchema.parse(raw), jsPlugins, overrides: config.overrides }),
   );
 }
 

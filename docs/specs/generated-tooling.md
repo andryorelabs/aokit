@@ -338,7 +338,7 @@ Source: #AO-4206 S2
 
 #### Scenario: Husky Projects stay unchanged
 
-- WHEN a Project with `husky`, `lint-staged` and `commitlint` is rendered THEN every file outside `aokit.lock.json` is what it was before `lefthook` existed
+- WHEN a Project with `husky`, `lint-staged` and `commitlint` is rendered THEN its hooks and commitlint files are what they were before `lefthook` existed
 
 ### Requirement: lefthook pre-push matches Husky
 

@@ -60,15 +60,20 @@ describe("checkRuleCoverage", () => {
     ]);
   });
 
-  test("takes the first override that enables a rule over the top-level setting", () => {
-    const gaps = checkRuleCoverage([{ rule: "no-var", options: [1], owner: "a" }], {
-      rules: { "no-var": "deny" },
-      overrides: [
-        { rules: { "no-var": "allow" } },
-        { rules: { "no-var": ["deny", [1]] } },
-        { rules: { "no-var": ["deny", [2]] } },
+  test("takes the top-level options over an override's, and an override's for other rules", () => {
+    const gaps = checkRuleCoverage(
+      [
+        { rule: "no-var", options: [1], owner: "a" },
+        { rule: "prefer-spread", options: [2], owner: "a" },
       ],
-    });
+      {
+        rules: { "no-var": ["deny", [1]] },
+        overrides: [
+          { rules: { "no-var": ["deny", [3]], "prefer-spread": "allow" } },
+          { rules: { "prefer-spread": ["deny", [2]] } },
+        ],
+      },
+    );
     expect(gaps).toEqual([]);
   });
 
