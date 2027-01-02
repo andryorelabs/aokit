@@ -1,35 +1,55 @@
-/** What decides whether the Git hooks can be installed. */
+/**
+ * What decides whether the Git hooks can be installed.
+ */
 export interface PrepareState {
-  /** False outside git, and in a directory below the root of a repository. */
+  /**
+   * False outside git, and in a directory below the root of a repository.
+   */
   readonly atRepositoryRoot: boolean;
-  /** The value of `core.hooksPath`, or `undefined` when it is not set. */
+  /**
+   * The value of `core.hooksPath`, or `undefined` when it is not set.
+   */
   readonly hooksPath: string | undefined;
 }
 
-/** What `prepare` does with the Git hooks. */
+/**
+ * What `prepare` does with the Git hooks.
+ */
 export type PreparePlan = "skip" | "install" | "unset-and-install";
 
-/** The hooks path Husky sets, which would hide the hooks lefthook installs. */
+/**
+ * The hooks path Husky sets, which would hide the hooks lefthook installs.
+ */
 const huskyHooksPath = ".husky/_";
 
-/** Only the path Husky left is replaced; any other hooks path belongs to the user. */
+/**
+ * Only the path Husky left is replaced; any other hooks path belongs to the user.
+ */
 export function planPrepare({ atRepositoryRoot, hooksPath }: PrepareState): PreparePlan {
   if (!atRepositoryRoot) return "skip";
   if (hooksPath === undefined) return "install";
   return hooksPath === huskyHooksPath ? "unset-and-install" : "skip";
 }
 
-/** Collaborators of {@link prepare}. */
+/**
+ * Collaborators of {@link prepare}.
+ */
 export interface PrepareDependencies {
   readonly readState: () => PrepareState;
-  /** Returns whether the repository's own `core.hooksPath` was removed. */
+  /**
+   * Returns whether the repository's own `core.hooksPath` was removed.
+   */
   readonly unsetHooksPath: () => boolean;
-  /** Returns whether lefthook installed the hooks. */
+  /**
+   * Returns whether lefthook installed the hooks.
+   */
   readonly installHooks: () => boolean;
   readonly warn: (message: string) => void;
 }
 
-/** Installs the Git hooks when that is safe. A problem is a warning, so an install never fails. */
+/**
+ * Installs the Git hooks when that is safe. A problem is a warning, so an install never fails.
+ */
 export function prepare({
   readState,
   unsetHooksPath,
@@ -57,12 +77,14 @@ export function prepare({
   }
 }
 
-/** The real git and lefthook of the Project in `directory`. */
+/**
+ * The real git and lefthook of the Project in `directory`.
+ */
 export function processDependencies(directory = ".", gitCommand = "git"): PrepareDependencies {
   const gitPath = Bun.which(gitCommand);
-  const git = (...args: readonly string[]): string | undefined => {
+  const git = (...gitArguments: readonly string[]): string | undefined => {
     if (gitPath === null) return undefined;
-    const result = Bun.spawnSync([gitPath, ...args], {
+    const result = Bun.spawnSync([gitPath, ...gitArguments], {
       cwd: directory,
       stdout: "pipe",
       stderr: "ignore",

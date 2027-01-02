@@ -1,10 +1,14 @@
-/** Runs git with the given arguments. */
-export type GitRunner = (args: readonly string[]) => {
+/**
+ * Runs git with the given arguments.
+ */
+export type GitRunner = (gitArguments: readonly string[]) => {
   readonly exitCode: number;
   readonly stdout: string;
 };
 
-/** The commits to lint are `from..HEAD`; `empty` when there are none. */
+/**
+ * The commits to lint are `from..HEAD`; `empty` when there are none.
+ */
 export type CommitRange =
   | { readonly ok: true; readonly from: string; readonly empty: boolean }
   | { readonly ok: false; readonly message: string };
@@ -14,8 +18,10 @@ export type CommitRange =
  * when the remote one is missing.
  */
 export function commitRange(git: GitRunner, trunk: string): CommitRange {
+  const commitSuffix = "^{commit}";
   const base = [`refs/remotes/origin/${trunk}`, `refs/heads/${trunk}`].find(
-    (ref) => git(["rev-parse", "--verify", "--quiet", `${ref}^{commit}`]).exitCode === 0,
+    (reference) =>
+      git(["rev-parse", "--verify", "--quiet", `${reference}${commitSuffix}`]).exitCode === 0,
   );
   if (base === undefined) {
     return {
@@ -25,7 +31,7 @@ export function commitRange(git: GitRunner, trunk: string): CommitRange {
   }
   const mergeBase = git(["merge-base", base, "HEAD"]);
   const from = mergeBase.stdout.trim();
-  if (mergeBase.exitCode !== 0 || from === "") {
+  if (from === "" || mergeBase.exitCode !== 0) {
     return {
       ok: false,
       message: `lint:commits: no merge base with ${trunk}; in a shallow clone, run \`git fetch --unshallow\` and retry`,
@@ -34,14 +40,18 @@ export function commitRange(git: GitRunner, trunk: string): CommitRange {
   return { ok: true, from, empty: git(["rev-parse", "HEAD"]).stdout.trim() === from };
 }
 
-/** Collaborators of {@link lintCommits}. */
+/**
+ * Collaborators of {@link lintCommits}.
+ */
 export interface LintCommitsDependencies {
   readonly git: GitRunner;
-  readonly runCommitlint: (args: readonly string[]) => number;
+  readonly runCommitlint: (commitlintArguments: readonly string[]) => number;
   readonly writeError: (message: string) => void;
 }
 
-/** Lints every commit since the merge base with `trunk` and returns the exit code. */
+/**
+ * Lints every commit since the merge base with `trunk` and returns the exit code.
+ */
 export function lintCommits(
   trunk: string | undefined,
   { git, runCommitlint, writeError }: LintCommitsDependencies,
@@ -55,29 +65,34 @@ export function lintCommits(
     writeError(`${range.message}\n`);
     return 1;
   }
-  if (range.empty) return 0;
-  return runCommitlint(["commitlint", "--from", range.from, "--to", "HEAD", "--verbose"]);
+  return range.empty
+    ? 0
+    : runCommitlint(["commitlint", "--from", range.from, "--to", "HEAD", "--verbose"]);
 }
 
-/** A process ended by a signal has no exit code; that is a failure. */
+/**
+ * A process ended by a signal has no exit code; that is a failure.
+ */
 function exitStatus(code: number | null): number {
   return code ?? 1;
 }
 
-/** The real git and commitlint of the Project in `directory`. */
+/**
+ * The real git and commitlint of the Project in `directory`.
+ */
 export function processDependencies(directory = "."): LintCommitsDependencies {
   return {
-    git: (args) => {
-      const result = Bun.spawnSync(["git", ...args], {
+    git: (gitArguments) => {
+      const result = Bun.spawnSync(["git", ...gitArguments], {
         cwd: directory,
         stdout: "pipe",
         stderr: "pipe",
       });
       return { exitCode: exitStatus(result.exitCode), stdout: result.stdout.toString() };
     },
-    runCommitlint: (args) =>
+    runCommitlint: (commitlintArguments) =>
       exitStatus(
-        Bun.spawnSync(["bun", "x", "--no-install", ...args], {
+        Bun.spawnSync(["bun", "x", "--no-install", ...commitlintArguments], {
           cwd: directory,
           stdout: "inherit",
           stderr: "inherit",

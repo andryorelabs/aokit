@@ -423,9 +423,21 @@ const unusedVariablesOverride = {
 
 /**
  * `globalThis` is not applied to the web base's entry point, and `Props` is the name Astro gives a
- * component's properties. Both files are shipped, so a Project cannot rewrite them.
+ * component's properties. `scripts/pre-push.ts` stays byte-identical between the Git hook Modules,
+ * so its findings are not fixed in the code. All are shipped files, so a Project cannot rewrite them.
  */
 const shippedFileOverrides = [
+  {
+    files: ["**/scripts/pre-push.ts"],
+    rules: {
+      "unicorn-js/consistent-boolean-name": "off",
+      "unicorn-js/name-replacements": "off",
+      "unicorn-js/no-duplicate-loops": "off",
+      "unicorn-js/no-negated-array-predicate": "off",
+      "unicorn-js/prefer-split-limit": "off",
+      "unicorn-js/single-line-block-comment-style": "off",
+    },
+  },
   { files: ["**/src/main.tsx"], rules: { "unicorn-js/prefer-global-this": "off" } },
   {
     files: ["**/*.astro"],

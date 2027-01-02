@@ -1,9 +1,13 @@
-/** The staged paths that hold dotenvx private keys. */
+/**
+ * The staged paths that hold dotenvx private keys.
+ */
 export function stagedKeyFiles(paths: readonly string[]): string[] {
   return paths.filter((path) => path.split("/").at(-1) === ".env.keys");
 }
 
-/** Refuses a commit that adds or changes a `.env.keys` file; returns the hook exit code. */
+/**
+ * Refuses a commit that adds or changes a `.env.keys` file; returns the hook exit code.
+ */
 export function refuseEnvKeys(
   directory = ".",
   writeError: (message: string) => void = (message) => {
