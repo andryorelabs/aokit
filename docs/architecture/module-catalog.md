@@ -181,6 +181,10 @@ Release `2026.12.5` publishes the agent base of spec AO-4180: the new `agent-hoo
 
 Release `2027.1.0` publishes the test layers of spec AO-4196: the new `integration-tests` and `vitest-browser` Modules at 1.0.0, new minor versions of `axe`, `bun-test`, `github-ci`, `next`, `playwright` and `prisma`, and `vitest` 1.1.3. Its Catalog, `registry-src/catalog/2027.1.0.json`, keeps the dependencies and pin groups of `2026.12.5`; all Catalog fragments are deleted. CLI `0.5.1` orders a Module that contributes to an Extension point after the Module that declares it, so the index requires it.
 
+## Added in Release 2027.1.1
+
+Release `2027.1.1` publishes patch versions that let `knip` pass on a fresh full Project: `better-auth` 2.0.2, `next` 1.4.1, `prisma` 1.2.1 and `t3-env` 1.1.2. Its Catalog, `registry-src/catalog/2027.1.1.json`, keeps the dependencies and pin groups of `2027.1.0`; all Catalog fragments are deleted. No Module needs a newer CLI, so the index still requires `0.5.1`.
+
 ## Consistency checks
 
 Every row above should satisfy, and a reviewer can check mechanically:

@@ -1,0 +1,21 @@
+// oxlint-disable-next-line import/no-unassigned-import -- the marker package fails a build that sends this file to the browser
+import "server-only";
+import { headers } from "next/headers";
+import { cache } from "react";
+
+import { auth } from "./auth-core";
+
+export { auth };
+
+/**
+ * A signed-in session with its user, including the fields that plugins add.
+ */
+export type Session = typeof auth.$Infer.Session;
+
+/**
+ * Reads the session of the current request, or null when nobody is signed in. Components that
+ * call it during the same render share one lookup.
+ */
+export const getSession = cache(
+  async (): Promise<Session | null> => auth.api.getSession({ headers: await headers() }),
+);

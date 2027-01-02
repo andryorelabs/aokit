@@ -21,7 +21,7 @@ import {
   served,
   snapshotTree,
   temporaryDirectory,
-  registryCopyTimeoutMs,
+  multiCommandTimeoutMs,
 } from "./support.ts";
 
 afterEach(cleanUp);
@@ -59,72 +59,80 @@ function keptCopy(context: CommandContext, url: string): string {
   );
 }
 
-test("recopy renders the newest version of a remote Module whose locked version is gone", async () => {
-  const context = await isolatedContext();
-  const project = await createBundledProject(context);
-  const server = served(await namedRegistryCopy("acme"));
-  const added = await runCommand(addCommand, context, {
-    ...lifecycleDefaults,
-    directory: project,
-    modules: ["knip"],
-    registry: server.url,
-    trust: [server.url],
-  });
-  expect(added).toMatchObject({ ok: true });
-  await editProjectLockfile(project, (lockfile) => {
-    const knip = lockfile.modules.knip;
-    if (knip === undefined) throw new Error("knip was not locked by add");
-    knip.version = "0.9.0";
-  });
-  const recopied = await runCommand(recopyCommand, context, {
-    ...lifecycleDefaults,
-    directory: project,
-  });
-  expect(recopied).toMatchObject({
-    ok: true,
-    data: { substitutions: [{ module: "knip", locked: "0.9.0", rendered: "1.2.1" }] },
-  });
-  expect((await readLockfileJson(project)).modules.knip).toMatchObject({
-    version: "1.2.1",
-    registry: "acme",
-  });
-});
-
-test("a broken newer version of a locked remote Module never fails doctor or remove", async () => {
-  const context = await isolatedContext();
-  const project = await createBundledProject(context);
-  const root = await namedRegistryCopy("acme");
-  const server = served(root);
-  const added = await runCommand(addCommand, context, {
-    ...lifecycleDefaults,
-    directory: project,
-    modules: ["knip"],
-    registry: server.url,
-    trust: [server.url],
-  });
-  expect(added).toMatchObject({ ok: true });
-  await editJson(join(root, "index.json"), (index) => {
-    const knip: unknown = Reflect.get(Reflect.get(index, "modules") ?? {}, "knip");
-    if (typeof knip !== "object" || knip === null) throw new Error("index lacks knip");
-    const versions: unknown = Reflect.get(knip, "versions");
-    if (typeof versions !== "object" || versions === null) throw new Error("knip lacks versions");
-    Reflect.set(versions, "1.3.0", {
-      ...Reflect.get(versions, "1.2.1"),
-      manifest: "modules/knip/1.3.0/module.json",
-      files: { "files/knip.json": computeIntegrity("missing\n") },
+test(
+  "recopy renders the newest version of a remote Module whose locked version is gone",
+  async () => {
+    const context = await isolatedContext();
+    const project = await createBundledProject(context);
+    const server = served(await namedRegistryCopy("acme"));
+    const added = await runCommand(addCommand, context, {
+      ...lifecycleDefaults,
+      directory: project,
+      modules: ["knip"],
+      registry: server.url,
+      trust: [server.url],
     });
-    Reflect.set(knip, "latest", "1.3.0");
-  });
-  const doctor = await runCommand(doctorCommand, context, { directory: project });
-  expect(doctor).toMatchObject({ ok: true, data: { clean: true, problems: [] } });
-  expect(server.requests.some((path) => path.startsWith("modules/knip/1.3.0/"))).toBe(false);
-  const removed = await runCommand(removeCommand, context, {
-    ...lifecycleDefaults,
-    directory: project,
-    module: "knip",
-  });
-  expect(removed).toMatchObject({ ok: true });
-});
+    expect(added).toMatchObject({ ok: true });
+    await editProjectLockfile(project, (lockfile) => {
+      const knip = lockfile.modules.knip;
+      if (knip === undefined) throw new Error("knip was not locked by add");
+      knip.version = "0.9.0";
+    });
+    const recopied = await runCommand(recopyCommand, context, {
+      ...lifecycleDefaults,
+      directory: project,
+    });
+    expect(recopied).toMatchObject({
+      ok: true,
+      data: { substitutions: [{ module: "knip", locked: "0.9.0", rendered: "1.2.1" }] },
+    });
+    expect((await readLockfileJson(project)).modules.knip).toMatchObject({
+      version: "1.2.1",
+      registry: "acme",
+    });
+  },
+  multiCommandTimeoutMs,
+);
+
+test(
+  "a broken newer version of a locked remote Module never fails doctor or remove",
+  async () => {
+    const context = await isolatedContext();
+    const project = await createBundledProject(context);
+    const root = await namedRegistryCopy("acme");
+    const server = served(root);
+    const added = await runCommand(addCommand, context, {
+      ...lifecycleDefaults,
+      directory: project,
+      modules: ["knip"],
+      registry: server.url,
+      trust: [server.url],
+    });
+    expect(added).toMatchObject({ ok: true });
+    await editJson(join(root, "index.json"), (index) => {
+      const knip: unknown = Reflect.get(Reflect.get(index, "modules") ?? {}, "knip");
+      if (typeof knip !== "object" || knip === null) throw new Error("index lacks knip");
+      const versions: unknown = Reflect.get(knip, "versions");
+      if (typeof versions !== "object" || versions === null) throw new Error("knip lacks versions");
+      Reflect.set(versions, "1.3.0", {
+        ...Reflect.get(versions, "1.2.1"),
+        manifest: "modules/knip/1.3.0/module.json",
+        files: { "files/knip.json": computeIntegrity("missing\n") },
+      });
+      Reflect.set(knip, "latest", "1.3.0");
+    });
+    const doctor = await runCommand(doctorCommand, context, { directory: project });
+    expect(doctor).toMatchObject({ ok: true, data: { clean: true, problems: [] } });
+    expect(server.requests.some((path) => path.startsWith("modules/knip/1.3.0/"))).toBe(false);
+    const removed = await runCommand(removeCommand, context, {
+      ...lifecycleDefaults,
+      directory: project,
+      module: "knip",
+    });
+    expect(removed).toMatchObject({ ok: true });
+  },
+  multiCommandTimeoutMs,
+);
 
 test(
   "add resolves a remote Module's requires from the same remote Registry",
@@ -142,7 +150,7 @@ test(
     expect(lockfile.modules.coolify?.registry).toBe("acme");
     expect(lockfile.modules.docker?.registry).toBe("acme");
   },
-  registryCopyTimeoutMs,
+  multiCommandTimeoutMs,
 );
 
 test(
@@ -179,5 +187,5 @@ test(
     expect(JSON.stringify(updated)).toContain(forgedRelease);
     expect(await snapshotTree(project)).toEqual(before);
   },
-  registryCopyTimeoutMs,
+  multiCommandTimeoutMs,
 );

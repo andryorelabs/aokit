@@ -441,7 +441,30 @@ describe("Release 2026.12.5", () => {
 });
 
 describe("Release 2027.1.0", () => {
-  test("the index keeps every earlier Release, adds 2027.1.0 as latest and requires CLI 0.5.1", async () => {
+  test("the Catalog keeps the dependencies and pin groups of 2026.12.5", () => {
+    const previous = readJson(join(sourceRoot, "catalog", "2026.12.5.json"));
+    const next = readJson(join(sourceRoot, "catalog", "2027.1.0.json"));
+    expect(next.release).toBe("2027.1.0");
+    expect(next.pinGroups).toEqual(previous.pinGroups);
+    expect(next.dependencies).toEqual(previous.dependencies);
+  });
+
+  test("every mapped Module version stays published", async () => {
+    const registry = await openRegistry();
+    const catalog = readJson(join(sourceRoot, "catalog", "2027.1.0.json"));
+    for (const [name, version] of Object.entries(
+      z.record(z.string(), z.string()).parse(catalog.modules),
+    )) {
+      expect(registry.version(name, version)).toBeDefined();
+    }
+    for (const added of ["integration-tests", "vitest-browser"]) {
+      expect(registry.version(added, "1.0.0")).toBeDefined();
+    }
+  });
+});
+
+describe("Release 2027.1.1", () => {
+  test("the index keeps every earlier Release, adds 2027.1.1 as latest and requires CLI 0.5.1", async () => {
     const registry = await openRegistry();
     for (const release of [
       "2026.11.0",
@@ -454,31 +477,37 @@ describe("Release 2027.1.0", () => {
       "2026.12.4",
       "2026.12.5",
       "2027.1.0",
+      "2027.1.1",
     ]) {
       expect(registry.releases()).toContain(release);
     }
-    expect(registry.release).toBe("2027.1.0");
+    expect(registry.release).toBe("2027.1.1");
     expect(readJson(join(repositoryRoot, "registry", "index.json")).minCliVersion).toBe("0.5.1");
   });
 
-  test("the Catalog keeps the dependencies and pin groups of 2026.12.5", () => {
-    const previous = readJson(join(sourceRoot, "catalog", "2026.12.5.json"));
-    const next = readJson(join(sourceRoot, "catalog", "2027.1.0.json"));
-    expect(next.release).toBe("2027.1.0");
+  test("the Catalog keeps the dependencies and pin groups of 2027.1.0", () => {
+    const previous = readJson(join(sourceRoot, "catalog", "2027.1.0.json"));
+    const next = readJson(join(sourceRoot, "catalog", "2027.1.1.json"));
+    expect(next.release).toBe("2027.1.1");
     expect(next.pinGroups).toEqual(previous.pinGroups);
     expect(next.dependencies).toEqual(previous.dependencies);
   });
 
   test("the Catalog maps every Module to its source version", async () => {
     const registry = await openRegistry();
-    const next = readJson(join(sourceRoot, "catalog", "2027.1.0.json"));
+    const next = readJson(join(sourceRoot, "catalog", "2027.1.1.json"));
     const nextModules = z.record(z.string(), z.string()).parse(next.modules);
     expect(withoutPending(nextModules)).toEqual(withoutPending(moduleSourceVersions()));
     for (const [name, version] of Object.entries(nextModules)) {
       expect(registry.version(name, version)).toBeDefined();
     }
-    for (const added of ["integration-tests", "vitest-browser"]) {
-      expect(registry.version(added, "1.0.0")).toBeDefined();
+    for (const [name, version] of [
+      ["better-auth", "2.0.2"],
+      ["next", "1.4.1"],
+      ["prisma", "1.2.1"],
+      ["t3-env", "1.1.2"],
+    ] as const) {
+      expect(registry.version(name, version)).toBeDefined();
     }
   });
 });

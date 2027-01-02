@@ -36,3 +36,34 @@ test("outside git bun.lock, bun.lockb and tsbuildinfo files are not unknown, oth
   const report = await classifyDrift(dir, emptyLockfile);
   expect(report.files).toEqual([{ path: "new.ts", state: "unknown" }]);
 });
+
+test("outside git the Project's .gitignore files hide generated files from unknown", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "aokit-unknown-"));
+  directories.push(dir);
+  await mkdir(join(dir, "src", "db", "generated", "models"), { recursive: true });
+  await mkdir(join(dir, "packages", "app", "out"), { recursive: true });
+  const ignoreFiles = {
+    ".gitignore": "# aokit:begin prisma:generated\nsrc/db/generated/\n*.log\n",
+    "packages/app/.gitignore": "/out\n!keep.log\n",
+  };
+  await Promise.all(
+    Object.entries(ignoreFiles).map(([path, text]) => writeFile(join(dir, path), text)),
+  );
+  await Promise.all(
+    [
+      "src/db/generated/client.ts",
+      "src/db/generated/models/user.ts",
+      "src/db/client.ts",
+      "src/debug.log",
+      "packages/app/keep.log",
+      "packages/app/out/index.js",
+    ].map((path) => writeFile(join(dir, path), "x")),
+  );
+  const report = await classifyDrift(dir, emptyLockfile);
+  expect(report.files.map((file) => file.path)).toEqual([
+    ".gitignore",
+    "packages/app/.gitignore",
+    "packages/app/keep.log",
+    "src/db/client.ts",
+  ]);
+});

@@ -19,6 +19,12 @@ const context = { version: cliVersion, env: {}, commands: [] };
 const workspace = mkdtempSync(join(tmpdir(), "aokit-remove-"));
 let counter = 0;
 
+/**
+ * Timeout of the tests that create a Project, commit it with real git processes and run `remove`
+ * on it: legitimately slow, past the 5 s default on Windows runners.
+ */
+const gitProjectTimeoutMs = 15_000;
+
 afterAll(async () => {
   await rm(workspace, { recursive: true, force: true });
 });
@@ -187,17 +193,21 @@ test("a user-edited managed file is kept with a warning and leaves the Lockfile 
   expect((await lockOf(directory)).files[path]).toBeUndefined();
 });
 
-test("--allow-dirty is required on a dirty tree", async () => {
-  const directory = await create(["oxc", "vite-react", "knip"], "single");
-  await commitAll(directory);
-  await writeFile(join(directory, "notes.txt"), "x\n");
-  const refused = await remove(directory, "knip", { allowDirty: false });
-  expect(refused.ok).toBe(false);
-  if (refused.ok) return;
-  expect(refused.error.code).toBe("DIRTY_TREE");
-  expect(exitCodeForEnvelope(refused)).toBe(5);
-  expect((await remove(directory, "knip", { allowDirty: true })).ok).toBe(true);
-});
+test(
+  "--allow-dirty is required on a dirty tree",
+  async () => {
+    const directory = await create(["oxc", "vite-react", "knip"], "single");
+    await commitAll(directory);
+    await writeFile(join(directory, "notes.txt"), "x\n");
+    const refused = await remove(directory, "knip", { allowDirty: false });
+    expect(refused.ok).toBe(false);
+    if (refused.ok) return;
+    expect(refused.error.code).toBe("DIRTY_TREE");
+    expect(exitCodeForEnvelope(refused)).toBe(5);
+    expect((await remove(directory, "knip", { allowDirty: true })).ok).toBe(true);
+  },
+  gitProjectTimeoutMs,
+);
 
 test("a user-edited seed file is kept with a warning and no Conflict", async () => {
   const directory = await create(["oxc", "vite-react", "knip"], "single");
@@ -219,20 +229,24 @@ test("a user-edited seed file is kept with a warning and no Conflict", async () 
   }
 });
 
-test("a Conflict after removal exits 6 and keeps the conflicted Lockfile hash", async () => {
-  const directory = await create(["oxc", "knip"], "single");
-  const manifestPath = join(directory, "package.json");
-  const manifest = parseJsonObject(await readFile(manifestPath, "utf8"));
-  objectAt(manifest, "scripts").knip = "my own knip";
-  await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
-  await commitAll(directory);
-  const before = await lockOf(directory);
-  const envelope = await remove(directory, "knip", { allowDirty: false });
-  expect(envelope.ok).toBe(false);
-  if (envelope.ok) return;
-  expect(envelope.error.code).toBe("MERGE_CONFLICTS");
-  expect(exitCodeForEnvelope(envelope)).toBe(6);
-  expect((await lockOf(directory)).files["package.json"]?.hash).toBe(
-    before.files["package.json"]?.hash,
-  );
-});
+test(
+  "a Conflict after removal exits 6 and keeps the conflicted Lockfile hash",
+  async () => {
+    const directory = await create(["oxc", "knip"], "single");
+    const manifestPath = join(directory, "package.json");
+    const manifest = parseJsonObject(await readFile(manifestPath, "utf8"));
+    objectAt(manifest, "scripts").knip = "my own knip";
+    await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
+    await commitAll(directory);
+    const before = await lockOf(directory);
+    const envelope = await remove(directory, "knip", { allowDirty: false });
+    expect(envelope.ok).toBe(false);
+    if (envelope.ok) return;
+    expect(envelope.error.code).toBe("MERGE_CONFLICTS");
+    expect(exitCodeForEnvelope(envelope)).toBe(6);
+    expect((await lockOf(directory)).files["package.json"]?.hash).toBe(
+      before.files["package.json"]?.hash,
+    );
+  },
+  gitProjectTimeoutMs,
+);

@@ -1,4 +1,4 @@
-import { cp, mkdtemp, readdir, readFile, rm } from "node:fs/promises";
+import { copyFile, mkdir, mkdtemp, readdir, readFile, rm, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 
@@ -24,10 +24,12 @@ const savedEnvironment = {
 };
 
 /**
- * Timeout of the tests that copy the whole bundled Registry and then run several commands against
- * it. The copy grows with every Release and passes the 5 s default on Windows runners.
+ * Timeout of the tests that run several whole commands, each reading and verifying the Registry.
+ * They are legitimately slow: they pass the 5 s default on loaded Windows and macOS runners. A test
+ * that times out keeps running while {@link cleanUp} stops its servers and deletes its
+ * directories, which then shows up as unrelated `ECONNREFUSED` and `ENOENT` failures.
  */
-export const registryCopyTimeoutMs = 15_000;
+export const multiCommandTimeoutMs = 15_000;
 
 /** A fresh directory removed by {@link cleanUp}. */
 export async function temporaryDirectory(prefix = "aokit-resolution-"): Promise<string> {
@@ -64,7 +66,11 @@ export async function isolatedContext(): Promise<CommandContext> {
   };
 }
 
-/** A copy of the bundled Registry whose index declares `name`, written under `root/subpath`. */
+/**
+ * The bundled Registry under `root/subpath` with an index that declares `name`. Only `index.json`
+ * is a copy, so a test may edit it and nothing else: `catalog` and `modules` link to the bundled
+ * directories (junctions on Windows), because copying every Module file is the slowest setup step.
+ */
 export async function namedRegistryCopy(
   name: string,
   root?: string,
@@ -72,7 +78,13 @@ export async function namedRegistryCopy(
 ): Promise<string> {
   const base = root ?? (await temporaryDirectory("aokit-resolution-registry-"));
   const target = join(base, subpath);
-  await cp(bundledRegistryPath, target, { recursive: true });
+  await mkdir(target, { recursive: true });
+  await Promise.all([
+    copyFile(join(bundledRegistryPath, "index.json"), join(target, "index.json")),
+    ...["catalog", "modules"].map((directory) =>
+      symlink(join(bundledRegistryPath, directory), join(target, directory), "junction"),
+    ),
+  ]);
   await editJson(join(target, "index.json"), (index) => {
     index.name = name;
   });

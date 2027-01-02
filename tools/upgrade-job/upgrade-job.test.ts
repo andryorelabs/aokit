@@ -127,11 +127,8 @@ describe("release pairs and historical indexes", () => {
     expect(await pairsOf(registry)).toEqual([["2026.11.1", "2026.11.2"]]);
   });
 
-  test("the committed Registry has the 2026.12.5 -> 2027.1.0 pair", async () => {
-    expect(await pairsOf(join(workspaceRoot, "registry"))).toContainEqual([
-      "2026.12.5",
-      "2027.1.0",
-    ]);
+  test("the committed Registry has the 2027.1.0 -> 2027.1.1 pair", async () => {
+    expect(await pairsOf(join(workspaceRoot, "registry"))).toContainEqual(["2027.1.0", "2027.1.1"]);
   });
 });
 
