@@ -1,6 +1,7 @@
 # 0008. Oxc as default tooling with a full-rule ESLint companion
 
 Status: Accepted (2026-11-03)
+Revised: 2027-01-02, native rules are the default and the originals come from optional Modules
 Spec: S14 (AO-2673)
 Architecture: [Module catalog: quality and tooling](../architecture/module-catalog.md#quality-and-tooling); standard: [Tooling](../standards/tooling.md)
 
@@ -10,7 +11,7 @@ The four active reference repositories converged on Oxc, but Oxlint cannot yet r
 
 ## Decision
 
-The default `oxc` Module provides `lint` and `format` with Oxfmt, Oxlint `--type-aware`, and the original `unicorn` and `jsdoc` rules through `jsPlugins` aliases. A rule is never relaxed to pass. ESLint stays as an `eslint` companion with the full project rule set on `**/*.astro` and for type-aware rules Oxlint cannot run. ESLint is cut only after a differential parity gate shows identical findings per file, line and rule; gaps are fixed, kept in the companion, or recorded as an accepted gap in an ADR. The oxc packages are a Toolchain pin group.
+The default `oxc` Module provides `lint` and `format` with Oxfmt, Oxlint `--type-aware` running its native rules. The original `unicorn` rules and other ESLint plugins run through `jsPlugins` aliases only from optional rule Modules, which extend the config through lint Extension points; this reverses the first version of this decision, where `oxc` ran the originals. Each rule has one owner: no Module sets a rule that `oxc` or another rule Module already sets. A rule is never relaxed to pass. ESLint stays as an `eslint` companion with the full project rule set on `**/*.astro` and for type-aware rules Oxlint cannot run. ESLint is cut only after a differential parity gate shows identical findings per file, line and rule; gaps are fixed, kept in the companion, or recorded with a reason as an accepted gap, in the committed rule reference or in the Project's accepted-differences file. The oxc packages are a Toolchain pin group.
 
 ## Consequences
 
