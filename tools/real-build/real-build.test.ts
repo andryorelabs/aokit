@@ -24,6 +24,7 @@ describe("curatedCombinations", () => {
   test("covers both required selections on both Layouts", () => {
     expect(curatedCombinations.map(combinationLabel).toSorted()).toEqual([
       "monorepo next,next-intl,better-auth,prisma,postgres-compose,dotenvx,posthog,react-email,resend,trigger-dev,docker,coolify,tailwind4,oxc,knip",
+      "monorepo next,oxc,knip,lefthook,commitlint,tsrs,oxlint-strict,oxlint-react,oxlint-next",
       "monorepo oxc,hono,docker,coolify",
       "monorepo oxc,knip,astro,tailwind4",
       "monorepo oxc,knip,next,prisma,better-auth",
@@ -37,6 +38,7 @@ describe("curatedCombinations", () => {
       "monorepo vite-react,tsdown,hono,hono-zod-validator,oxc,vitest,msw",
       "single astro,tailwind4,oxc,eslint,fontsource,vitest",
       "single next,next-intl,better-auth,prisma,postgres-compose,dotenvx,posthog,react-email,resend,trigger-dev,docker,coolify,tailwind4,oxc,knip",
+      "single next,oxc,knip,lefthook,commitlint,tsrs,oxlint-strict,oxlint-react,oxlint-next",
       "single next,prisma,better-auth,tailwind4,base-ui,shadcn,shadcn-lint,oxc,eslint,eslint-react,next-themes,fontsource,vitest,vitest-react,msw",
       "single oxc,hono,docker,coolify",
       "single oxc,knip,astro,tailwind4",

@@ -9,6 +9,7 @@ import {
   readAgentFiles,
   waitUntilReady,
 } from "./proof.ts";
+import { checkHooksCommit, checkRuleFixtures, checkTypeAwareBackend } from "./rule-proof.ts";
 import type { ExecResult, RunContext } from "./run.ts";
 
 const passed: ExecResult = { exitCode: 0, output: "" };
@@ -163,6 +164,12 @@ export function runProofStep(context: RunContext, step: Step): Promise<ExecResul
       return runBrowserTests(context, step);
     case "test-integration":
       return runIntegrationTests(context, step);
+    case "rule-fixtures":
+      return checkRuleFixtures(context, step.cwd);
+    case "hooks-commit":
+      return checkHooksCommit(context);
+    case "type-aware-backend":
+      return checkTypeAwareBackend(context);
     case "install":
     case "generate":
     case "build":

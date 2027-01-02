@@ -30,3 +30,35 @@ describe("planSteps proof steps", () => {
     expect(steps.map((step) => step.name)).toEqual(["install"]);
   });
 });
+
+describe("planSteps rule steps", () => {
+  test("checks, commits through the hooks and proves the backend of a tsrs Project", () => {
+    const files = [
+      "apps/web/next.config.ts",
+      "commitlint.config.mjs",
+      "lefthook.yml",
+      "package.json",
+      "packages/config/typescript-eslint-plugin.mjs",
+    ];
+    const steps = planSteps(files, {
+      "package.json": { scripts: { check: "bun run lint", "typecheck:tsrs": "tsrs --noEmit" } },
+    });
+    const names = steps.filter((step) => step.kind !== "typecheck").map((step) => step.name);
+    expect(names).toEqual([
+      "install",
+      "check",
+      "typecheck:tsrs",
+      "rule-fixtures",
+      "hooks-commit",
+      "type-aware-backend",
+    ]);
+    expect(steps.find((step) => step.name === "rule-fixtures")?.cwd).toBe("apps/web");
+  });
+
+  test("adds none of them to a Project without tsrs or lefthook", () => {
+    const steps = planSteps(["commitlint.config.mjs", "package.json"], {
+      "package.json": { scripts: { check: "bun run lint" } },
+    });
+    expect(steps.map((step) => step.name)).toEqual(["install"]);
+  });
+});
