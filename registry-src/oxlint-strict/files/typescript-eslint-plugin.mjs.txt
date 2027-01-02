@@ -1,0 +1,9 @@
+/**
+ * The typescript-eslint rules that Oxlint loads under the `typescript-js` alias, with type
+ * information, for the rules whose native ports diverge from them.
+ */
+import typescriptEslint from "typescript-eslint";
+
+import { withTypeInformation } from "./type-information.mjs";
+
+export default withTypeInformation(typescriptEslint.plugin);

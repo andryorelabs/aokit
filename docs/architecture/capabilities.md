@@ -110,3 +110,17 @@ Contributors depend on Extension points, never on file paths.
 ### The `eslint.configs` Extension point
 
 `eslint` declares `eslint.configs` (version 1.0.0) on target `root` with `kind: "region"`, anchor `configs` and `file: "eslint.config.mjs"`. A contributor requires `ext:eslint.configs@^1` and adds its imports and a `contributedConfigs.push(...)` call with an `appendRegion` Op on that point, one flat config per entry. `eslint-react` is the first contributor.
+
+### The `oxc` lint Extension points
+
+`oxc` declares five points (version 1.0.0 each) on target `config`, all with `kind: "json"` and `file: ".oxlintrc.json"`. A contributor requires `ext:<name>@^1` and addresses the point with a `mergeJson` Op.
+
+| Extension point   | Anchor            | Value merged |
+| ----------------- | ----------------- | ------------ |
+| `lint.ignores`    | `/ignorePatterns` | array        |
+| `lint.plugins`    | `/plugins`        | array        |
+| `lint.js-plugins` | `/jsPlugins`      | array        |
+| `lint.rules`      | `/rules`          | object       |
+| `lint.overrides`  | `/overrides`      | array        |
+
+Arrays union by value, so contributed entries follow the ones `oxc` ships, and objects merge by key. A path in `jsPlugins` is relative to the config file, so a Module that contributes a local plugin also ships it to target `config`. With no contributor, `.oxlintrc.json` is the file `oxc` ships. A rule has one owner: a contributor does not set a rule that `oxc` or another Module already sets ([ADR 0008](../adr/0008-oxc-default-with-eslint-companion.md)).

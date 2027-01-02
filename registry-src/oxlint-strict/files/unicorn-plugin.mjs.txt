@@ -1,0 +1,9 @@
+/**
+ * The eslint-plugin-unicorn rules that Oxlint loads under the `unicorn-js` alias, with type
+ * information, for the rules that have no faithful native port.
+ */
+import unicorn from "eslint-plugin-unicorn";
+
+import { withTypeInformation } from "./type-information.mjs";
+
+export default withTypeInformation(unicorn);

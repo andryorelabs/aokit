@@ -17,10 +17,6 @@ type Config = NextConfig | ConfigFunction;
 
 type ConfigStep = (config: Config) => Config;
 
-type ConfigSteps = Readonly<{
-  reduce: (apply: (config: Config, step: ConfigStep) => Config, initial: Config) => Config;
-}>;
-
 /**
  * Lets a plugin follow one that is async or returns a config function. A plain configuration stays
  * a plain object, so code that wraps the default export can still read its keys.
@@ -85,8 +81,12 @@ export const nextConfig: NextConfig = {
 export const configPlugins: Plugin[] = [];
 
 /**
- * The wrappers as steps that also accept, and resolve, the config function of the step before.
+ * Passes the base configuration through every wrapper, in order.
  */
-export const plugins: ConfigSteps = configPlugins.map(toConfigStep);
+function applyPlugins(): Config {
+  let config: Config = nextConfig;
+  for (const plugin of configPlugins) config = toConfigStep(plugin)(config);
+  return config;
+}
 
-export default plugins.reduce((config, plugin) => plugin(config), nextConfig);
+export default applyPlugins();
